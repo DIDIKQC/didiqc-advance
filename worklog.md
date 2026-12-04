@@ -5324,3 +5324,19 @@ Work Log:
 Stage Summary:
 - Cutover InsForge → NeonDB resmi SELESAI dan terverifikasi penuh end-to-end: build Vercel stabil (anti-fragil), DATABASE_URL pooled Neon aktif di produksi, baca terbukti, tulis terbukti (tes + login nyata user), data identik dengan snapshot terakhir, backup harian berpindah sumber ke Neon.
 - Perilaku pasca-migrasi yang wajar: tabel sessions tidak bertambah (cookie-based), logactivity hanya berisi aksi edit/hapus (whitelist + retensi 3 hari), penambahan parameter/QC/lot langsung masuk Neon.
+
+## v9.54 — Baris "Jumlah QC (N) dan Rule (R)" pada tabel Interpretasi Sigma-Based QC Selection
+
+Instruksi user:
+"tambahkan pada tabel 'Interpretasi Sigma-Based QC Selection' di bawah baris 'AturanAktif' yaitu Aspek jumlah QC(N) dan Rule (R). yang kemudian pada kolom 'Detail' akan terisi otomatis sesuai standar peraturan westgard sigma rule yaitu jumlah QC(N) dan Rule(R) dan interpretasi singkat maksud dari 'N' dan 'R' sesuai dengan nilai sigma yang ditampilkan pada baris SigmaTerkecil." Jangan ada perubahan bagian lain di luar instruksi.
+
+Work Log:
+- IMPLEMENTASI (hanya public/app.html, 2 insertions+1 deletion): fungsi baru sigmaNRDetail(sigma) + satu baris tabel baru di renderInterpSigmaBased tepat di bawah baris AturanAktif, Aspek = "Jumlah QC (N) dan Rule (R)".
+- PEMETAAN N/R SESUAI STANDAR WESTGARD SIGMA RULES (selaras tier aplikasi: getActiveRulesBySigma di westgard.ts — TIDAK diubah): σ≥6 (World Class) → N=2, R=1; σ4–6 (High Quality) → N=2, R=2 (total 4 QC, aturan 1-3s/2-2s/R-4s lintas 2 run); σ3–4 (Low Quality) → N=4, R=2 (total 8 QC, +4-1s); σ<3 (Unreliable) → N=6, R=2 (total 12 QC, multirule penuh); Sigma N/A → "N/A" + anjuran pakai pengaturan manual saat ini.
+- ISI DETAIL: nilai N dan R (bold) + interpretasi singkat maksud N (jumlah pengukuran QC dalam satu run, semua level dijumlahkan) dan R (jumlah run berturut-turut tempat aturan dievaluasi; 1 run = satu rangkaian analisis sekaligus sampel pasien) + catatan standar per tier. Sumber nilai = r.smallestSigma (persis yang tampil di baris SigmaTerkecil).
+- TIDAK DIUBAH: renderSigmaInfoBox (kotak Sigma-Based lain), westgard.ts/backend, graf.ts, mode & tier seleksi aturan, halaman/fitur lain — semua baris tabel lama tetap persis.
+- VERIFIKASI: (1) uji logika lokal bun — 14 kasus sigma (6.5/6/5.5/4.5/4/3.9/3.2/2.8/1.5/null/undefined/'N/A'/''/0) semua dipetakan benar; render tabel menghasilkan 5 baris berurutan: Sumber, SigmaTerkecil, Mode, AturanAktif, Jumlah QC (N) dan Rule (R); (2) lint exit 0; (3) push bdb4bf7 → deploy Vercel live (app.html berisi sigmaNRDetail); (4) UJI DI PRODUKSI via browser nyata: typeof sigmaNRDetail=function; tier 6.5→N=2,R=1; 4.5→N=2,R=2; 3.5→N=4,R=2; 2.5→N=6,R=2; null→N/A; renderInterpSigmaBased dengan data simulasi di DOM produksi → baris baru muncul di bawah AturanAktif dengan detail lengkap (screenshot /tmp/proof5.png); tidak ada error halaman.
+- KEBERSIHAN: satu commit kode (app.html) + worklog ini. Data uji hanya di memori browser (tidak tersentuh DB). Fitur lain tidak tersentuh.
+
+Stage Summary:
+- Tabel "Interpretasi Sigma-Based QC Selection" kini menampilkan baris "Jumlah QC (N) dan Rule (R)" tepat di bawah AturanAktif; kolom Detail terisi otomatis: rekomendasi N dan R standar Westgard Sigma Rules sesuai SigmaTerkecil + interpretasi singkat makna N dan R. Teruji lokal & di produksi (terdeploy & berfungsi).
