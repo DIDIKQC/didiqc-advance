@@ -38,6 +38,10 @@ import {
   withLock,
   SMART_PWD,
 } from "@/lib/utils-server";
+import {
+  getMeanSDForLevel,
+  fetchLotByID,
+} from "@/lib/backend/graph";
 
 // ============================================================
 // Helpers — derive owner/role/logUser dari args+session
@@ -226,6 +230,68 @@ export async function getInputQC(args: any[], session: SessionData | null) {
         const hay = String(r.namaAlat || "").toLowerCase();
         return hay.indexOf(needle) > -1;
       });
+    }
+
+    // ============================================================
+    // v9.55 — Z-score L1/L2/L3 untuk tabel "Data Input QC" (menu Input QC).
+    // Aktif hanya bila filter.sumber dikirim dari kolom filter "Sumber Mean/SD"
+    // yang terisi otomatis sama seperti menu Grafik & Analisis; "Periode Calc
+    // Stats" (filter.periodeCS, format "start|end") hanya berpengaruh pada
+    // sumber "Terhitung Fix". Mean/SD per level dihitung PERSIS seperti Grafik
+    // & Analisis (getMeanSDForLevel):
+    //   • Manufaktur         → Mean/SD lot
+    //   • Terhitung berjalan → Mean/SD data QC dalam rentang filter (per lot)
+    //   • Terhitung Fix      → CalcStats lot (baris periode terpilih bila ada;
+    //                          tanpa periode → baris terakhir, seperti Grafik)
+    // Z = (x − Mean) / SD, dibulatkan 2 desimal; tanpa nilai QC/Mean/SD valid
+    // → zN tidak diisi (kolom dikosongkan di frontend). Pemanggil lain tanpa
+    // filter.sumber 100% tidak berubah.
+    // ============================================================
+    if (filter.sumber && result.length) {
+      const sumber = String(filter.sumber);
+      let periodeCS: { start: string; end: string } | null = null;
+      if (
+        typeof filter.periodeCS === "string" &&
+        filter.periodeCS.indexOf("|") > 0
+      ) {
+        const pp = filter.periodeCS.split("|");
+        if (pp[0] && pp[1]) periodeCS = { start: pp[0], end: pp[1] };
+      }
+      // grup per kombinasi parameter+lot — Mean/SD selalu spesifik per lot
+      const groups: Record<string, any[]> = {};
+      for (const r of result) {
+        const k = String(r.paramID) + "|" + String(r.lotID);
+        if (!groups[k]) groups[k] = [];
+        groups[k].push(r);
+      }
+      for (const k of Object.keys(groups)) {
+        const grp = groups[k];
+        const lot = await fetchLotByID(String(grp[0].lotID), ownerUsername);
+        if (!lot) continue;
+        for (const lv of [1, 2, 3]) {
+          const ms = await getMeanSDForLevel(
+            [
+              lot,
+              lv,
+              sumber,
+              grp,
+              ownerUsername,
+              periodeCS ? { periodeCS: periodeCS } : undefined,
+            ],
+            session
+          );
+          const m = parseNumSafe(ms ? ms.mean : null);
+          const s = parseNumSafe(ms ? ms.sd : null);
+          if (!m || !s || s <= 0) continue;
+          for (const r of grp) {
+            const val = parseNumSafe(
+              lv === 1 ? r.level1 : lv === 2 ? r.level2 : r.level3
+            );
+            if (val === null || val === 0) continue;
+            r["z" + lv] = Math.round(((val - m) / s) * 100) / 100;
+          }
+        }
+      }
     }
 
     return result;

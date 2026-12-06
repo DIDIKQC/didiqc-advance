@@ -2052,6 +2052,11 @@ onchange="filterParamByBidang('qcFilterBidang','qcFilterParam')"><option value="
 <div class="filter-group"><label>Parameter</label><select id="qcFilterParam"
 onchange="onQCFilterParamChange()"><option value="">Semua</option></select></div>
 <div class="filter-group"><label>Lot QC</label><select id="qcFilterLot"><option value="">Semua</option></select></div>
+<!-- v9.55 — filter "Sumber Mean/SD" & "Periode Calc Stats" terisi otomatis sama
+     seperti menu Grafik & Analisis (populateGrafikFilters/qcSyncFilterFromGrafik);
+     dipakai untuk menghitung z-score L1/L2/L3 pada tabel ini (Task 3) -->
+<div class="filter-group"><label>Sumber Mean/SD</label><select id="qcFilterSumber"><option value="Manufaktur">Manufaktur</option><option value="Terhitung berjalan">TerhitungBerjalan</option><option value="Terhitung Fix">Terhitung Fix</option></select></div>
+<div class="filter-group"><label>Periode Calc Stats</label><select id="qcFilterPeriodeCS"><option value="">Semua</option></select></div>
 <div class="filter-actions">
 <button class="btn btn-primary btn-sm" onclick="loadInputQCTable()"><i class="fas fa-search"></i>
 Cari</button>
@@ -2075,12 +2080,12 @@ onchange="onGrafParamChange()"><option value="">Pilih</option></select></div>
 <div class="filter-group"><label>Lot QC</label><select id="grafLot"><option value="">Pilih</option></select></div>
 <div class="filter-group"><label>Dari Tanggal</label><input type="date" id="grafStart"></div>
 <div class="filter-group"><label>Sampai Tanggal</label><input type="date" id="grafEnd"></div>
-<div class="filter-group"><label>Sumber Mean/SD</label><select id="grafSumber"><option value="Manufaktur">Manufaktur</option><option value="Terhitung berjalan">TerhitungBerjalan</option><option value="Terhitung Fix">Terhitung Fix</option></select></div>
+<div class="filter-group"><label>Sumber Mean/SD</label><select id="grafSumber" onchange="qcSyncFilterFromGrafik()"><option value="Manufaktur">Manufaktur</option><option value="Terhitung berjalan">TerhitungBerjalan</option><option value="Terhitung Fix">Terhitung Fix</option></select></div>
 <div class="filter-group"><label>Sumber Sigma</label><select id="grafSumberSigma"><option value="Sigma Terkecil Terhitung">Sigma Terkecil Terhitung</option><option value="Sigma Terkecil PME">Sigma Terkecil PME</option><option value="Sigma Terkecil PME CV">Sigma Terkecil PME CV</option><option value="Sigma Terkecil CV Optional">Sigma Terkecil CV Optional</option></select></div>
 <!-- FILTER TAMBAHAN v9.6 (Permintaan #2,3,4,5) -->
 <div class="filter-group"><label>Siklus PME</label><select id="grafSiklusPME"><option value="">Semua</option></select></div>
 <div class="filter-group"><label>Tahun Siklus</label><select id="grafTahunSiklus"><option value="">Semua</option></select></div>
-<div class="filter-group"><label>Periode Calc Stats</label><select id="grafPeriodeCS"><option value="">Semua</option></select></div>
+<div class="filter-group"><label>Periode Calc Stats</label><select id="grafPeriodeCS" onchange="qcSyncFilterFromGrafik()"><option value="">Semua</option></select></div>
 <div class="filter-group"><label>Periode % CV Optional</label><select id="grafPeriodeCVOpt"><option value="">Semua</option></select></div>
 <div class="filter-actions">
 <button class="btn btn-primary btn-sm" onclick="loadGrafik()"><i class="fas fa-chart-line"></i>
@@ -4431,7 +4436,7 @@ var bpu=G('badgePendingUsers'); if(bpu){bpu.textContent='0';bpu.style.display='n
 ['grafikResult','laporanResult','trendResult','tabulasiResult','opspecsResult'].forEach(function(id){var el=G(id); if(el) el.style.display='none';
 });
 ['laporan','trend','tabulasi','opspecs','biaspme'].forEach(function(p){hideExportBtns(p);});
-['qcFilterStart','qcFilterEnd','qcFilterBidang','qcFilterParam','qcFilterLot','histStart','histEnd','histBidang','histParam','histLot','histFilter','grafStart','grafEnd','grafBidang','grafParam','grafLot','grafSumber','grafSumberSigma','grafSiklusPME','grafTahunSiklus','grafPeriodeCS','grafPeriodeCVOpt','lapStart','lapEnd','lapBidang','lapParam','lapLot','lapAlat','trendStart','trendEnd','trendBidang','trendParam','trendLot','trendYear','hapusQCStart','hapusQCEnd','importPwd','bulkPwd','smartPwd','testEmailTo','hapusGatePwd','hapusAlasan','icParamFilter','pmeParamFilter','csParamFilter','scvParamFilter','opsBidangFilter','filterBidangParam','filterParamLot','imgPatologiStart','imgPatologiEnd','imgPatologiRM','imgPatologiNama','imgPatologiPA','pmeSiklusFilter','pmeTahunFilter'].forEach(function(id){var el=G(id); if(el) el.value='';
+['qcFilterStart','qcFilterEnd','qcFilterBidang','qcFilterParam','qcFilterLot','qcFilterSumber','qcFilterPeriodeCS','histStart','histEnd','histBidang','histParam','histLot','histFilter','grafStart','grafEnd','grafBidang','grafParam','grafLot','grafSumber','grafSumberSigma','grafSiklusPME','grafTahunSiklus','grafPeriodeCS','grafPeriodeCVOpt','lapStart','lapEnd','lapBidang','lapParam','lapLot','lapAlat','trendStart','trendEnd','trendBidang','trendParam','trendLot','trendYear','hapusQCStart','hapusQCEnd','importPwd','bulkPwd','smartPwd','testEmailTo','hapusGatePwd','hapusAlasan','icParamFilter','pmeParamFilter','csParamFilter','scvParamFilter','opsBidangFilter','filterBidangParam','filterParamLot','imgPatologiStart','imgPatologiEnd','imgPatologiRM','imgPatologiNama','imgPatologiPA','pmeSiklusFilter','pmeTahunFilter'].forEach(function(id){var el=G(id); if(el) el.value='';
 });
 Object.keys(COMBOS).forEach(function(id){try{COMBOS[id].setValue('');}catch(e){}});
 ['modalParam','modalLot','modalTEa','modalPME','modalCalcStats','modalSigmaCVOpt','modalValidasi','modalUser','modalImg','modalImgView','modalImgPatologi','modalRestore','modalExportDB','modalImportDB','modalMasterParam','modalMasterAlat','modalMasterMetode','modalMasterSatuan','modalMasterTea'].forEach(function(id){clM(id);
@@ -5071,7 +5076,11 @@ initICFilter();
 }
 
 // 🆕 FUNGSI BARU v9.6: Populate filter grafik (Permintaan #2,3,4,5)
-function populateGrafikFilters(){google.script.run.withSuccessHandler(function(data){var sel=G('grafSiklusPME');if(!sel)return;
+function populateGrafikFilters(){
+/* v9.55 — kolom filter "Sumber Mean/SD" pada tabel Data Input QC terisi
+   otomatis sama seperti menu Grafik & Analisis */
+var qsum=G('qcFilterSumber');if(qsum&&G('grafSumber'))qsum.value=G('grafSumber').value||'Manufaktur';
+google.script.run.withSuccessHandler(function(data){var sel=G('grafSiklusPME');if(!sel)return;
 sel.innerHTML='<option value="">Semua</option>';
 (data||[]).forEach(function(s){sel.innerHTML+='<option value="'+escH(s)+'">'+escH(s)+'</option>';});
 }).withFailureHandler(function(e){console.warn('Filter loaderror:',e);}).getSiklusPMEList(getActiveUsername(),getActiveRole());
@@ -5084,6 +5093,10 @@ sel.innerHTML='<option value="">Semua</option>';
 (data||[]).forEach(function(p){var label=fmtDate(p.start)+' - '+fmtDate(p.end);
 sel.innerHTML+='<option value="'+escH(p.start+'|'+p.end)+'">'+escH(label)+'</option>';
 });
+/* v9.55 — kolom filter "Periode Calc Stats" pada tabel Data Input QC terisi
+   otomatis sama (opsi & nilai terpilih) seperti menu Grafik & Analisis */
+var qpcs=G('qcFilterPeriodeCS');
+if(qpcs){qpcs.innerHTML=sel.innerHTML;qpcs.value=G('grafPeriodeCS').value||'';}
 }).withFailureHandler(function(e){console.warn('Filter loaderror:',e);}).getPeriodeCalcStatsList(getActiveUsername(),getActiveRole());
 google.script.run.withSuccessHandler(function(data){var sel=G('grafPeriodeCVOpt');if(!sel)return;
 sel.innerHTML='<option value="">Semua</option>';
@@ -5091,6 +5104,15 @@ sel.innerHTML='<option value="">Semua</option>';
 sel.innerHTML+='<option value="'+escH(p.start+'|'+p.end)+'">'+escH(label)+'</option>';
 });
 }).withFailureHandler(function(e){console.warn('Filter loaderror:',e);}).getPeriodeSigmaCVOptList(getActiveUsername(),getActiveRole());
+}
+
+/* v9.55 — mirror perubahan filter "Sumber Mean/SD" & "Periode Calc Stats" pada
+   menu Grafik & Analisis ke kolom filter tabel Data Input QC (terisi otomatis
+   sama seperti Grafik & Analisis). Dipanggil via onchange kedua select grafik;
+   dipakai juga resetQCFilter agar tombol Reset kembali ke nilai mirror. */
+function qcSyncFilterFromGrafik(){
+var qs=G('qcFilterSumber');if(qs&&G('grafSumber'))qs.value=G('grafSumber').value||'Manufaktur';
+var qp=G('qcFilterPeriodeCS');if(qp&&G('grafPeriodeCS'))qp.value=G('grafPeriodeCS').value||'';
 }
 // 🆕 FUNGSI BARU v9.6: Populate Siklus & Tahun di modal Sigma CV Opt (Permintaan #6)
 function populateSCVSiklusTahun(){google.script.run.withSuccessHandler(function(data){var sel=G('mSCVSiklusPME');if(!sel)return;
@@ -5389,11 +5411,24 @@ refreshParams();refreshLots();loadInputQCTable();
 }).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadi kesalahan'),'error');}).importDB(importDBPayload,getActiveUsername(),getLogUser());
 });
 }
-function resetQCFilter(){G('qcFilterStart').value=todayISO();G('qcFilterEnd').value=todayISO();G('qcFilterBidang').value='';G('qcFilterParam').value='';G('qcFilterLot').innerHTML='<option value="">Semua</option>';loadInputQCTable();}
+function resetQCFilter(){G('qcFilterStart').value=todayISO();G('qcFilterEnd').value=todayISO();G('qcFilterBidang').value='';G('qcFilterParam').value='';G('qcFilterLot').innerHTML='<option value="">Semua</option>';/* v9.55 — Sumber Mean/SD & Periode Calc Stats kembali ke nilai mirror Grafik & Analisis */qcSyncFilterFromGrafik();loadInputQCTable();}
 function saveInputQC(){var p={qcID:G('inputEditQcID').value||null,paramID:G('inputParam').value,lotID:G('inputLot').value,tanggal:G('inputTanggal').value,level1:G('inputL1').value,level2:G('inputL2').value,level3:G('inputL3').value};if(!p.paramID||!p.lotID){toast('Parameter dan Lotwajib','warning');return;}if(!p.tanggal){toast('Tanggal wajib','warning');return;}var isEdit=!!p.qcID;sl(isEdit?'Memperbarui...':'Menyimpan...');google.script.run.withSuccessHandler(function(r){hl();if(r.ok){toast(isEdit?'Data diperbarui':'Datadisimpan','success');cancelEditInput();G('inputL1').value='';G('inputL2').value='';G('inputL3').value='';
 G('inputTanggal').value=todayISO();loadInputQCTable();}else toast(r.msg,'error');}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadikesalahan'),'error');}).saveInputQC(p,getActiveUsername(),getLogUser());}
 function cancelEditInput(){G('inputEditQcID').value='';G('btnSaveInput').innerHTML='<i class="fas fa-save"></i> Simpan';G('btnCancelEdit').style.display='none';}
-function loadInputQCTable(){if(!CU||!CU.username){toast('Sesi belum aktif','warning');return;}var filter={startDate:G('qcFilterStart').value||null,endDate:G('qcFilterEnd').value||null,bidang:G('qcFilterBidang').value||null,paramID:G('qcFilterParam').value||null,lotID:G('qcFilterLot').value||null};sl('Memuat QC...');google.script.run.withSuccessHandler(function(data){hl();inputQCCache=data||[];var html='';(data||[]).reverse().forEach(function(q,i){var sb=q.validated?'<span class="badge badge-success">Valid</span>':'<span class="badge badge-warning">Pending</span>';/* v9.41 — kolom Tanggal menampilkan tanggal + timestamp input QC */html+='<tr><td>'+(i+1)+'</td><td>'+fmtDate(q.tanggal)+(q.inputDate?'<br><small style="color:var(--text-secondary);white-space:nowrap"><i class="fas fa-clock"></i> '+fmtDateTime(q.inputDate)+'</small>':'')+'</td><td>'+escH(q.parameter)+'</td><td>'+escH(q.namaAlat)+'</td><td>'+escH(q.noLot)+'</td><td>'+(q.level1||'-')+'</td><td>'+(q.level2||'-')+'</td><td>'+(q.level3||'-')+'</td><td>'+sb+'</td><td class="table-actions"><button class="btn btn-warning btn-xs" onclick="editInputQC(\''+q.qcID+'\')"><i class="fas fa-edit"></i></button> <button class="btn btn-danger btn-xs" onclick="delInputQC(\''+q.qcID+'\')"><i class="fas fa-trash"></i></button></td></tr>';});if(!data||!data.length)html='<tr><td colspan="10" style="text-align:center;color:var(--text-secondary)">Tidak adadata</td></tr>';G('inputQCTableBody').innerHTML=html;}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadikesalahan'),'error');}).getInputQC(getActiveUsername(),getActiveRole(),filter);}
+/* v9.55 — sel kolom L1/L2/L3 tabel "Data Input QC": menampilkan hasil input QC
+   dengan nilai z-score di bawahnya (z = (x − Mean)/SD; Mean/SD per level dari
+   "Sumber Mean/SD" & "Periode Calc Stats" terpilih, dihitung di backend).
+   Jika tidak ada data nilai → sel '-' tanpa z-score (dikosongkan). */
+function qcLevelCellHTML(val,z){
+  if(val===null||val===undefined||val==='')return '-';
+  var h=escH(String(val));
+  if(z!==null&&z!==undefined&&z!==''){
+    var zf=Math.round(z*100)/100;
+    h+='<br><small style="color:var(--text-secondary);white-space:nowrap">z: '+(zf>=0?'+':'')+zf.toFixed(2)+'</small>';
+  }
+  return h;
+}
+function loadInputQCTable(){if(!CU||!CU.username){toast('Sesi belum aktif','warning');return;}var filter={startDate:G('qcFilterStart').value||null,endDate:G('qcFilterEnd').value||null,bidang:G('qcFilterBidang').value||null,paramID:G('qcFilterParam').value||null,lotID:G('qcFilterLot').value||null,/* v9.55 — sumber Mean/SD & periode Calc Stats untuk z-score (mirror filter Grafik & Analisis) */sumber:(G('qcFilterSumber')&&G('qcFilterSumber').value)||null,periodeCS:(G('qcFilterPeriodeCS')&&G('qcFilterPeriodeCS').value)||null};sl('Memuat QC...');google.script.run.withSuccessHandler(function(data){hl();inputQCCache=data||[];var html='';(data||[]).reverse().forEach(function(q,i){var sb=q.validated?'<span class="badge badge-success">Valid</span>':'<span class="badge badge-warning">Pending</span>';/* v9.41 — kolom Tanggal menampilkan tanggal + timestamp input QC; v9.55 — kolom L1/L2/L3 menampilkan z-score di bawah hasil input */html+='<tr><td>'+(i+1)+'</td><td>'+fmtDate(q.tanggal)+(q.inputDate?'<br><small style="color:var(--text-secondary);white-space:nowrap"><i class="fas fa-clock"></i> '+fmtDateTime(q.inputDate)+'</small>':'')+'</td><td>'+escH(q.parameter)+'</td><td>'+escH(q.namaAlat)+'</td><td>'+escH(q.noLot)+'</td><td>'+qcLevelCellHTML(q.level1,q.z1)+'</td><td>'+qcLevelCellHTML(q.level2,q.z2)+'</td><td>'+qcLevelCellHTML(q.level3,q.z3)+'</td><td>'+sb+'</td><td class="table-actions"><button class="btn btn-warning btn-xs" onclick="editInputQC(\''+q.qcID+'\')"><i class="fas fa-edit"></i></button> <button class="btn btn-danger btn-xs" onclick="delInputQC(\''+q.qcID+'\')"><i class="fas fa-trash"></i></button></td></tr>';});if(!data||!data.length)html='<tr><td colspan="10" style="text-align:center;color:var(--text-secondary)">Tidak adadata</td></tr>';G('inputQCTableBody').innerHTML=html;}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadikesalahan'),'error');}).getInputQC(getActiveUsername(),getActiveRole(),filter);}
 function editInputQC(id){var q=inputQCCache.find(function(x){return x.qcID===id;});if(!q){sl('Memuat...');google.script.run.withSuccessHandler(function(qq){hl();if(qq)doEditInput(qq);else toast('Tidak ditemukan','error');}).withFailureHandler(function(e){hl();toast('Error:'+(e.message||e||'Terjadikesalahan'),'error');}).getInputQCById(id,getActiveUsername(),getActiveRole());return;}doEditInput(q
 );}
 function doEditInput(q){switchInputTab('single');G('inputEditQcID').value=q.qcID;var param=(CD.params||[]).find(function(p){return p.paramID===q.paramID;});if(param){G('inputBidang').value=param.bidang||'';filterParamByBidang('inputBidang','inputParam');}G('inputParam').value=q.paramID;onInputParamChange();setTimeout(function(){G('inputLot').value=q.lotID;G('inputTanggal').value=q.tanggal;G('inputL1').value=q.level1!==null&&q.level1!==''?q.level1:'';G('inputL2').value=q.level2!==null&&q.level2!==''?q.level2:'';G('inputL3').value=q.level3!==null&&q.level3!==''?q.level3:'';G('btnSaveInput').innerHTML='<i class="fas fa-save"></i>Update';G('btnCancelEdit').style.display='';G('pageInputqc').scrollIntoView({behavior:'smooth',block:'start'});toast('Mode Edit: Ubah data lalu klik Update','info');},200);}
@@ -8762,8 +8797,79 @@ function pgExcel(){
   XLSX.writeFile(wb,pgFileName('xlsx'));
   toast('File Excel terunduh','success');
 }
-function pgDocPrint(){pgPrint();}
-function pgDocPdf(){pgPdf();}
+function pgDocPrint(){
+  /* v9.55 — Cetak laporan pada submenu "Laporan PG Analisis" (semua akun) kini
+     A4 landscape dengan pola CSS pg3Print (v9.43b/v9.47): print-color-adjust
+     agar warna header tabel tercetak, page-break rules agar baris tidak
+     terpotong setengah, dan size:A4 landscape agar tabel "Rekap Z-score & Bias%
+     IQC — Konsensus PME (Data Ekstrem Diisolasi)" (24 kolom), tabel rekap
+     statistik, maupun blok analisa tampil utuh tanpa terpotong di sisi kanan. */
+  var html=pgDocHTML();
+  if(!html){toast('Tidak ada data pada tampilan ini','warning');return;}
+  var w=window.open('','_blank');
+  w.document.write('<!DOCTYPE html><html><head><title>'+escH((PG.doc&&PG.doc.judul)||'Laporan Peer Group')+'</title><style>*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}body{font-family:Inter,Arial,sans-serif;padding:6mm 8mm;font-size:10pt;color:#111827}.img-result-header{margin-bottom:12px!important;padding-bottom:10px!important}.img-result-header img{max-height:80px}table{page-break-inside:auto}tr{page-break-inside:avoid}thead{display:table-header-group}@page{margin:7mm 8mm;size:A4 landscape}</style></head><body>'+html+'</body></html>');
+  w.document.close();
+  setTimeout(function(){w.focus();w.print();},500);
+}
+function pgDocPdf(){
+  /* v9.55 — PDF laporan pada submenu "Laporan PG Analisis" (semua akun) kini
+     A4 landscape dengan kontainer 1046px (lebar render yang sama dengan PDF
+     "Laporan PG Z-score IQC" v9.43b) sehingga seluruh kolom rekap statistik &
+     rekap Z-score/Bias% ter-render utuh, plus paginasi sadar batas baris
+     v9.47: tiap halaman dipotong TEPAT di antara baris tabel/blok analisa —
+     tidak ada baris/keterangan terpotong setengah di tepi halaman. */
+  var html=pgDocHTML();
+  if(!html){toast('Tidak ada data pada tampilan ini','warning');return;}
+  var container=document.createElement('div');
+  container.style.position='fixed';container.style.left='-9999px';container.style.top='0';
+  container.style.width='1046px';container.style.background='#fff';
+  container.innerHTML=html;
+  document.body.appendChild(container);
+  sl('Membuat PDF...');
+  setTimeout(function(){
+    html2canvas(container.firstElementChild,{scale:2,useCORS:true,allowTaint:true,backgroundColor:'#ffffff'}).then(function(canvas){
+      var cRect=container.getBoundingClientRect();
+      var bset={};
+      try{
+        container.querySelectorAll('tr,p,li,h3,h4').forEach(function(el){
+          var r=el.getBoundingClientRect();
+          var b=r.bottom-cRect.top;
+          if(b>0&&b<cRect.height-1)bset[Math.round(b)]=true;
+        });
+      }catch(e){}
+      var breaks=Object.keys(bset).map(Number).sort(function(a,b){return a-b;});
+      document.body.removeChild(container);hl();
+      var pdf=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+      var pW=pdf.internal.pageSize.getWidth()-16,pH=pdf.internal.pageSize.getHeight()-16;
+      var CW=1046,k=canvas.width/CW;            /* px canvas per px kontainer (scale 2) */
+      var pxPerMm=CW/pW;                        /* px kontainer per mm PDF */
+      var pageHpx=pH*pxPerMm;                   /* tinggi konten per halaman (px kontainer) */
+      var totalH=cRect.height;
+      var y0=0,page=0;
+      while(totalH-y0>0.5*pxPerMm){
+        var y1=y0+pageHpx;
+        if(y1<totalH){
+          /* cari batas baris terbesar yang masih muat di halaman ini */
+          var best=-1;
+          for(var i=breaks.length-1;i>=0;i--){var b=breaks[i];if(b<=y1&&b>y0+8*pxPerMm){best=b;break;}}
+          if(best>y0)y1=best; /* elemen lebih tinggi dr halaman → potong paksa */
+        }else y1=totalH;
+        var sHpx=y1-y0,sH=sHpx/pxPerMm;
+        var sc=document.createElement('canvas');
+        sc.width=canvas.width;
+        sc.height=Math.max(1,Math.round(sHpx*k));
+        var ctx=sc.getContext('2d');
+        ctx.fillStyle='#ffffff';ctx.fillRect(0,0,sc.width,sc.height);
+        ctx.drawImage(canvas,0,Math.round(y0*k),canvas.width,sc.height,0,0,sc.width,sc.height);
+        if(page>0)pdf.addPage();
+        pdf.addImage(sc.toDataURL('image/png'),'PNG',8,8,pW,sH);
+        y0=y1;page++;
+      }
+      pdf.save(pgFileName('pdf'));
+      toast('PDF tersimpan','success');
+    }).catch(function(e){document.body.removeChild(container);hl();toast('Error: '+(e.message||e||'Terjadi kesalahan'),'error');});
+  },400);
+}
 function pgDocExcel(){pgExcel();}
 
 /* ---------- b) Laporan PG Analisis ---------- */
@@ -8841,7 +8947,9 @@ function pgSentDownload(id,kind){
   google.script.run.withSuccessHandler(function(r){hl();
     if(!r||!r.ok){toast(r?(r.msg||'Gagal'):'Gagal menyiapkan laporan','error');return;}
     pgSetDocFromDetail(r);
-    if(kind==='pdf')pgPdf();else pgExcel();
+    /* v9.55 — PDF laporan terkirim kini landscape (pgDocPdf) agar rekap
+       Z-score & Bias% dan tabel lainnya tampil utuh tanpa terpotong */
+    if(kind==='pdf')pgDocPdf();else pgExcel();
   }).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e),'error');}).pgReportDetail(id);
 }
 function pgSentExcel(id){pgSentDownload(id,'excel');}

@@ -60,7 +60,9 @@ function deriveRole(args: any[], session: SessionData | null, idx: number): stri
 }
 
 // Fetch a single lot row (Prisma → GAS API shape with lotID/paramID/etc.)
-async function fetchLotByID(
+// v9.55 — di-export juga untuk pemakaian modul lain (getInputQC menghitung
+// z-score L1/L2/L3 tabel Data Input QC dengan Mean/SD per lot).
+export async function fetchLotByID(
   lotID: string,
   ownerUsername?: string
 ): Promise<any | null> {
@@ -399,6 +401,11 @@ export async function getMeanSDForLevel(
   const sumber = args[2];
   const qcData = args[3] || [];
   const ownerUsername = args[4];
+  // v9.55 — filterOpts opsional (args[5]): { periodeCS: {start,end} } membatasi
+  // baris CalcStats cabang "Terhitung Fix" pada periode terpilih (kolom filter
+  // "Periode Calc Stats" tabel Data Input QC). Tanpa args[5] perilaku lama
+  // 100% tetap (dipakai getGraphData / Grafik & Analisis).
+  const filterOpts = args[5] || {};
 
   const lvNum = parseInt(String(lv).replace("L", ""));
   const lotMean = parseNumSafe(lot["meanL" + lvNum]);
@@ -434,10 +441,42 @@ export async function getMeanSDForLevel(
       },
       orderBy: { id: "asc" },
     });
+    // v9.55 — bila periode Calc Stats dipilih, hanya baris dengan startDate &
+    // endDate persis sama yang dipakai (identik dengan penyaringan periode di
+    // getSmallestSigmaBySrc). Bila tidak ada baris periode itu untuk lot ini,
+    // Mean/SD tidak tersedia (z-score dikosongkan) agar hasil selalu sesuai
+    // dengan filter yang dipilih — bukan diam-diam memakai sumber lain.
+    let candRows: any[] = rows;
+    if (
+      filterOpts.periodeCS &&
+      filterOpts.periodeCS.start &&
+      filterOpts.periodeCS.end
+    ) {
+      const pStart = parseDateStr(filterOpts.periodeCS.start);
+      const pEnd = parseDateStr(filterOpts.periodeCS.end);
+      candRows = rows.filter(function (r: any) {
+        const csStart = parseDateStr(r.startDate);
+        const csEnd = parseDateStr(r.endDate);
+        return !!(
+          csStart &&
+          csEnd &&
+          pStart &&
+          pEnd &&
+          csStart.getTime() === pStart.getTime() &&
+          csEnd.getTime() === pEnd.getTime()
+        );
+      });
+      if (!candRows.length)
+        return {
+          mean: null,
+          sd: null,
+          source: "CalcStats periode tidak ditemukan",
+        };
+    }
     // Search latest matching level (level stored as Int 1/2/3 OR string L1/L2/L3)
     let matched: any = null;
-    for (let i = rows.length - 1; i >= 0; i--) {
-      const r = rows[i];
+    for (let i = candRows.length - 1; i >= 0; i--) {
+      const r = candRows[i];
       const lvlStr =
         typeof r.level === "number" ? "L" + r.level : String(r.level);
       const lvlNumStr = String(r.level);
