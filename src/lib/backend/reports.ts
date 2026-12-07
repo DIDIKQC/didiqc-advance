@@ -418,21 +418,59 @@ export async function getTrendAnalisisData(
 
     // Generate months dari tahun + bulanAwal/bulanAkhir
     const months: any[] = [];
-    const y = parseInt(tahun);
-    for (let m = bulanAwal; m <= bulanAkhir; m++) {
-      const monthEnd = new Date(y, m, 0);
-      months.push({
-        year: y,
-        month: m,
-        label: m + "/" + y,
-        startISO: y + "-" + String(m).padStart(2, "0") + "-01",
-        endISO:
-          y +
-          "-" +
-          String(m).padStart(2, "0") +
-          "-" +
-          String(monthEnd.getDate()).padStart(2, "0"),
-      });
+    // v9.56 — dukungan filter rentang tanggal ("Dari Tanggal"/"Sampai Tanggal"
+    // pada submenu Trend Analisis): bila startDate & endDate diberikan, months
+    // dibangun per bulan LINTAS TAHUN dari bulan startDate s/d bulan endDate.
+    // Fallback lama (tahun + bulanAwal/bulanAkhir) tetap utuh untuk caller lain
+    // (Dashboard Analisis Trend dsb).
+    const rangeStart = payload.startDate
+      ? parseDateStr(String(payload.startDate))
+      : null;
+    const rangeEnd = payload.endDate
+      ? parseDateStr(String(payload.endDate))
+      : null;
+    if (rangeStart && rangeEnd && rangeStart <= rangeEnd) {
+      let yy = rangeStart.getFullYear();
+      let mm = rangeStart.getMonth() + 1;
+      const endY = rangeEnd.getFullYear();
+      const endM = rangeEnd.getMonth() + 1;
+      while (yy < endY || (yy === endY && mm <= endM)) {
+        const monthEnd = new Date(yy, mm, 0);
+        months.push({
+          year: yy,
+          month: mm,
+          label: mm + "/" + yy,
+          startISO: yy + "-" + String(mm).padStart(2, "0") + "-01",
+          endISO:
+            yy +
+            "-" +
+            String(mm).padStart(2, "0") +
+            "-" +
+            String(monthEnd.getDate()).padStart(2, "0"),
+        });
+        mm++;
+        if (mm > 12) {
+          mm = 1;
+          yy++;
+        }
+      }
+    } else {
+      const y = parseInt(tahun);
+      for (let m = bulanAwal; m <= bulanAkhir; m++) {
+        const monthEnd = new Date(y, m, 0);
+        months.push({
+          year: y,
+          month: m,
+          label: m + "/" + y,
+          startISO: y + "-" + String(m).padStart(2, "0") + "-01",
+          endISO:
+            y +
+            "-" +
+            String(m).padStart(2, "0") +
+            "-" +
+            String(monthEnd.getDate()).padStart(2, "0"),
+        });
+      }
     }
 
     const where: any = { ownerUsername };

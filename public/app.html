@@ -1646,6 +1646,22 @@ body.light-mode { --bg: #f8fafc; --bg-soft: #f1f5f9; --card-bg: #ffffff; --text:
 .ss-item-active{background:var(--primary-50,#eff6ff)!important;color:var(--primary);font-weight:600}
 .ss-hl{background:var(--bg-soft)!important}
 body.dark-mode .ss-item-active{background:rgba(37,99,235,.22)!important}
+/* v9.56 — View As (superadmin): dropdown dengan pencarian — input pengganti
+   select di topbar dibuat compact agar konsisten dengan tampilan lama */
+#viewAsWrap .ss-wrap{width:auto;min-width:130px;max-width:200px}
+#viewAsWrap .ss-wrap input{padding:4px 26px 4px 12px;font-size:.8rem;border:1px solid var(--border);border-radius:20px;background:var(--card-bg);color:var(--text);width:100%}
+@media (max-width:768px){
+  #viewAsWrap .ss-wrap{max-width:110px;min-width:90px}
+  #viewAsWrap .ss-wrap input{font-size:.72rem;padding:3px 22px 3px 10px}
+}
+@media (max-width:600px){
+  #viewAsWrap .ss-wrap{max-width:24vw;min-width:54px}
+  #viewAsWrap .ss-wrap input{font-size:.66rem;padding:3px 18px 3px 6px;border-radius:14px}
+}
+@media (max-width:480px){
+  #viewAsWrap .ss-wrap{max-width:26vw;min-width:60px}
+  #viewAsWrap .ss-wrap input{font-size:.7rem;padding:3px 20px 3px 8px}
+}
 </style>
 </head>
 <body>
@@ -1935,15 +1951,15 @@ Pelanggaran Westgard (30 Hari)</h3></div><div class="card-body wg-panel" id="das
 </div>
 </div>
 <!-- ===== MULTI MASTER PAGES v9.13 ===== -->
-<div class="page" id="pageMasterparam"><div class="card"><div class="card-header"><h3><i class="fas fa-list"></i> Master Daftar Parameter</h3><button class="btn btn-primary btn-sm" onclick="openMasterParamModal()"><i class="fas fa-plus"></i> Tambah</button></div><div class="card-body"><div class="table-wrap"><table><thead><tr><th>No</th><th>Parameter</th><th>Bidang</th><th>Dibuat Oleh</th><th>Aksi</th></tr></thead><tbody id="masterParamTableBody"></tbody></table></div></div></div></div>
+<div class="page" id="pageMasterparam"><div class="card"><div class="card-header"><h3><i class="fas fa-list"></i> Master Daftar Parameter</h3><button class="btn btn-primary btn-sm" onclick="openMasterParamModal()"><i class="fas fa-plus"></i> Tambah</button></div><div class="card-body"><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center"><select id="mParamFilterBidang" onchange="renderMasterParamTable()" style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">Semua Bidang</option></select><input type="text" id="mParamSearch" placeholder="Cari parameter..." oninput="renderMasterParamTable()" style="width:240px;max-width:100%;padding:6px 10px;font-size:.85rem"><i class="fas fa-search" style="color:var(--text-secondary);font-size:.8rem"></i></div><div class="table-wrap"><table><thead><tr><th>No</th><th>Parameter</th><th>Bidang</th><th>Dibuat Oleh</th><th>Aksi</th></tr></thead><tbody id="masterParamTableBody"></tbody></table></div></div></div></div>
 
-<div class="page" id="pageMasteralat"><div class="card"><div class="card-header"><h3><i class="fas fa-microscope"></i> Master Daftar Alat</h3><button class="btn btn-primary btn-sm" onclick="openMasterAlatModal()"><i class="fas fa-plus"></i> Tambah</button></div><div class="card-body"><div class="table-wrap"><table><thead><tr><th>No</th><th>Nama Alat</th><th>Dibuat Oleh</th><th>Aksi</th></tr></thead><tbody id="masterAlatTableBody"></tbody></table></div></div></div></div>
+<div class="page" id="pageMasteralat"><div class="card"><div class="card-header"><h3><i class="fas fa-microscope"></i> Master Daftar Alat</h3><button class="btn btn-primary btn-sm" onclick="openMasterAlatModal()"><i class="fas fa-plus"></i> Tambah</button></div><div class="card-body"><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center"><input type="text" id="mAlatSearch" placeholder="Cari nama alat..." oninput="renderMasterAlatTable()" style="width:240px;max-width:100%;padding:6px 10px;font-size:.85rem"><i class="fas fa-search" style="color:var(--text-secondary);font-size:.8rem"></i></div><div class="table-wrap"><table><thead><tr><th>No</th><th>Nama Alat</th><th>Dibuat Oleh</th><th>Aksi</th></tr></thead><tbody id="masterAlatTableBody"></tbody></table></div></div></div></div>
 
-<div class="page" id="pageMastermetode"><div class="card"><div class="card-header"><h3><i class="fas fa-flask"></i> Master Daftar Metode</h3><button class="btn btn-primary btn-sm" onclick="openMasterMetodeModal()"><i class="fas fa-plus"></i> Tambah</button></div><div class="card-body"><div class="table-wrap"><table><thead><tr><th>No</th><th>Nama Metode</th><th>Dibuat Oleh</th><th>Aksi</th></tr></thead><tbody id="masterMetodeTableBody"></tbody></table></div></div></div></div>
+<div class="page" id="pageMastermetode"><div class="card"><div class="card-header"><h3><i class="fas fa-flask"></i> Master Daftar Metode</h3><button class="btn btn-primary btn-sm" onclick="openMasterMetodeModal()"><i class="fas fa-plus"></i> Tambah</button></div><div class="card-body"><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center"><input type="text" id="mMetodeSearch" placeholder="Cari nama metode..." oninput="renderMasterMetodeTable()" style="width:240px;max-width:100%;padding:6px 10px;font-size:.85rem"><i class="fas fa-search" style="color:var(--text-secondary);font-size:.8rem"></i></div><div class="table-wrap"><table><thead><tr><th>No</th><th>Nama Metode</th><th>Dibuat Oleh</th><th>Aksi</th></tr></thead><tbody id="masterMetodeTableBody"></tbody></table></div></div></div></div>
 
-<div class="page" id="pageMastersatuan"><div class="card"><div class="card-header"><h3><i class="fas fa-ruler"></i> Master Daftar Satuan</h3><button class="btn btn-primary btn-sm" onclick="openMasterSatuanModal()"><i class="fas fa-plus"></i> Tambah</button></div><div class="card-body"><div class="table-wrap"><table><thead><tr><th>No</th><th>Nama Satuan</th><th>Dibuat Oleh</th><th>Aksi</th></tr></thead><tbody id="masterSatuanTableBody"></tbody></table></div></div></div></div>
+<div class="page" id="pageMastersatuan"><div class="card"><div class="card-header"><h3><i class="fas fa-ruler"></i> Master Daftar Satuan</h3><button class="btn btn-primary btn-sm" onclick="openMasterSatuanModal()"><i class="fas fa-plus"></i> Tambah</button></div><div class="card-body"><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center"><input type="text" id="mSatuanSearch" placeholder="Cari nama satuan..." oninput="renderMasterSatuanTable()" style="width:240px;max-width:100%;padding:6px 10px;font-size:.85rem"><i class="fas fa-search" style="color:var(--text-secondary);font-size:.8rem"></i></div><div class="table-wrap"><table><thead><tr><th>No</th><th>Nama Satuan</th><th>Dibuat Oleh</th><th>Aksi</th></tr></thead><tbody id="masterSatuanTableBody"></tbody></table></div></div></div></div>
 
-<div class="page" id="pageMastertea"><div class="card"><div class="card-header"><h3><i class="fas fa-percentage"></i> Master Daftar TEa (Referensi)</h3><button class="btn btn-primary btn-sm" onclick="openMasterTeaModal()"><i class="fas fa-plus"></i> Tambah</button></div><div class="card-body"><div class="table-wrap"><table><thead><tr><th>No</th><th>Referensi</th><th>Dibuat Oleh</th><th>Aksi</th></tr></thead><tbody id="masterTeaTableBody"></tbody></table></div></div></div></div>
+<div class="page" id="pageMastertea"><div class="card"><div class="card-header"><h3><i class="fas fa-percentage"></i> Master Daftar TEa (Referensi)</h3><button class="btn btn-primary btn-sm" onclick="openMasterTeaModal()"><i class="fas fa-plus"></i> Tambah</button></div><div class="card-body"><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center"><input type="text" id="mTeaSearch" placeholder="Cari referensi TEa..." oninput="renderMasterTeaTable()" style="width:260px;max-width:100%;padding:6px 10px;font-size:.85rem"><i class="fas fa-search" style="color:var(--text-secondary);font-size:.8rem"></i></div><div class="table-wrap"><table><thead><tr><th>No</th><th>Referensi</th><th>Dibuat Oleh</th><th>Aksi</th></tr></thead><tbody id="masterTeaTableBody"></tbody></table></div></div></div></div>
 <!-- ===== /MULTI MASTER PAGES ===== -->
 <div class="page" id="pageParameters">
 <div class="card">
@@ -2172,9 +2188,8 @@ rows="4"></textarea>
 <div class="card"><div class="card-header"><h3><i class="fas fa-chart-area"></i> TrendAnalisis</h3></div>
 <div class="card-body">
 <div class="filter-bar" style="box-shadow:none;padding:0;margin-bottom:16px;border:none">
-<div class="filter-group"><label>Tahun</label><select id="trendTahun"></select></div>
-<div class="filter-group"><label>Bulan Awal</label><select id="trendBulanAwal"></select></div>
-<div class="filter-group"><label>Bulan Akhir</label><select id="trendBulanAkhir"></select></div>
+<div class="filter-group"><label>Dari Tanggal</label><input type="date" id="trendDariTanggal"></div>
+<div class="filter-group"><label>Sampai Tanggal</label><input type="date" id="trendSampaiTanggal"></div>
 <div class="filter-group"><label>Bidang</label><select id="trendBidang"
 onchange="filterParamByBidang('trendBidang','trendParam')"><option value="">Semua</option></select></div>
 <div class="filter-group"><label>Parameter</label><select id="trendParam"
@@ -2216,9 +2231,8 @@ Reset</button>
 </div>
 <div class="card-body">
 <div class="filter-bar" style="box-shadow:none;padding:0;margin-bottom:12px;border:none">
-<div class="filter-group"><label>Tahun</label><select id="icTahun"></select></div>
-<div class="filter-group"><label>Bulan Awal</label><select id="icBulanAwal"><option value="01">Jan</option><option value="02">Feb</option><option value="03">Mar</option><option value="04">Apr</option><option value="05">Mei</option><option value="06">Jun</option><option value="07">Jul</option><option value="08">Agu</option><option value="09">Sep</option><option value="10">Okt</option><option value="11">Nov</option><option value="12">Des</option></select></div>
-<div class="filter-group"><label>Bulan Akhir</label><select id="icBulanAkhir"><option value="01">Jan</option><option value="02">Feb</option><option value="03">Mar</option><option value="04">Apr</option><option value="05">Mei</option><option value="06">Jun</option><option value="07">Jul</option><option value="08">Agu</option><option value="09">Sep</option><option value="10">Okt</option><option value="11">Nov</option><option value="12">Des</option></select></div>
+<div class="filter-group"><label>Dari Tanggal</label><input type="date" id="icDariTanggal"></div>
+<div class="filter-group"><label>Sampai Tanggal</label><input type="date" id="icSampaiTanggal"></div>
 <div class="filter-group"><label>Bidang</label><select id="icBidang" onchange="filterICParams()"><option value="">Semua</option></select></div>
 </div>
 <div class="filter-bar" style="box-shadow:none;padding:0;margin-bottom:12px;border:none;align-items:flex-start"><div class="filter-group" style="flex:1;min-width:220px"><label>Parameter <small style="font-weight:400;color:var(--text-secondary)">(ceklist menyesuaikan Bidang)</small></label><div style="display:flex;gap:6px;margin-bottom:6px"><button type="button" class="btn btn-outline btn-xs" onclick="icCheckAll(true)"><i class="fas fa-check-double"></i> Pilih Semua</button><button type="button" class="btn btn-outline btn-xs" onclick="icCheckAll(false)"><i class="fas fa-times"></i> Hapus</button></div><div id="icParamChecklist" style="max-height:160px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:8px;background:var(--bg-soft)"></div></div></div>
@@ -2231,9 +2245,8 @@ Reset</button>
 <div class="card"><div class="card-header"><h3><i class="fas fa-table"></i> TabulasiRekap</h3></div>
 <div class="card-body">
 <div class="filter-bar" style="box-shadow:none;padding:0;margin-bottom:16px;border:none">
-<div class="filter-group"><label>Tahun</label><select id="tabTahun"></select></div>
-<div class="filter-group"><label>Bulan Awal</label><select id="tabBulanAwal"><option value="01">Jan</option><option value="02">Feb</option><option value="03">Mar</option><option value="04">Apr</option><option value="05">Mei</option><option value="06">Jun</option><option value="07">Jul</option><option value="08">Agu</option><option value="09">Sep</option><option value="10">Okt</option><option value="11">Nov</option><option value="12">Des</option></select></div>
-<div class="filter-group"><label>Bulan Akhir</label><select id="tabBulanAkhir"><option value="01">Jan</option><option value="02">Feb</option><option value="03">Mar</option><option value="04">Apr</option><option value="05">Mei</option><option value="06">Jun</option><option value="07">Jul</option><option value="08">Agu</option><option value="09">Sep</option><option value="10">Okt</option><option value="11">Nov</option><option value="12">Des</option></select></div>
+<div class="filter-group"><label>Dari Tanggal</label><input type="date" id="tabDariTanggal"></div>
+<div class="filter-group"><label>Sampai Tanggal</label><input type="date" id="tabSampaiTanggal"></div>
 <div class="filter-group"><label>Bidang</label><select id="tabBidangFilter"
 onchange="filterTabParams()"><option value="">Semua</option></select></div>
 </div>
@@ -2698,7 +2711,7 @@ onclick="resetHistFilter()"><i class="fas fa-undo"></i></button><button class="b
 </div>
 
 <div class="page" id="pageDaftartea"><div class="card"><div class="card-header"><h3><i class="fas fa-percentage"></i> Daftar TEa</h3><button class="btn btn-primary btn-sm"
-onclick="openTeaModal()"><i class="fas fa-plus"></i> Tambah</button></div><div class="card-body"><div class="table-wrap"><table><thead><tr><th>No</th><th>Parameter</th><th>TEa(%)</th><th>Referensi</th><th
+onclick="openTeaModal()"><i class="fas fa-plus"></i> Tambah</button></div><div class="card-body"><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center"><input type="text" id="teaSearch" placeholder="Cari parameter / referensi TEa..." oninput="renderTeaTable()" style="width:260px;max-width:100%;padding:6px 10px;font-size:.85rem"><i class="fas fa-search" style="color:var(--text-secondary);font-size:.8rem"></i></div><div class="table-wrap"><table><thead><tr><th>No</th><th>Parameter</th><th>TEa(%)</th><th>Referensi</th><th
 >Aksi</th></tr></thead><tbody id="teaTableBody"></tbody></table></div></div></div><div class="card" style="margin-top:16px">
 <div class="card-header"><h3><i class="fas fa-external-link-alt"></i> Referensi Nilai TEa</h3></div>
 <div class="card-body">
@@ -3629,7 +3642,7 @@ var PHRASES = {
   "SS Semua Tampilan":"Screenshot All Views",
   "SS Peringkat + Detail Perbandingan + Detail Per Parameter":"Screenshot Ranking + Comparison Detail + Per-Parameter Detail",
   // ─── Common words ───
-  "Semua":"All","Tidak":"No","Valid":"Valid","Tidak valid":"Invalid",
+  "Semua":"All","Semua Bidang":"All Categories","Tidak":"No","Valid":"Valid","Tidak valid":"Invalid",
   "Lainnya":"Other","Wajib":"Required","Opsional":"Optional",
   "Total":"Total","Jumlah":"Count","Waktu":"Time","Durasi":"Duration",
   "Dikirim":"Sent","Diterima":"Received","Selesai":"Done",
@@ -4320,7 +4333,7 @@ function closeAllSSPanel(){for(var i=0;i<SS_LIST.length;i++){if(SS_LIST[i].open)
 (function initSearchableFilters(){
   var targets=['grafBidang','grafParam','grafLot','grafSumber','grafSumberSigma','grafSiklusPME','grafTahunSiklus','grafPeriodeCS','grafPeriodeCVOpt',
    'lapBidang','lapParam','lapLot',
-   'trendTahun','trendBulanAwal','trendBulanAkhir','trendBidang','trendParam','trendLot','trendSiklusPME','trendTahunSiklus',
+   'trendBidang','trendParam','trendLot','trendSiklusPME','trendTahunSiklus',
    'valBidang','valParam','valStatus',
    'histBidang','histParam','histLot','histFilter'];
   for(var i=0;i<targets.length;i++){var el=G(targets[i]);if(el&&el.tagName==='SELECT')makeSearchableSelect(el);}
@@ -4758,7 +4771,9 @@ return hex.length === 1 ? '0' + hex : hex;
 
 function showExportBtns(prefix){var ids;if(prefix==='grafik')return;else if(prefix==='laporan')ids=['lapPrintBtn2','lapPdfBtn2','lapSSBtn2'];else if(prefix==='trend')ids=['trendExportBtns','trendExportBtns2','trendExportBtns3'];else if(prefix==='tabulasi')ids=['tabPrintBtn','tabPdfBtn','tabSSBtn'];else if(prefix==='opspecs')ids=['opsPrintBtn','opsPdfBtn','opsSSBtn'];else if(prefix==='biaspme')ids=['pmePrintBtn','pmePdfBtn','pmeExcelBtn'];else return;ids.forEach(function(id){var el=G(id);if(el)el.style.display='';});}
 function hideExportBtns(prefix){var ids;if(prefix==='grafik')return;else if(prefix==='laporan')ids=['lapPrintBtn2','lapPdfBtn2','lapSSBtn2'];else if(prefix==='trend')ids=['trendExportBtns','trendExportBtns2','trendExportBtns3'];else if(prefix==='tabulasi')ids=['tabPrintBtn','tabPdfBtn','tabSSBtn'];else if(prefix==='opspecs')ids=['opsPrintBtn','opsPdfBtn','opsSSBtn'];else if(prefix==='biaspme')ids=['pmePrintBtn','pmePdfBtn','pmeExcelBtn'];else return;ids.forEach(function(id){var el=G(id);if(el)el.style.display='none';});}
-function populateViewAs(){if(!CU||CU.role!=='superadmin'||CU.isSecondary)return;var sel=G('viewAsSelect');var prevVal=sel.value;sel.innerHTML='<option value="">— Kembali ke Akun Saya —</option>';(CD.allUsers||[]).forEach(function(u){if(u.username!==CU.username)sel.innerHTML+='<option value="'+escH(u.username)+'">'+escH(u.fullName)+'</option>';});sel.value=prevVal;}
+function populateViewAs(){if(!CU||CU.role!=='superadmin'||CU.isSecondary)return;var sel=G('viewAsSelect');var prevVal=sel.value;sel.innerHTML='<option value="">— Kembali ke Akun Saya —</option>';(CD.allUsers||[]).forEach(function(u){if(u.username!==CU.username)sel.innerHTML+='<option value="'+escH(u.username)+'">'+escH(u.fullName)+'</option>';});sel.value=prevVal;
+/* v9.56 - View As: dropdown dengan pencarian (searchable select). makeSearchableSelect menyembunyikan <select> asli (tetap menjadi sumber nilai) dan menampilkan input yang bisa diketik untuk mencari; onchange lama (onViewAsChange) tetap berjalan via event change native. Dipanggil berulang aman (guard data-ss). */
+if(sel&&sel.tagName==='SELECT')makeSearchableSelect(sel);}
 function getActiveUsername(){if(!CU)return'';if(CU.role==='superadmin'&&!CU.isSecondary){var v=G('viewAsSelect')?G('viewAsSelect').value:'';if(v)return v;}return CU.username||'';}
 function getLogUser(){return CU?(CU.loginUsername||''):'';}
 function getActiveRole(){if(!CU)return'';if(CU.role==='superadmin'&&!CU.isSecondary&&G('viewAsSelect')&&G('viewAsSelect').value)return 'user';return CU.role||'';}
@@ -4799,25 +4814,16 @@ function toggleSidebarMode(){var isMobile=window.innerWidth<=768;if(isMobile){G(
 function applySidebarCollapsed(state){sidebarCollapsedState=state;if(state){G('sidebar').classList.add('collapsed');G('mainContent').classList.add('expanded');}else{G('sidebar').classList.remove('collapsed');G('mainContent').classList.remove('expanded');}}
 function closeMobileSidebar(){G('sidebar').classList.remove('show-mobile');G('sidebarOverlay').classList.remove('show');}
 function toggleNavGroup(id){var el=G(id);if(el)el.classList.toggle('open');}
-function populateTrendYear() {var sel = G('trendTahun');
-if (!sel) return;
-sel.innerHTML = '';
-var now = new Date().getFullYear();
-for (var y = now; y >= now - 5; y--) sel.innerHTML += '<option value="' + y + '">' + y + '</option>';
-sel.value = now;
-
-// Populate Bulan Awal & Bulan Akhir
-var bulanNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September','Oktober', 'November', 'Desember'];
-var selBA = G('trendBulanAwal');
-var selBK = G('trendBulanAkhir');
-if (selBA) {selBA.innerHTML = '';
-bulanNames.forEach(function(n, i) { selBA.innerHTML += '<option value="' + (i + 1) + '">' + n +'</option>'; });
-selBA.value = '1';
-}
-if (selBK) {selBK.innerHTML = '';
-bulanNames.forEach(function(n, i) { selBK.innerHTML += '<option value="' + (i + 1) + '">' + n +'</option>'; });
-selBK.value = '12';
-}
+function populateTrendYear() {
+/* v9.56 — filter rentang tanggal: isi default "Dari Tanggal" (1 Jan tahun
+berjalan) & "Sampai Tanggal" (31 Des tahun berjalan), sama seperti perilaku
+lama Tahun=Bulan Awal=1/Bulan Akhir=12 */
+var dAwal = G('trendDariTanggal');
+var dAkhir = G('trendSampaiTanggal');
+var now = new Date();
+var isoNow = now.getFullYear() + '-12-31';
+if (dAkhir && !dAkhir.value) dAkhir.value = isoNow;
+if (dAwal && !dAwal.value) dAwal.value = now.getFullYear() + '-01-01';
 
 // Populate Siklus PME & Tahun Siklus
 populateTrendSiklusFilters();
@@ -5464,7 +5470,7 @@ function deleteHistoriBulk(){var ids=histCheckedIDs();if(!ids.length){toast('Cen
 function resetHistFilter(){G('histStart').value='';G('histEnd').value='';G('histBidang').value='';G('histParam').value='';G('histLot').innerHTML='<option value="">Semua</option>';G('histFilter').value='';loadHistori();}
 function confirmRestoreHistori(hqcID){cfm('Restore Data QC','Data yang dihapus akan dikembalikan.Lanjutkan?','↩⚠️','Restore',function(yes){if(!yes)return;sl('Merestore...');google.script.run.withSuccessHandler(function(r){hl();if(r.ok){toast(r.msg,'success',4000);loadHistori();}else toast(r.msg,'error');}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadikesalahan'),'error');}).restoreHistoriQC(hqcID,getActiveUsername());});}
 function deleteHistori(hqcID){cfm('Hapus Histori Permanen','Data histori ini akan dihapusPERMANEN dan tidak dapat dikembalikan. Lanjutkan?','🗑⚠️','HapusPermanen',function(yes){if(!yes)return;sl('Menghapushistori...');google.script.run.withSuccessHandler(function(r){hl();if(r.ok){toast(r.msg,'success',4000);loadHistori();}else toast(r.msg,'error');}).withFailureHandler(function(e){hl();toast('Error:'+(e.message||e||'Terjadikesalahan'),'error');}).deleteHistoriQC(hqcID,getActiveUsername(),getLogUser());});}
-function renderTeaTable(){var html='';(CD.teaList||[]).forEach(function(t,i){html+='<tr><td>'+(i+1)+'</td><td>'+escH(t.parameter)+'</td><td>'+t.nilaiTEa+'</td><td>'+escH(t.referensi||'-')+'</td><td class="table-actions"><button class="btn btn-warning btn-xs" onclick="editTea(\''+t.teaID+'\')"><i class="fas fa-edit"></i></button><button class="btn btn-danger btn-xs" onclick="delTea(\''+t.teaID+'\')"><i class="fas fa-trash"></i></button></td></tr>';});if(!CD.teaList||!CD.teaList.length)html='<tr><td colspan="5" style="text-align:center;color:var(--text-secondary)">Belum adadata</td></tr>';G('teaTableBody').innerHTML=html;}
+function renderTeaTable(){/* v9.56 — filter pencarian: parameter & referensi (case-insensitive) */var q=(G('teaSearch')?G('teaSearch').value.trim().toLowerCase():'');var list=(CD.teaList||[]).filter(function(t){if(!q)return true;var s=(String(t.parameter||'')+' '+(t.referensi||'')).toLowerCase();return s.indexOf(q)>-1;});var html='';list.forEach(function(t,i){html+='<tr><td>'+(i+1)+'</td><td>'+escH(t.parameter)+'</td><td>'+t.nilaiTEa+'</td><td>'+escH(t.referensi||'-')+'</td><td class="table-actions"><button class="btn btn-warning btn-xs" onclick="editTea(\''+t.teaID+'\')"><i class="fas fa-edit"></i></button><button class="btn btn-danger btn-xs" onclick="delTea(\''+t.teaID+'\')"><i class="fas fa-trash"></i></button></td></tr>';});if(!list.length)html='<tr><td colspan="5" style="text-align:center;color:var(--text-secondary)">'+(q?'Tidak ada data yang cocok dengan pencarian':'Belum adadata')+'</td></tr>';G('teaTableBody').innerHTML=html;}
 function openTeaModal(d){G('mTeaID').value=d?d.teaID:'';setComboVal('mTeaParam',d?d.paramID:'');G('mTeaValue').value=d?d.nilaiTEa:'';setComboVal('mTeaRef',d?d.referensi:'');G('modalTeaTitle').textContent=d?'EditTEa':'Tambah TEa';opM('modalTEa');}
 function editTea(id){var t=(CD.teaList||[]).find(function(x){return x.teaID===id;});if(t)openTeaModal(t);}
 function saveTea(){var pid=getComboVal('mTeaParam');var p={teaID:G('mTeaID').value||null,paramID:pid,parameter:getParamName(pid),nilaiTEa:G('mTeaValue').value,referensi:getComboVal('mTeaRef').trim()};if(!p.paramID||!p.nilaiTEa){toast('Parameter dan nilaiwajib','warning');return;}sl('Menyimpan...');google.script.run.withSuccessHandler(function(r){hl();if(r.ok){toast('TEa disimpan','success');clM('modalTEa');refreshTEa();}else toast(r.msg,'error');}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadikesalahan'),'error');}).saveDaftarTEa(p,getActiveUsername(),getLogUser());}
@@ -5473,10 +5479,17 @@ function refreshTEa(){google.script.run.withSuccessHandler(function(r){CD.teaLis
 // ===== MULTI MASTER CRUD v9.13 =====
 function renderMasterParamTable(){
   var list=(CD.master&&CD.master.parameters)||[];
+  /* v9.56 — kolom filter "Bidang" (dropdown, opsi otomatis dari data) + filter pencarian nama parameter */
+  var selBid=G('mParamFilterBidang');
+  var q=(G('mParamSearch')?G('mParamSearch').value.trim().toLowerCase():'');
+  var bidangs=[];list.forEach(function(p){var b=(p.bidang||'').trim();if(b&&bidangs.indexOf(b)<0)bidangs.push(b);});bidangs.sort();
+  if(selBid){var prev=selBid.value;var opts='<option value="">Semua Bidang</option>';bidangs.forEach(function(b){opts+='<option value="'+escH(b)+'">'+escH(b)+'</option>';});selBid.innerHTML=opts;if(prev&&bidangs.indexOf(prev)>-1)selBid.value=prev;}
+  var fb=selBid?selBid.value:'';
+  list=list.filter(function(p){if(fb&&String((p.bidang||'').trim())!==fb)return false;if(q&&String(p.parameter||'').toLowerCase().indexOf(q)<0)return false;return true;});
   var html='';list.forEach(function(p,i){
     html+='<tr><td>'+(i+1)+'</td><td>'+escH(p.parameter)+'</td><td>'+escH(p.bidang||'')+'</td><td>'+escH(p.createdBy||'')+'</td><td class="table-actions"><button class="btn btn-warning btn-xs" onclick="editMasterParam(\''+p.id+'\')"><i class="fas fa-edit"></i></button> <button class="btn btn-danger btn-xs" onclick="delMasterParam(\''+p.id+'\')"><i class="fas fa-trash"></i></button></td></tr>';
   });
-  var tb=G('masterParamTableBody');if(tb)tb.innerHTML=html||'<tr><td colspan="5" style="text-align:center;color:var(--text-secondary)">Belum ada data</td></tr>';
+  var tb=G('masterParamTableBody');if(tb)tb.innerHTML=html||'<tr><td colspan="5" style="text-align:center;color:var(--text-secondary)">'+((q||fb)?'Tidak ada data yang cocok dengan filter':'Belum ada data')+'</td></tr>';
 }
 function openMasterParamModal(d){
   G('mMasterParamID').value=d?d.id:'';
@@ -5502,10 +5515,13 @@ function delMasterParam(id){
 
 function renderMasterAlatTable(){
   var list=(CD.master&&CD.master.alat)||[];
+  /* v9.56 — filter pencarian nama alat (case-insensitive) */
+  var q=(G('mAlatSearch')?G('mAlatSearch').value.trim().toLowerCase():'');
+  if(q){list=list.filter(function(p){return String(p.namaAlat||'').toLowerCase().indexOf(q)>-1;});}
   var html='';list.forEach(function(p,i){
     html+='<tr><td>'+(i+1)+'</td><td>'+escH(p.namaAlat)+'</td><td>'+escH(p.createdBy||'')+'</td><td class="table-actions"><button class="btn btn-warning btn-xs" onclick="editMasterAlat(\''+p.id+'\')"><i class="fas fa-edit"></i></button> <button class="btn btn-danger btn-xs" onclick="delMasterAlat(\''+p.id+'\')"><i class="fas fa-trash"></i></button></td></tr>';
   });
-  var tb=G('masterAlatTableBody');if(tb)tb.innerHTML=html||'<tr><td colspan="4" style="text-align:center;color:var(--text-secondary)">Belum ada data</td></tr>';
+  var tb=G('masterAlatTableBody');if(tb)tb.innerHTML=html||'<tr><td colspan="4" style="text-align:center;color:var(--text-secondary)">'+(q?'Tidak ada data yang cocok dengan pencarian':'Belum ada data')+'</td></tr>';
 }
 function openMasterAlatModal(d){G('mMasterAlatID').value=d?d.id:'';G('mMasterAlatName').value=d?d.namaAlat:'';G('modalMasterAlatTitle').textContent=d?'Edit Alat':'Tambah Alat';opM('modalMasterAlat');}
 function editMasterAlat(id){var list=(CD.master&&CD.master.alat)||[];var p=list.find(function(x){return x.id===id;});if(p)openMasterAlatModal(p);}
@@ -5518,10 +5534,13 @@ function delMasterAlat(id){cfm('HapusMasterAlat','Hapus alat ini?','🗑','Hapus
 
 function renderMasterMetodeTable(){
   var list=(CD.master&&CD.master.metode)||[];
+  /* v9.56 — filter pencarian nama metode (case-insensitive) */
+  var q=(G('mMetodeSearch')?G('mMetodeSearch').value.trim().toLowerCase():'');
+  if(q){list=list.filter(function(p){return String(p.namaMetode||'').toLowerCase().indexOf(q)>-1;});}
   var html='';list.forEach(function(p,i){
     html+='<tr><td>'+(i+1)+'</td><td>'+escH(p.namaMetode)+'</td><td>'+escH(p.createdBy||'')+'</td><td class="table-actions"><button class="btn btn-warning btn-xs" onclick="editMasterMetode(\''+p.id+'\')"><i class="fas fa-edit"></i></button> <button class="btn btn-danger btn-xs" onclick="delMasterMetode(\''+p.id+'\')"><i class="fas fa-trash"></i></button></td></tr>';
   });
-  var tb=G('masterMetodeTableBody');if(tb)tb.innerHTML=html||'<tr><td colspan="4" style="text-align:center;color:var(--text-secondary)">Belum ada data</td></tr>';
+  var tb=G('masterMetodeTableBody');if(tb)tb.innerHTML=html||'<tr><td colspan="4" style="text-align:center;color:var(--text-secondary)">'+(q?'Tidak ada data yang cocok dengan pencarian':'Belum ada data')+'</td></tr>';
 }
 function openMasterMetodeModal(d){G('mMasterMetodeID').value=d?d.id:'';G('mMasterMetodeName').value=d?d.namaMetode:'';G('modalMasterMetodeTitle').textContent=d?'Edit Metode':'Tambah Metode';opM('modalMasterMetode');}
 function editMasterMetode(id){var list=(CD.master&&CD.master.metode)||[];var p=list.find(function(x){return x.id===id;});if(p)openMasterMetodeModal(p);}
@@ -5534,10 +5553,13 @@ function delMasterMetode(id){cfm('HapusMasterMetode','Hapus metode ini?','🗑',
 
 function renderMasterSatuanTable(){
   var list=(CD.master&&CD.master.satuan)||[];
+  /* v9.56 — filter pencarian nama satuan (case-insensitive) */
+  var q=(G('mSatuanSearch')?G('mSatuanSearch').value.trim().toLowerCase():'');
+  if(q){list=list.filter(function(p){return String(p.namaSatuan||'').toLowerCase().indexOf(q)>-1;});}
   var html='';list.forEach(function(p,i){
     html+='<tr><td>'+(i+1)+'</td><td>'+escH(p.namaSatuan)+'</td><td>'+escH(p.createdBy||'')+'</td><td class="table-actions"><button class="btn btn-warning btn-xs" onclick="editMasterSatuan(\''+p.id+'\')"><i class="fas fa-edit"></i></button> <button class="btn btn-danger btn-xs" onclick="delMasterSatuan(\''+p.id+'\')"><i class="fas fa-trash"></i></button></td></tr>';
   });
-  var tb=G('masterSatuanTableBody');if(tb)tb.innerHTML=html||'<tr><td colspan="4" style="text-align:center;color:var(--text-secondary)">Belum ada data</td></tr>';
+  var tb=G('masterSatuanTableBody');if(tb)tb.innerHTML=html||'<tr><td colspan="4" style="text-align:center;color:var(--text-secondary)">'+(q?'Tidak ada data yang cocok dengan pencarian':'Belum ada data')+'</td></tr>';
 }
 function openMasterSatuanModal(d){G('mMasterSatuanID').value=d?d.id:'';G('mMasterSatuanName').value=d?d.namaSatuan:'';G('modalMasterSatuanTitle').textContent=d?'Edit Satuan':'Tambah Satuan';opM('modalMasterSatuan');}
 function editMasterSatuan(id){var list=(CD.master&&CD.master.satuan)||[];var p=list.find(function(x){return x.id===id;});if(p)openMasterSatuanModal(p);}
@@ -5550,10 +5572,13 @@ function delMasterSatuan(id){cfm('HapusMasterSatuan','Hapus satuan ini?','🗑',
 
 function renderMasterTeaTable(){
   var list=(CD.master&&CD.master.tea)||[];
+  /* v9.56 — filter pencarian referensi (case-insensitive) */
+  var q=(G('mTeaSearch')?G('mTeaSearch').value.trim().toLowerCase():'');
+  if(q){list=list.filter(function(p){return String(p.referensi||'').toLowerCase().indexOf(q)>-1;});}
   var html='';list.forEach(function(p,i){
     html+='<tr><td>'+(i+1)+'</td><td>'+escH(p.referensi)+'</td><td>'+escH(p.createdBy||'')+'</td><td class="table-actions"><button class="btn btn-warning btn-xs" onclick="editMasterTea(\''+p.id+'\')"><i class="fas fa-edit"></i></button> <button class="btn btn-danger btn-xs" onclick="delMasterTea(\''+p.id+'\')"><i class="fas fa-trash"></i></button></td></tr>';
   });
-  var tb=G('masterTeaTableBody');if(tb)tb.innerHTML=html||'<tr><td colspan="4" style="text-align:center;color:var(--text-secondary)">Belum ada data</td></tr>';
+  var tb=G('masterTeaTableBody');if(tb)tb.innerHTML=html||'<tr><td colspan="4" style="text-align:center;color:var(--text-secondary)">'+(q?'Tidak ada data yang cocok dengan pencarian':'Belum ada data')+'</td></tr>';
 }
 function openMasterTeaModal(d){G('mMasterTeaID').value=d?d.id:'';G('mMasterTeaRef').value=d?d.referensi:'';G('modalMasterTeaTitle').textContent=d?'Edit Referensi TEa':'Tambah Referensi TEa';opM('modalMasterTea');}
 function editMasterTea(id){var list=(CD.master&&CD.master.tea)||[];var p=list.find(function(x){return x.id===id;});if(p)openMasterTeaModal(p);}
@@ -6730,10 +6755,9 @@ function doLaporanPdf(){sl('PDF...');html2canvas(G('laporanContent'),{scale:2,us
 toast('Error: '+(e.message||e||'Terjadi kesalahan'),'error');});}
 function doLaporanScreenshot(){sl('SS...');html2canvas(G('laporanContent'),{scale:2,useCORS:true}).then(function(canvas){hl();var l=document.createElement('a');l.download='laporan_'+new Date().getTime()+'.png';l.href=canvas.toDataURL();l.click();toast('Tersimpan','success');restoreLaporanVisibility();}).catch(function(e){hl();restoreLaporanVisibility();toast('Error: '+(e.message||e||'Terjadikesalahan'),'error');});}
 function loadLaporan(){var payload={startDate:G('lapStart').value||null,endDate:G('lapEnd').value||null,bidang:G('lapBidang').value||null,paramID:G('lapParam').value||null,lotID:G('lapLot').value||null,namaAlat:G('lapAlat').value.trim()||null};sl('Memuatlaporan...');google.script.run.withSuccessHandler(function(r){hl();if(!r||!r.ok){toast(r?r.msg:'Gagal','error');return;}lastLaporanData=r;renderLaporan(r);G('laporanResult').style.display='';showExportBtns('laporan');}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadikesalahan'),'error');}).getLaporanData(payload,getActiveUsername(),getActiveRole());}
-function resetTrendFilter() {var now = new Date().getFullYear();
-G('trendTahun').value = now;
-G('trendBulanAwal').value = '1';
-G('trendBulanAkhir').value = '12';
+function resetTrendFilter() {var now = new Date();
+G('trendDariTanggal').value = now.getFullYear() + '-01-01';
+G('trendSampaiTanggal').value = now.getFullYear() + '-12-31';
 G('trendBidang').value = '';
 G('trendParam').value = '';
 G('trendLot').innerHTML = '<option value="">Semua</option>';
@@ -6765,7 +6789,7 @@ html+='<div class="card"><div class="card-header"><h3><i class="fas fa-lightbulb
 html+='<div class="card"><div class="card-header"><h3><i class="fas fa-clipboard-check"></i>Rekomendasi Alat</h3></div><div class="card-body">'+(r.data.rekomendasiAlat||'<p>Belum adarekomendasi</p>')+'</div></div>';
 var tc=G('trendContent');if(tc)tc.innerHTML+=html;
 }
-}).withFailureHandler(function(e) { hl(); toast('Error', 'error'); }).getTrendAnalisisData({tahun: G('trendTahun').value || null,bulanAwal: G('trendBulanAwal').value || '1',bulanAkhir: G('trendBulanAkhir').value || '12',bidang: G('trendBidang').value || null,paramID: G('trendParam').value || null,lotID: G('trendLot').value || null,siklusPME: G('trendSiklusPME').value || null,tahunSiklus: G('trendTahunSiklus').value || null
+}).withFailureHandler(function(e) { hl(); toast('Error', 'error'); }).getTrendAnalisisData({startDate: G('trendDariTanggal').value || null,endDate: G('trendSampaiTanggal').value || null,bidang: G('trendBidang').value || null,paramID: G('trendParam').value || null,lotID: G('trendLot').value || null,siklusPME: G('trendSiklusPME').value || null,tahunSiklus: G('trendTahunSiklus').value || null
 }, getActiveUsername(), getActiveRole());
 }
 function renderTrendAnalisis(data){var html='';var months=data.months||[];var labels=months.map(function(m){return m.label;});if(!labels.length){G('trendContent').innerHTML='<p style="color:var(--text-secondary)">Tidak ada data</p>';return;}
@@ -6805,9 +6829,9 @@ function _restoreICVisibility(){var interp=G('icInterpSection');if(interp)interp
 function execICPrint(optId){if(!G('instrCompareResult')||G('instrCompareResult').style.display==='none'){toast('Belum ada hasil Compare','warning');return;}_applyICVisibility(optId);QA('.page').forEach(function(p){p.classList.remove('print-active');});G('pageInstrcompare').classList.add('print-active');setTimeout(function(){window.print();setTimeout(_restoreICVisibility,600);},300);}
 function execICPdf(optId){if(!G('instrCompareResult')||G('instrCompareResult').style.display==='none'){toast('Belum ada hasil Compare','warning');return;}sl('PDF...');_applyICVisibility(optId);var target=G('instrCompareBody');html2canvas(target,{scale:2,useCORS:true,backgroundColor:'#ffffff'}).then(function(canvas){hl();_restoreICVisibility();var pdf=new jspdf.jsPDF('p','mm','a4');var w=pdf.internal.pageSize.getWidth()-14,h=canvas.height*w/canvas.width,pH=pdf.internal.pageSize.getHeight()-14;if(h<=pH)pdf.addImage(canvas.toDataURL('image/png'),'PNG',7,7,w,h);else{var rem=h,sY=0;while(rem>0){var sH=Math.min(pH,rem);var sc=document.createElement('canvas');sc.width=canvas.width;sc.height=sH*canvas.width/w;sc.getContext('2d').drawImage(canvas,0,sY,canvas.width,sc.height,0,0,sc.width,sc.height);if(sY>0)pdf.addPage();pdf.addImage(sc.toDataURL('image/png'),'PNG',7,7,w,sH);sY+=sc.height;rem-=sH;}}pdf.save('instrument_compare_'+new Date().getTime()+'.pdf');}).catch(function(e){hl();_restoreICVisibility();toast('Error: '+(e.message||e||'Terjadi kesalahan'),'error');});}
 function execICSs(optId){if(!G('instrCompareResult')||G('instrCompareResult').style.display==='none'){toast('Belum ada hasil Compare','warning');return;}sl('SS...');_applyICVisibility(optId);var target=G('instrCompareBody');html2canvas(target,{scale:2,useCORS:true,backgroundColor:'#ffffff'}).then(function(canvas){hl();_restoreICVisibility();var l=document.createElement('a');l.download='instrument_compare_'+new Date().getTime()+'.png';l.href=canvas.toDataURL();l.click();toast('Tersimpan','success');}).catch(function(e){hl();_restoreICVisibility();toast('Error: '+(e.message||e||'Terjadi kesalahan'),'error');});}
-function loadInstrCompare(){if(!CU||!CU.username){toast('Sesi belumaktif','warning');return;}var pids=[];QA('.ic-param-chk:checked').forEach(function(cb){pids.push(cb.value);});if(!pids.length){toast('Pilih minimal 1 parameter','warning');return;}sl('Membandingkan...');var filter={tahun:G('icTahun').value||null,bulanAwal:G('icBulanAwal').value||null,bulanAkhir:G('icBulanAkhir').value||null,bidang:G('icBidang').value||null,paramIDs:pids};google.script.run.withSuccessHandler(function(r){hl();if(!r||!r.ok){toast(r?r.msg:'Gagal','error');return;}renderInstrCompare(r.data);}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadikesalahan'),'error');}).getInstrumentCompare(getActiveUsername(),getActiveRole(),filter);}
+function loadInstrCompare(){if(!CU||!CU.username){toast('Sesi belumaktif','warning');return;}var pids=[];QA('.ic-param-chk:checked').forEach(function(cb){pids.push(cb.value);});if(!pids.length){toast('Pilih minimal 1 parameter','warning');return;}sl('Membandingkan...');var filter={startDate:G('icDariTanggal').value||null,endDate:G('icSampaiTanggal').value||null,bidang:G('icBidang').value||null,paramIDs:pids};google.script.run.withSuccessHandler(function(r){hl();if(!r||!r.ok){toast(r?r.msg:'Gagal','error');return;}renderInstrCompare(r.data);}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadikesalahan'),'error');}).getInstrumentCompare(getActiveUsername(),getActiveRole(),filter);}
 // 🆕 IC filter helpers
-function initICFilter(){var sel=G('icTahun');if(!sel)return;var nowY=new Date().getFullYear();if(!sel.options.length){for(var y=nowY;y>=nowY-5;y--)sel.innerHTML+='<option value="'+y+'">'+y+'</option>';}sel.value=String(nowY);if(G('icBulanAwal'))G('icBulanAwal').value='01';if(G('icBulanAkhir'))G('icBulanAkhir').value=String(new Date().getMonth()+1).padStart(2,'0');filterICParams();}
+function initICFilter(){/* v9.56 — filter rentang tanggal: default "Dari Tanggal"=1 Jan tahun berjalan, "Sampai Tanggal"=akhir bulan berjalan (sama seperti perilaku lama) */var dA=G('icDariTanggal');if(!dA)return;var now=new Date();var y=now.getFullYear();if(!dA.value)dA.value=y+'-01-01';var dK=G('icSampaiTanggal');if(dK&&!dK.value)dK.value=y+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(new Date(y,now.getMonth()+1,0).getDate()).padStart(2,'0');filterICParams();}
 function filterICParams(){var bidang=G('icBidang')?G('icBidang').value:'';var wrap=G('icParamChecklist');if(!wrap)return;var html='';(CD.params||[]).forEach(function(p){if(bidang&&(p.bidang||'Lainnya')!==bidang)return;html+='<label class="checklist-item"><input type="checkbox" class="ic-param-chk" value="'+escH(p.paramID)+'" checked>'+escH(p.parameter)+(p.bidang?' <small style="color:var(--text-secondary)">['+escH(p.bidang)+']</small>':'')+'</label>';});wrap.innerHTML=html||'<p style="color:var(--text-secondary);padding:8px">Tidak ada parameter</p>';}
 function icCheckAll(c){QA('.ic-param-chk').forEach(function(cb){cb.checked=c;});}
 function renderInstrCompare(data){var body=G('instrCompareBody');if(!data||!data.length){body.innerHTML='<p style="color:var(--text-secondary)">Tidak ada data</p>';return;}var maxS=Math.max.apply(null,data.map(function(d){return d.avgSigma||0;}));if(maxS<1)maxS=6;var medals=['\U0001f947','\U0001f948','\U0001f949'];var html='';html+='<div id="icRankingSection"><h4 style="margin-bottom:12px"><i class="fas fa-trophy"></i> PeringkatInstrumen</h4>';data.forEach(function(alat,i){var medal=i<3?medals[i]:(i+1)+'.';var barPct=maxS?Math.min(100,(alat.avgSigma/maxS)*100):0;html+='<div class="rank-card"><div class="rank-medal">'+medal+'</div><div class="rank-bar-wrap"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><strong>'+escH(alat.namaAlat)+'</strong><span class="'+sigmaClass(alat.avgSigma)+'">'+sigmaLabel(alat.avgSigma)+'</span></div><div class="rank-bar"><div class="rank-bar-fill" style="width:'+barPct+'%;background:'+sigmaColor(alat.avgSigma)+'"></div></div><small>'+alat.n+'parameter</small></div><div class="rank-sigma">'+round(alat.avgSigma)+'\u03c3</div></div>';});
@@ -6843,7 +6867,7 @@ n';var cvs2=[],biases2=[];(alat.params||[]).forEach(function(p){if(p.stats){[1,2
 ;}});}});var ac2=cvs2.length?parseFloat((cvs2.reduce(function(a,b){return a+b;},0)/cvs2.length).toFixed(2)):null;var ab2=biases2.length?parseFloat((biases2.reduce(function(a,b){return a+b;},0)/biases2.length).toFixed(2)):null;html+=' - Rata-rata CV:'+(ac2!==null?ac2+'%':'N/A')+'\n';html+=' - Rata-rata Bias: '+(ab2!==null?ab2+'%':'N/A')+'\n';html+='- Jumlah Parameter: '+alat.n+'\n';});html+='\n\U0001f4a1REKOMENDASI:\n';if(best.avgSigma>=5)html+='1. '+best.namaAlat+' sudah Excellent/World Class.Pertahankan kondisi alat.\n';else html+='1. Evaluasi '+best.namaAlat+' untuk peningkatankinerja.\n';if(worst.avgSigma<3)html+='2. PERHATIAN: '+worst.namaAlat+' memiliki sigma <3 (Poor).Evaluasi metode, kalibrasi ulang, atau pertimbangkan penggantian.\n';else if(worst.avgSigma<4)html+='2. '+worst.namaAlat+' Marginal. Perlu perbaikan presisi dan/atauakurasi.\n';if(sigDiff>2)html+='3. Terdapat perbedaan signifikan (>2\u03c3) antar alat. Investigasipenyebab (metode, reagen, kalibrasi).\n';else if(sigDiff>1)html+='3. Perbedaan antar alat cukupterlihat. Monitoring berkala diperlukan.\n';else html+='3. Kinerja antar alat cukup merata.Pertahankan konsistensi.\n';}
 html+='</div></div>';
 body.innerHTML=html;if(G('instrCompareResult'))G('instrCompareResult').style.display='';}
-function initTabChecklist(){filterTabParams();var sel=G('tabTahun'),nowY=new Date().getFullYear();sel.innerHTML='';for(var y=nowY;y>=nowY-5;y--)sel.innerHTML+='<option value="'+y+'">'+y+'</option>';G('tabBulanAwal').value='01';G('tabBulanAkhir').value=String(new Date().getMonth()+1).padStart(2,'0');}
+function initTabChecklist(){filterTabParams();/* v9.56 — filter rentang tanggal: default "Dari Tanggal"=1 Jan tahun berjalan, "Sampai Tanggal"=akhir bulan berjalan (sama seperti perilaku lama) */var now=new Date();var y=now.getFullYear();var dA=G('tabDariTanggal');if(dA&&!dA.value)dA.value=y+'-01-01';var dK=G('tabSampaiTanggal');if(dK&&!dK.value)dK.value=y+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(new Date(y,now.getMonth()+1,0).getDate()).padStart(2,'0');}
 function filterTabParams(){var bidang=G('tabBidangFilter').value;var html='';(CD.params||[]).forEach(function(p){if(bidang&&(p.bidang||'Lainnya')!==bidang)return;html+='<label class="checklist-item"><input type="checkbox" class="tab-param-chk" value="'+p.paramID+'" checked>'+escH(p.parameter)+'</label>';});G('tabParamChecklist').innerHTML=html;}
 function tabCheckAll(c){QA('.tab-param-chk').forEach(function(cb){cb.checked=c;});}
 // 🆕 OPSpecs: checklist parameter (mengikuti pola TabulasiRekap) — ditampilkan
@@ -6851,7 +6875,7 @@ function tabCheckAll(c){QA('.tab-param-chk').forEach(function(cb){cb.checked=c;}
 // yang dicentang.
 function filterOpsParams(){var bidang=G('opsBidangFilter').value;var html='';(CD.params||[]).forEach(function(p){if(bidang&&(p.bidang||'Lainnya')!==bidang)return;html+='<label class="checklist-item"><input type="checkbox" class="ops-param-chk" value="'+p.paramID+'" checked>'+escH(p.parameter)+'</label>';});G('opsParamChecklist').innerHTML=html;}
 function opsCheckAll(c){QA('.ops-param-chk').forEach(function(cb){cb.checked=c;});}
-function loadTabulasi(){if(!CU||!CU.username){toast('Sesi belum aktif','warning');return;}var th=G('tabTahun').value,bA=G('tabBulanAwal').value,bK=G('tabBulanAkhir').value;var pids=[];QA('.tab-param-chk:checked').forEach(function(cb){pids.push(cb.value);});if(!pids.length){toast('Pilih min 1parameter','warning');return;}var sd=th+'-'+bA+'-01';var lastDay=new Date(parseInt(th),parseInt(bK),0).getDate();var ed=th+'-'+bK+'-'+String(lastDay).padStart(2,'0');sl('Memuat...');google.script.run.withSuccessHandler(function(r){hl()
+function loadTabulasi(){if(!CU||!CU.username){toast('Sesi belum aktif','warning');return;}/* v9.56 — filter rentang tanggal: startDate/endDate langsung dari "Dari/Sampai Tanggal" */var sd=G('tabDariTanggal').value||null,ed=G('tabSampaiTanggal').value||null;var pids=[];QA('.tab-param-chk:checked').forEach(function(cb){pids.push(cb.value);});if(!pids.length){toast('Pilih min 1parameter','warning');return;}if(!sd||!ed){toast('Pilih Dari Tanggal & Sampai Tanggal','warning');return;}sl('Memuat...');google.script.run.withSuccessHandler(function(r){hl()
 ;if(!r||!r.ok){toast(r?r.msg:'Gagal','error');return;}G('tabulasiResult').style.display='';showExportBtns('tabulasi');G('tabulasiKopContainer').innerHTML=buildKopHTML(r.kop,true)+'<h3 style="text-align:center;margin:14px 0;font-weight:800">TABULASI REKAP QC</h3><p style="text-align:center;font-size:.85rem;color:var(--text-secondary)">Periode: '+fmtDateIndo(sd)+' s/d'+fmtDateIndo(ed)+'</p>';renderTabulasiTable(r.data);renderTabulasiPME(r.pmeRekapDetail||[]);renderTabulasiInterpretasi(r.data);
 if(r.catatan)G('tabCatatan').value=r.catatan.catatan||'';G('tabCatatan').dataset.periodKey=r.periodKey||'';}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadikesalahan'),'error');}).getTabulasiData(getActiveUsername(),getActiveRole(),{paramIDs:pids,startDate:sd,endDate:ed,bidang:G('tabBidangFilter').value||null});}
 function renderTabulasiTable(data){var html='<table><thead><tr><th>Parameter</th><th>Bidang</th><th>Alat</th><th>N</th><th>Lvl</th><th>Mean</th><th>SD</th><th>CV%</th><th>Bias%</th><th>TE%</th><th>σ</th><th>TEa</th><th>Kinerja</th></tr></thead><tbody>';(data||[]).forEach(function(d){var first=true;['L1','L2','L3'].forEach(function(lv){var s=d.stats?d.stats[lv]:null;if(!s)return;html+='<tr>';if(first){var rs=['L1','L2','L3'].filter(function(l){return d.stats&&d.stats[l];}).length;html+='<td rowspan="'+rs+'">'+escH(d.parameter)+'</td><td rowspan="'+rs+'"><span class="badge badge-info">'+escH(d.bidang)+'</span></td><td rowspan="'+rs+'">'+escH(d.namaAlat)+'</td><td rowspan="'+rs+'">'+d.nQC+'</td>';first=false;}html+='<td>'+lv+'</td><td>'+round(s.mean,4)+'</td><td>'+round(s.sd,4)+'</td><td>'+round(s.cv)+'</td><td>'+round(s.bias)+'</td><td>'+round(s.te)+'</td><td class="'+sigmaClass(s.sigma)+'">'+round(s.sigma)+'</td><td>'+(s.tea||d.tea||'-')+'</td><td class="'+sigmaClass(s.sigma)+'">'+sigmaLabel(s.sigma)+'</td></tr>';});});if(!data||!data.length)html+='<tr><td colspan="13" style="text-align:center">Tidak adadata</td></tr>';html+='</tbody></table>';G('tabRekapTable').innerHTML=html;}
