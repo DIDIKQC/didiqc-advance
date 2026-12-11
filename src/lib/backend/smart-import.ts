@@ -158,7 +158,9 @@ export async function smartImportQC(args: any[], session: SessionData | null) {
 
 // ============================================================
 // getInputQCForHapus — ambil InputQC terfilter untuk layar Hapus Data
-// args[0]=ownerUsername, args[1]=payload {startDate, endDate, paramIDs}
+// args[0]=ownerUsername, args[1]=payload {startDate, endDate, paramIDs, namaAlat}
+// v9.57 — payload.namaAlat: filter berdasarkan nama alat (substring,
+//        case-insensitive — pola sama dengan getInputQC di inputqc.ts)
 // ============================================================
 export async function getInputQCForHapus(
   args: any[],
@@ -193,8 +195,18 @@ export async function getInputQCForHapus(
       orderBy: { tanggal: "desc" },
     });
 
+    // v9.57 — filter namaAlat (substring, case-insensitive) — pola getInputQC
+    let filteredRows = rows;
+    if (filter.namaAlat) {
+      const needle = String(filter.namaAlat).toLowerCase();
+      filteredRows = rows.filter((r: any) => {
+        const hay = String(r.namaAlat || "").toLowerCase();
+        return hay.indexOf(needle) > -1;
+      });
+    }
+
     // Map ke shape yang sama dengan GAS getInputQC output
-    return rows.map((r: any) => ({
+    return filteredRows.map((r: any) => ({
       qcID: r.id,
       paramID: r.paramID,
       lotID: r.lotID,
