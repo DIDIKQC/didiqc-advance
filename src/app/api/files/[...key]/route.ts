@@ -43,7 +43,15 @@ export async function GET(
       );
     }
 
-    if (!canAccessFile(session, parsed.owner || "")) {
+    // v9.58 — File Insert Kit QC: dokumen pada folder
+    // file_image_didiqc/<owner>/insertkit/ diunggah oleh superadmin dan
+    // boleh diakses/diunduh oleh SEMUA akun yang sudah login (instruksi
+    // fitur tab "File Insert Kit QC"). Jalur/folder lain tetap memakai
+    // aturan akses lama (user hanya file miliknya; superadmin semua).
+    const isInsertKitDoc =
+      (keySegments || []).length > 2 &&
+      String(keySegments[2]).toLowerCase() === "insertkit";
+    if (!isInsertKitDoc && !canAccessFile(session, parsed.owner || "")) {
       return NextResponse.json({ error: "Akses ditolak" }, { status: 403 });
     }
 

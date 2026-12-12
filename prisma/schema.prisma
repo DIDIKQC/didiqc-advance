@@ -950,3 +950,26 @@ model PgReportRecipient {
   @@index([username])
   @@map("pgreportrecipient")
 }
+
+// ============================================================
+// 39. INSERTKITDOC — File Insert Kit QC (v9.58, tab submenu Lot QC)
+// Dokumen PDF Insert Kit yang diunggah HANYA oleh superadmin dan dapat
+// diunduh oleh SEMUA akun. Isi file disimpan di Cloudflare R2 Object
+// Storage (bucket didikqc, folder file_image_didiqc/<owner>/insertkit/);
+// database hanya menyimpan metadata/lokasi (URL object).
+// ============================================================
+model InsertKitDoc {
+  id            String   @id // INSKIT_<ts>_<rand>
+  namaInsertKit String
+  noLot         String
+  expiredDate   String? // YYYY-MM-DD
+  fileUrl       String // /api/files/file_image_didiqc/...
+  fileName      String
+  fileSize      Int?
+  ownerUsername String // superadmin pengunggah
+  createdDate   DateTime @default(now())
+
+  @@index([ownerUsername])
+  @@index([noLot])
+  @@map("insertkitdoc")
+}

@@ -2276,23 +2276,176 @@ export async function getOPSpecsData(
               " (Poor/Unacceptable): KINERJA BURUK! QC tidak reliable. Diperlukan evaluasi menyeluruh: perbaikan kalibrasi, ganti reagen, atau pertimbangkan penggantian metode/alat."
           );
         }
+        // ============================================================
+        // v9.58 — TASK 1: seksi "■ Analisis Critical-Error (ΔSEc & ΔREc):"
+        // ditambahkan tepat di bawah seksi "■ ANALISIS OPSpecs (Grafik
+        // OPSpecs):". Interpretasi dijamin IDENTIK dengan tabel "Analisis
+        // Detail Critical-Error (ΔSEc & ΔREc)" yang ditampilkan di halaman
+        // Analisa OPSpecs: batas label sama (ΔSEc ≥3 Deteksi SE Sangat
+        // Baik / ≥2 Deteksi SE Cukup / <2 Deteksi SE Kurang; ΔREc ≥2
+        // Deteksi RE Sangat Baik / ≥1 Deteksi RE Cukup / <1 Deteksi RE
+        // Kurang) dan angka yang disebut = angka yang tampil di tabel
+        // (ceData.deltaSEc / ceData.deltaREc, sudah dibulatkan sama).
+        // ============================================================
         kesLines.push("");
-        kesLines.push(" ■ HUBUNGAN OPSpecs DAN CRITICAL-ERROR:");
+        kesLines.push(" ■ Analisis Critical-Error (ΔSEc & ΔREc):");
         const ceData = opsCriticalErrorData.filter(function (c) {
           return c.parameter === r.parameter && c.namaAlat === r.namaAlat;
         })[0];
-        if (r.sigma !== null && ceData) {
+        const ceHasVal =
+          !!ceData &&
+          ceData.deltaSEc !== null &&
+          ceData.deltaSEc !== undefined &&
+          ceData.deltaREc !== null &&
+          ceData.deltaREc !== undefined;
+        if (ceHasVal) {
+          const seLbl =
+            ceData.deltaSEc >= 3
+              ? "Deteksi SE Sangat Baik"
+              : ceData.deltaSEc >= 2
+              ? "Deteksi SE Cukup"
+              : "Deteksi SE Kurang";
+          const reLbl =
+            ceData.deltaREc >= 2
+              ? "Deteksi RE Sangat Baik"
+              : ceData.deltaREc >= 1
+              ? "Deteksi RE Cukup"
+              : "Deteksi RE Kurang";
+          kesLines.push(
+            " ─ ΔSEc (Critical Systematic Error) = (TEa − |Bias|) / CV − 1.65 = " +
+              ceData.deltaSEc +
+              " SD → " +
+              seLbl +
+              " (sama dengan tabel Analisis Detail Critical-Error)."
+          );
+          kesLines.push(
+            " ─ ΔREc (Critical Random Error) = (TEa − |Bias|) / (1.65 × CV) − 1 = " +
+              ceData.deltaREc +
+              " kali SD → " +
+              reLbl +
+              " (sama dengan tabel Analisis Detail Critical-Error)."
+          );
+          kesLines.push(
+            " ─ Artinya: sistem QC mampu mendeteksi pergeseran sistematik sampai " +
+              ceData.deltaSEc +
+              " SD dan kenaikan error acak (imprecision) sampai " +
+              ceData.deltaREc +
+              " kali SD sebelum hasil melampaui TEa = " +
+              r.tea +
+              "%. Makin besar nilainya makin baik (target ΔSEc ≥3 SD, ΔREc ≥1)."
+          );
+        } else {
+          kesLines.push(
+            " ─ ΔSEc / ΔREc: Data tidak cukup (tampil N/A pada tabel Analisis Detail Critical-Error)."
+          );
+        }
+        // ============================================================
+        // v9.58 — TASK 2: "■ HUBUNGAN Analisa OPSpecs dan Analisa
+        // CRITICAL-ERROR:" ditulis ulang sesuai gold standar hubungan
+        // OPSpecs ↔ Critical-Error. Keduanya berasal dari besaran yang
+        // sama (TEa, CV, Bias level terlemah) dengan relasi matematis
+        // ΔSEc = Sigma − 1.65 dan ΔREc = Sigma/1.65 − 1, sehingga zona
+        // pada grafik OPSpecs dan nilai ΔSEc/ΔREc pada grafik
+        // Critical-Error harus saling mengonfirmasi (sigma tinggi ⇔
+        // ΔSEc/ΔREc besar ⇔ margin QC luas; sigma rendah ⇔ keduanya
+        // kecil ⇔ margin QC tipis). Label ΔSEc/ΔREc memakai batas yang
+        // sama persis dengan tabel Analisis Detail Critical-Error.
+        // ============================================================
+        kesLines.push("");
+        kesLines.push(
+          " ■ HUBUNGAN Analisa OPSpecs dan Analisa CRITICAL-ERROR:"
+        );
+        if (r.sigma !== null && ceHasVal) {
+          const zonaTxt =
+            r.sigma >= 4
+              ? "ZONA AMAN (hijau)"
+              : r.sigma >= 2
+              ? "ZONA KRITIS (kuning)"
+              : "ZONA BAHAYA (merah)";
+          const seLbl2 =
+            ceData.deltaSEc >= 3
+              ? "Deteksi SE Sangat Baik"
+              : ceData.deltaSEc >= 2
+              ? "Deteksi SE Cukup"
+              : "Deteksi SE Kurang";
+          const reLbl2 =
+            ceData.deltaREc >= 2
+              ? "Deteksi RE Sangat Baik"
+              : ceData.deltaREc >= 1
+              ? "Deteksi RE Cukup"
+              : "Deteksi RE Kurang";
+          kesLines.push(
+            " ─ Kedua grafik dihitung dari besaran yang sama pada level terlemah (TEa=" +
+              r.tea +
+              "%, CV=" +
+              r.cv +
+              "%, Bias=" +
+              r.bias +
+              "%): Sigma = (TEa − |Bias|)/CV = " +
+              r.sigma +
+              "; ΔSEc = Sigma − 1.65 = " +
+              ceData.deltaSEc +
+              " SD; ΔREc = Sigma/1.65 − 1 = " +
+              ceData.deltaREc +
+              " kali SD."
+          );
+          kesLines.push(
+            " ─ Grafik OPSpecs menempatkan titik operasi (CV=" +
+              r.cv +
+              "%, Bias=" +
+              r.bias +
+              "%) di " +
+              zonaTxt +
+              " (Sigma " +
+              r.sigma +
+              "). Grafik Critical-Error mengonfirmasi hal yang sama secara kuantitatif: ΔSEc = " +
+              ceData.deltaSEc +
+              " (" +
+              seLbl2 +
+              ") dan ΔREc = " +
+              ceData.deltaREc +
+              " (" +
+              reLbl2 +
+              ") — angka sama persis dengan tabel Analisis Detail Critical-Error."
+          );
+          kesLines.push(
+            " ─ Hubungan keduanya konsisten: makin tinggi Sigma, titik operasi makin jauh di bawah garis batas OPSpecs dan ΔSEc/ΔREc makin besar (margin QC luas); makin rendah Sigma, titik makin mendekati/melewati garis batas dan ΔSEc/ΔREc makin kecil (margin QC tipis)."
+          );
           if (r.sigma >= 4) {
             kesLines.push(
-              " ─ Grafik OPSpecs menunjukkan titik di ZONA AMAN, dan grafik Critical-Error mengonfirmasi ΔSEc besar (≥3 SD) dan ΔREc kecil (≤1 CV). Ini berarti: (1) Sistem QC memiliki performa sangat baik, (2) Error sistematik maupun acak dapat terdeteksi sebelum melewati spesifikasi, (3) Risiko error klinis sangat rendah. Tidak ada tindakan korektif yang mendesak."
+              " ─ Makna: kinerja QC baik dengan margin terhadap TEa yang masih aman — deteksi error sistematik: " +
+                seLbl2 +
+                " (ΔSEc=" +
+                ceData.deltaSEc +
+                " SD), deteksi kenaikan error acak: " +
+                reLbl2 +
+                " (ΔREc=" +
+                ceData.deltaREc +
+                " kali SD). Tindakan: tidak ada koreksi mendesak; pertahankan aturan QC aktif dan pantau tren CV/Bias."
             );
-          } else if (r.sigma >= 3) {
+          } else if (r.sigma >= 2) {
             kesLines.push(
-              " ─ Grafik OPSpecs menunjukkan titik mendekati batas zona kritis, sedangkan grafik Critical-Error menunjukkan ΔSEc moderat dan ΔREc meningkat. Ini berarti: (1) Sistem QC masih mampu mendeteksi error besar, namun mungkin melewatkan error kecil-kecil, (2) Peningkatan CV atau Bias sedikit saja dapat mendorong titik masuk zona bahaya, (3) Diperlukan peningkatan presisi dan pemantauan bias secara berkala. Rekomendasi: pertahankan multi-rule lengkap dan evaluasi tren sigma."
+              " ─ Makna: kinerja marginal — margin terhadap TEa tipis; deteksi error sistematik: " +
+                seLbl2 +
+                " (ΔSEc=" +
+                ceData.deltaSEc +
+                " SD), deteksi kenaikan error acak: " +
+                reLbl2 +
+                " (ΔREc=" +
+                ceData.deltaREc +
+                " kali SD). Pergeseran sistematik melebihi ΔSEc atau kenaikan imprecision melebihi ΔREc akan membuat hasil melampaui TEa tanpa terdeteksi. Tindakan: gunakan multi-rule lengkap (1-3s, 2-2s, R-4s, 4-1s), perketat pemantauan, dan perbaiki presisi/akurasi secara bertahap."
             );
           } else {
             kesLines.push(
-              " ─ Grafik OPSpecs menunjukkan titik di ZONA BAHAYA/KEKRITIS, dan grafik Critical-Error mengonfirmasi ΔSEc kecil (<2 SD) dan/atau ΔREc besar (>1.5 CV). Ini berarti: (1) Sistem QC TIDAK MAMPU mendeteksi error secara memadai, (2) Bahkan error kecil sudah mendekati atau melampaui batas spesifikasi, (3) Risiko hasil QC keliru yang masuk ke pasien sangat tinggi. TINDAKAN: (a) Investigasi sumber error — periksa kalibrasi, reagen, pipetting, dan kondisi alat, (b) Pertimbangkan perubahan metode atau penggantian alat jika perbaikan tidak memadai, (c) Tingkatkan frekuensi QC sementara, (d) Lakukan PME untuk konfirmasi akurasi."
+              " ─ Makna: kinerja buruk — margin terhadap TEa praktis habis; deteksi error sistematik: " +
+                seLbl2 +
+                " (ΔSEc=" +
+                ceData.deltaSEc +
+                " SD), deteksi kenaikan error acak: " +
+                reLbl2 +
+                " (ΔREc=" +
+                ceData.deltaREc +
+                " kali SD). Pergeseran/kenaikan kecil saja sudah berisiko melampaui TEa dan lolos dari deteksi QC. TINDAKAN: (a) investigasi sumber error — kalibrasi, reagen, pipetting, kondisi alat; (b) tingkatkan frekuensi QC sementara; (c) lakukan PME untuk konfirmasi akurasi; (d) pertimbangkan perbaikan metode/penggantian alat bila Sigma tetap rendah."
             );
           }
         } else if (r.sigma !== null) {

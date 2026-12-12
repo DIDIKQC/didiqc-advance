@@ -1030,6 +1030,45 @@ export async function saveTeFormula(args: any[], session: SessionData | null) {
   return { ok: true, te_formula: valStr };
 }
 
+// ============================================================
+// v9.58 — Rumus SD Insert Kit (superadmin only, menu Pengaturan)
+// saveSdInsertKitFormula({divisor:"6"|"4"}) — rumus pengisian OTOMATIS
+// SDL1/SDL2/SDL3 pada form Tambah Lot (submenu Lot QC) dari kolom
+// "Nilai minimum Insert Kit" & "Nilai maksimum Insert Kit":
+//   SD = (Nilai maksimum − Nilai minimum) / divisor
+//   divisor "6" (default — perilaku bila setting belum disimpan) | "4"
+// GLOBAL berlaku semua akun (kunci settings "sd_insertkit_formula");
+// pengisian manual SDL tetap selalu dimungkinkan di form.
+// Pola & guard persis saveTeFormula di atas.
+// ============================================================
+const SD_INSERTKIT_FORMULA_KEY = "sd_insertkit_formula";
+
+export async function saveSdInsertKitFormula(
+  args: any[],
+  session: SessionData | null
+) {
+  if (!isRealSuperadminSession(session))
+    return { ok: false, msg: "Akses ditolak — pengaturan ini hanya untuk superadmin" };
+  const payload = args[0] || {};
+  const divisor = String(payload.divisor || "").trim();
+  if (divisor !== "6" && divisor !== "4")
+    return { ok: false, msg: "Rumus tidak valid (pilihan: 6 atau 4)" };
+  await db.settings.upsert({
+    where: { key: SD_INSERTKIT_FORMULA_KEY },
+    update: { value: divisor },
+    create: { key: SD_INSERTKIT_FORMULA_KEY, value: divisor },
+  });
+  await logA(
+    session.username,
+    "SAVE_SD_INSERTKIT_FORMULA",
+    "Rumus SD Insert Kit global diubah menjadi (Maks − Min) ÷ " +
+      divisor +
+      " (berlaku semua akun)",
+    session.username
+  );
+  return { ok: true, sd_insertkit_formula: divisor };
+}
+
 // saveWestgardRules({rules:[kode...], target:"all"|"user", username}) —
 // simpan ceklis aturan Westgard.
 //   target "all" (default — kompatibel dgn pemanggil lama)  → kunci global

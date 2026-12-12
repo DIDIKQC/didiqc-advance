@@ -22,6 +22,7 @@ import * as equipment from "@/lib/backend/equipment";
 import * as multiMaster from "@/lib/backend/multi-master";
 import * as importDb from "@/lib/backend/import-db";
 import * as peerGroup from "@/lib/backend/peergroup";
+import * as insertKit from "@/lib/backend/insertkit";
 
 export type HandlerFn = (args: any[], session: SessionData | null) => Promise<any>;
 
@@ -85,6 +86,8 @@ export const handlers: Record<string, HandlerFn> = {
   saveTeFormula: masterData.saveTeFormula,
   saveWestgardRules: masterData.saveWestgardRules,
   deleteWestgardUserRules: masterData.deleteWestgardUserRules,
+  // v9.58 — Rumus SD Insert Kit (Tambah Lot): (Maks − Min) ÷ 6 atau ÷ 4
+  saveSdInsertKitFormula: masterData.saveSdInsertKitFormula,
 
   // ===== Master Data: Patologi Dokter Pengirim, Asal Ruangan & Asal Rujukan =====
   getPatologiDokter: masterData.getPatologiDokter,
@@ -341,4 +344,9 @@ export const handlers: Record<string, HandlerFn> = {
   // ===== PG Z-score IQC (v9.43) — menu superadmin =====
   pgZscoreIQC: peerGroup.pgZscoreIQC,
   pgZscoreAnalisa: peerGroup.pgZscoreAnalisa,
+
+  // ===== File Insert Kit QC (v9.58) — tab submenu Lot QC =====
+  // Upload hanya superadmin; daftar & unduh PDF untuk semua akun.
+  getInsertKitDocs: insertKit.getInsertKitDocs,
+  saveInsertKitDoc: insertKit.saveInsertKitDoc,
 };
