@@ -24,7 +24,9 @@ import { db } from "@/lib/db";
 import type { SessionData } from "@/lib/session";
 import { dateToISO, genID, logA, parseNumSafe } from "@/lib/utils-server";
 
-function isRealSuperadminSession(session: SessionData | null): boolean {
+function isRealSuperadminSession(
+  session: SessionData | null
+): session is SessionData {
   return !!session && session.role === "superadmin" && !session.isSecondary;
 }
 

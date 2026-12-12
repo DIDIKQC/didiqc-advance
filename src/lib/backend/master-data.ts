@@ -1016,7 +1016,7 @@ export async function saveSettings(args: any[], _session: SessionData | null) {
 // pola yang sama dengan guard superadmin pada peergroup.ts.
 // ============================================================
 
-function isRealSuperadminSession(session: SessionData | null): boolean {
+function isRealSuperadminSession(session: SessionData | null): session is SessionData {
   return !!session && session.role === "superadmin" && !session.isSecondary;
 }
 

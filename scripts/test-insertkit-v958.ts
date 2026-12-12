@@ -23,6 +23,7 @@ function mkSession(o: Partial<SessionData> = {}): SessionData {
     fullName: o.fullName || "Test Owner",
     imgAnalAccess: false,
     isSecondary: o.isSecondary || false,
+    createdAt: o.createdAt || new Date().toISOString(),
   };
 }
 const SA = mkSession({ role: "superadmin" });
@@ -54,7 +55,8 @@ async function main() {
   check("saveLotQC ok", r1.ok === true, r1);
 
   const lots1 = await getLotQC([OWNER, "superadmin"], SA);
-  const lot1 = lots1.find((l: any) => l.noLot === "LOT958");
+  const lot1: any = lots1.find((l: any) => l.noLot === "LOT958");
+  if (!lot1) { fail++; console.log("FAIL: lot LOT958 tidak ditemukan"); process.exit(1); }
   check("getLotQC 1 baris", lots1.length === 1, lots1.length);
   check("minInsertKitL1 = 2.5", lot1?.minInsertKitL1 === 2.5, lot1?.minInsertKitL1);
   check("maxInsertKitL1 = 12.5", lot1?.maxInsertKitL1 === 12.5, lot1?.maxInsertKitL1);
