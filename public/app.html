@@ -1974,7 +1974,12 @@ style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">SemuaBidan
 <!-- v9.58 — tab baru "File Insert Kit QC": input & upload PDF HANYA
      superadmin; semua akun dapat melihat daftar & mengunduh PDF.
      Penyimpanan file: Cloudflare R2 (bucket didikqc, folder
-     file_image_didiqc/<owner>/insertkit/). -->
+     file_image_didiqc/<owner>/insertkit/).
+     v9.59 — tabel Daftar File Insert Kit QC diberi kolom Lihat/Edit/Hapus
+     (Lihat = buka PDF utk semua akun; Edit & Hapus = superadmin asli) dan
+     struktur div pageLotqc diperbaiki (satu tag penutup div prematur dari
+     v9.58 membuat isi tab tampil di luar container .content sehingga ada
+     ruang kosong di atas — kini konten tab mulai dari atas). -->
 <div class="tab-bar">
 <button class="tab-btn active" onclick="switchLotTab('daftar')"><i class="fas fa-box"></i> Daftar Lot QC</button>
 <button class="tab-btn" onclick="switchLotTab('insertkit')"><i class="fas fa-file-pdf"></i> File Insert Kit QC</button>
@@ -1986,7 +1991,6 @@ style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">SemuaBidan
 style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">SemuaParameter</option></select><button class="btn btn-primary btn-sm" onclick="openLotModal()"><i class="fas fa-plus"></i> Tambah</button></div>
 </div>
 <div class="card-body"><div class="table-wrap"><table><thead><tr><th>No</th><th>Parameter</th><th>No.Lot</th><th>Alat</th><th>Metode</th><th>Satuan</th><th>Sumber</th><th>Expired</th><th>TEa</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="lotTableBody"></tbody></table></div></div>
-</div>
 </div>
 </div>
 <div class="tab-pane" id="tabLotInsertKit">
@@ -2010,7 +2014,7 @@ style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">SemuaParam
 <div class="card-header"><h3><i class="fas fa-file-pdf"></i> Daftar File Insert Kit QC</h3>
 <button class="btn btn-outline btn-sm" onclick="loadInsertKitDocs()"><i class="fas fa-sync"></i> Refresh</button>
 </div>
-<div class="card-body"><div class="table-wrap"><table><thead><tr><th>No</th><th>Nama Insert Kit</th><th>No Lot</th><th>Expired Date</th><th>File PDF</th><th>Diupload Oleh</th><th>Tanggal Upload</th></tr></thead><tbody id="insertKitTableBody"></tbody></table></div></div>
+<div class="card-body"><div class="table-wrap"><table><thead><tr id="insertKitHeadRow"></tr></thead><tbody id="insertKitTableBody"></tbody></table></div></div>
 </div>
 </div>
 </div>
@@ -3212,6 +3216,13 @@ id="mLotTargetL2"></div></div><div class="form-row form-row-3"><div class="form-
 id="mLotTargetL3"></div></div><div class="form-row form-row-3"><div class="form-group"><label>Nilai minimum Insert Kit</label><input type="number" step="any" id="mLotMinIK3" oninput="autoSdlFromInsertKit(3)"></div><div class="form-group"><label>Nilai maksimum Insert Kit</label><input type="number" step="any" id="mLotMaxIK3" oninput="autoSdlFromInsertKit(3)"></div></div></div><div class="modal-footer"><button class="btn btn-secondary" onclick="clM('modalLot')">Batal</button><button class="btn btn-primary"
 onclick="saveLot()"><i class="fas fa-save"></i> Simpan</button></div></div></div>
 
+<div class="modal-overlay" id="modalInsertKitEdit"><div class="modal"><div class="modal-header"><h3>Edit File Insert Kit QC</h3><button class="modal-close"
+onclick="clM('modalInsertKitEdit')">&times;</button></div><div class="modal-body"><input type="hidden"
+id="mInsKitID"><div class="form-row"><div class="form-group"><label>Nama Insert Kit</label><input type="text"
+id="mInsKitNama"></div><div class="form-group"><label>No Lot</label><input type="text"
+id="mInsKitNoLot"></div></div><div class="form-group"><label>Expired date</label><input type="date" id="mInsKitExpired"></div><div class="form-group"><label>Upload file PDF baru (opsional)</label><input type="file" id="mInsKitFile" accept="application/pdf,.pdf" style="max-width:420px"><small id="mInsKitFileNow" style="color:var(--text-secondary);display:block;margin-top:4px"></small></div><small style="color:var(--text-secondary);display:block;line-height:1.5"><i class="fas fa-info-circle"></i> Kosongkan kolom file bila PDF tidak ingin diganti. Edit &amp; hapus hanya dapat dilakukan oleh akun <strong>superadmin</strong>.</small></div><div class="modal-footer"><button class="btn btn-secondary" onclick="clM('modalInsertKitEdit')">Batal</button><button class="btn btn-primary"
+onclick="saveEditInsertKit()"><i class="fas fa-save"></i> Simpan</button></div></div></div>
+
 <div class="modal-overlay" id="modalTEa"><div class="modal"><div class="modal-header"><h3 id="modalTeaTitle">TEa</h3><button class="modal-close"
 onclick="clM('modalTEa')">&times;</button></div><div class="modal-body"><input type="hidden"
 id="mTeaID"><div class="form-group"><label>Parameter</label><select id="mTeaParam"><option value="">Pilih</option></select></div><div class="form-group"><label>TEa(%)</label><input type="number" step="any" id="mTeaValue"></div><div class="form-group"><label>Referensi</label><input type="text" id="mTeaRef"></div></div><div class="modal-footer"><button class="btn btn-secondary" onclick="clM('modalTEa')">Batal</button><button class="btn btn-primary" onclick="saveTea()"><i class="fas fa-save"></i>
@@ -3598,6 +3609,11 @@ var PHRASES = {
   "Tanggal Upload":"Upload Date","Bersihkan":"Clear",
   "Daftar File Insert Kit QC":"Insert Kit QC File List",
   "Belum ada file Insert Kit QC":"No Insert Kit QC files yet",
+  // v9.59 — kolom & modal Lihat/Edit/Hapus File Insert Kit QC
+  "Edit File Insert Kit QC":"Edit Insert Kit QC File",
+  "Hapus File Insert Kit QC":"Delete Insert Kit QC File",
+  "Upload file PDF baru (opsional)":"New PDF file (optional)",
+  "Lihat file PDF (tab baru)":"View PDF file (new tab)",
   "Maintenance":"Maintenance","Breakdown":"Breakdown",
   "Calibration":"Calibration","Contract":"Contract","Reagent":"Reagent",
   "Report":"Report","Sertifikat":"Certificate","Referensi":"Reference",
@@ -4948,6 +4964,7 @@ function clearPageContent(page){if(!page) return;
           break;
         case 'lotqc':var ltb=G('lotTableBody'); if(ltb) ltb.innerHTML='';
           var ikb=G('insertKitTableBody'); if(ikb) ikb.innerHTML='';
+          var ikh=G('insertKitHeadRow'); if(ikh) ikh.innerHTML='';
           break;
         case 'inputqc':var iqt=G('inputQCTableBody'); if(iqt) iqt.innerHTML='';
           var btw=G('bulkTableWrap'); if(btw) btw.innerHTML='';
@@ -5300,7 +5317,17 @@ function refreshLots(){google.script.run.withSuccessHandler(function(r){CD.lots=
 function switchLotTab(tab){QA('#pageLotqc .tab-btn').forEach(function(b,i){b.classList.toggle('active',(tab==='daftar'&&i===0)||(tab==='insertkit'&&i===1));});var d=G('tabLotDaftar'),ik=G('tabLotInsertKit');if(d)d.classList.toggle('active',tab==='daftar');if(ik)ik.classList.toggle('active',tab==='insertkit');if(tab==='insertkit'){var uc=G('insKitUploadCard');if(uc)uc.style.display=isRealSuperadminUI()?'':'none';loadInsertKitDocs();}}
 function loadInsertKitDocs(){if(!CU||!CU.username)return;sl('Memuat File Insert Kit...');
 google.script.run.withSuccessHandler(function(r){hl();CD.insertKitDocs=Array.isArray(r)?(r||[]):((r&&r.docs)||[]);renderInsertKitTable();}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadikesalahan'),'error');}).getInsertKitDocs(getActiveUsername(),getActiveRole());}
-function renderInsertKitTable(){var el=G('insertKitTableBody');if(!el)return;var rows=CD.insertKitDocs||[];var html='';rows.forEach(function(d,i){var exp=d.expiredDate?fmtDate(d.expiredDate):'-';var size=d.fileSize?((d.fileSize/1024).toFixed(0)+' KB'):'-';html+='<tr><td>'+(i+1)+'</td><td>'+escH(d.namaInsertKit)+'</td><td>'+escH(d.noLot)+'</td><td>'+exp+'</td><td><a class="btn btn-success btn-xs" href="'+escH(d.fileUrl)+'" download="'+escH(d.fileName||'insertkit.pdf')+'" title="'+escH(d.fileName||'')+' ('+size+')"><i class="fas fa-download"></i> Unduh PDF</a></td><td>'+escH(d.ownerUsername)+'</td><td>'+fmtDateTime(d.createdDate)+'</td></tr>';});if(!rows.length)html='<tr><td colspan="7" style="text-align:center;color:var(--text-secondary)">Belum ada file Insert Kit QC</td></tr>';el.innerHTML=html;}
+// v9.59 — render tabel + kolom Lihat/Edit/Hapus:
+// • Lihat : SEMUA akun — buka file PDF (viewer browser, tab baru).
+// • Edit  : HANYA superadmin asli — modal edit data & ganti PDF.
+// • Hapus : HANYA superadmin asli — hapus record + file R2.
+// Header tabel dirender dinamis: kolom Edit & Hapus hanya ada untuk
+// superadmin asli (isRealSuperadminUI), pola sama dgn kartu upload.
+function renderInsertKitTable(){var el=G('insertKitTableBody');if(!el)return;var sa=isRealSuperadminUI();var head=G('insertKitHeadRow');
+if(head){var h='<th>No</th><th>Nama Insert Kit</th><th>No Lot</th><th>Expired Date</th><th>File PDF</th><th>Diupload Oleh</th><th>Lihat</th>';if(sa)h+='<th>Edit</th><th>Hapus</th>';h+='<th>Tanggal Upload</th>';head.innerHTML=h;}
+var rows=CD.insertKitDocs||[];var ncol=sa?10:8;var html='';
+rows.forEach(function(d,i){var exp=d.expiredDate?fmtDate(d.expiredDate):'-';var size=d.fileSize?((d.fileSize/1024).toFixed(0)+' KB'):'-';var vw='<button class="btn btn-info btn-xs" onclick="viewInsertKitDoc(\''+escH(d.id)+'\')" title="Lihat file PDF (tab baru)"><i class="fas fa-eye"></i> Lihat</button>';var ed=sa?'<button class="btn btn-warning btn-xs" onclick="openEditInsertKit(\''+escH(d.id)+'\')" title="Edit File Insert Kit (superadmin)"><i class="fas fa-edit"></i> Edit</button>':'';var del=sa?'<button class="btn btn-danger btn-xs" onclick="delInsertKitDoc(\''+escH(d.id)+'\')" title="Hapus File Insert Kit (superadmin)"><i class="fas fa-trash"></i> Hapus</button>':'';html+='<tr><td>'+(i+1)+'</td><td>'+escH(d.namaInsertKit)+'</td><td>'+escH(d.noLot)+'</td><td>'+exp+'</td><td><a class="btn btn-success btn-xs" href="'+escH(d.fileUrl)+'" download="'+escH(d.fileName||'insertkit.pdf')+'" title="'+escH(d.fileName||'')+' ('+size+')"><i class="fas fa-download"></i> Unduh PDF</a></td><td>'+escH(d.ownerUsername)+'</td><td>'+vw+'</td>'+(sa?'<td>'+ed+'</td><td>'+del+'</td>':'')+'<td>'+fmtDateTime(d.createdDate)+'</td></tr>';});
+if(!rows.length)html='<tr><td colspan="'+ncol+'" style="text-align:center;color:var(--text-secondary)">Belum ada file Insert Kit QC</td></tr>';el.innerHTML=html;}
 function resetInsertKitForm(){['insKitNama','insKitNoLot','insKitExpired'].forEach(function(id){var el=G(id);if(el)el.value='';});var fi=G('insKitFile');if(fi)fi.value='';}
 function uploadInsertKitDoc(){
 if(!isRealSuperadminUI()){toast('Input & upload File Insert Kit hanya untuk akun superadmin','warning');return;}
@@ -5323,6 +5350,59 @@ google.script.run.withSuccessHandler(function(r2){hl();
 if(r2&&r2.ok){toast('File Insert Kit QC tersimpan','success');resetInsertKitForm();loadInsertKitDocs();}
 else toast((r2&&r2.msg)||'Gagal menyimpan data Insert Kit','error');}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadikesalahan'),'error');}).saveInsertKitDoc({namaInsertKit:nama,noLot:noLot,expiredDate:expired,fileUrl:r.url,fileName:r.fileName||f.name,fileSize:r.size||f.size});
 }).catch(function(e){hl();toast('Error upload: '+(e.message||e||'Terjadikesalahan'),'error');});});
+}
+// ============================================================
+// v9.59 — LIHAT / EDIT / HAPUS (tabel Daftar File Insert Kit QC):
+// • Lihat : buka file PDF di tab baru (/api/files mengirim
+//   Content-Type application/pdf + Content-Disposition inline →
+//   tampil di viewer PDF browser; tersedia untuk SEMUA akun).
+// • Edit  : HANYA superadmin asli — ubah Nama Insert Kit / No Lot /
+//   Expired date / ganti file PDF (opsional) via RPC updateInsertKitDoc;
+//   bila kolom file dibiarkan kosong, PDF lama tetap dipakai.
+// • Hapus : HANYA superadmin asli — hapus record + file fisik R2 via
+//   RPC deleteInsertKitDoc.
+// ============================================================
+function viewInsertKitDoc(id){var d=(CD.insertKitDocs||[]).find(function(x){return x.id===id;});if(!d){toast('Data tidak ditemukan','warning');return;}if(!d.fileUrl){toast('File PDF tidak tersedia','warning');return;}window.open(d.fileUrl,'_blank');}
+function openEditInsertKit(id){
+if(!isRealSuperadminUI()){toast('Edit File Insert Kit hanya untuk akun superadmin','warning');return;}
+var d=(CD.insertKitDocs||[]).find(function(x){return x.id===id;});if(!d){toast('Data tidak ditemukan','warning');return;}
+G('mInsKitID').value=d.id||'';G('mInsKitNama').value=d.namaInsertKit||'';G('mInsKitNoLot').value=d.noLot||'';G('mInsKitExpired').value=d.expiredDate||'';
+var fi=G('mInsKitFile');if(fi)fi.value='';
+var fn=G('mInsKitFileNow');if(fn)fn.textContent='File PDF saat ini: '+(d.fileName||'-');
+opM('modalInsertKitEdit');}
+function saveEditInsertKit(){
+if(!isRealSuperadminUI()){toast('Edit File Insert Kit hanya untuk akun superadmin','warning');return;}
+var id=G('mInsKitID')?G('mInsKitID').value.trim():'';
+var nama=G('mInsKitNama')?G('mInsKitNama').value.trim():'';
+var noLot=G('mInsKitNoLot')?G('mInsKitNoLot').value.trim():'';
+var expired=G('mInsKitExpired')?G('mInsKitExpired').value:'';
+if(!id){toast('ID dokumen tidak valid','warning');return;}
+if(!nama){toast('Nama Insert Kit wajib diisi','warning');return;}
+if(!noLot){toast('No Lot wajib diisi','warning');return;}
+var f=(G('mInsKitFile')&&G('mInsKitFile').files)?G('mInsKitFile').files[0]:null;
+if(f){if(f.type!=='application/pdf'&&!/\.pdf$/i.test(f.name||'')){toast('File harus berupa PDF','warning');return;}if(f.size>5*1024*1024){toast('Ukuran file maksimal 5MB','warning');return;}}
+cfm('Edit File Insert Kit QC','Simpan perubahan Insert Kit "'+nama+'" No.Lot '+noLot+(f?' dan ganti file PDF menjadi "'+f.name+'"?':'?'),'✏️','Simpan',function(y){
+if(!y)return;
+var callUpdate=function(payload){sl('Menyimpan perubahan...');
+google.script.run.withSuccessHandler(function(r){hl();
+if(r&&r.ok){toast('Perubahan File Insert Kit tersimpan','success');clM('modalInsertKitEdit');loadInsertKitDocs();}
+else toast((r&&r.msg)||'Gagal menyimpan perubahan','error');}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadikesalahan'),'error');}).updateInsertKitDoc(payload);};
+if(!f){callUpdate({id:id,namaInsertKit:nama,noLot:noLot,expiredDate:expired});return;}
+sl('Mengunggah PDF baru ke R2...');
+var fd=new FormData();fd.append('file',f);fd.append('subdir','insertkit');
+fetch('/api/upload',{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(r){
+if(!r||!r.ok){hl();toast((r&&r.error)||'Upload gagal','error');return;}
+callUpdate({id:id,namaInsertKit:nama,noLot:noLot,expiredDate:expired,fileUrl:r.url,fileName:r.fileName||f.name,fileSize:r.size||f.size});
+}).catch(function(e){hl();toast('Error upload: '+(e.message||e||'Terjadikesalahan'),'error');});});
+}
+function delInsertKitDoc(id){
+if(!isRealSuperadminUI()){toast('Hapus File Insert Kit hanya untuk akun superadmin','warning');return;}
+var d=(CD.insertKitDocs||[]).find(function(x){return x.id===id;});if(!d){toast('Data tidak ditemukan','warning');return;}
+cfm('Hapus File Insert Kit QC','Hapus "'+(d.namaInsertKit||'')+'" No.Lot '+(d.noLot||'')+'? File PDF pada penyimpanan R2 juga akan dihapus.','🗑⚠️','Hapus',function(yes){
+if(!yes)return;sl('Menghapus...');
+google.script.run.withSuccessHandler(function(r){hl();
+if(r&&r.ok){toast('File Insert Kit QC dihapus','success');loadInsertKitDocs();}
+else toast((r&&r.msg)||'Gagal menghapus','error');}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadikesalahan'),'error');}).deleteInsertKitDoc({id:id});});
 }
 // ============================================================
 // EXPORT DATABASE (Excel) — Input QC + Parameter + Lot QC

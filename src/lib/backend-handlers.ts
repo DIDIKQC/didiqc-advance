@@ -347,6 +347,9 @@ export const handlers: Record<string, HandlerFn> = {
 
   // ===== File Insert Kit QC (v9.58) — tab submenu Lot QC =====
   // Upload hanya superadmin; daftar & unduh PDF untuk semua akun.
+  // v9.59: + update/delete (kolom Edit & Hapus) — hanya superadmin asli.
   getInsertKitDocs: insertKit.getInsertKitDocs,
   saveInsertKitDoc: insertKit.saveInsertKitDoc,
+  updateInsertKitDoc: insertKit.updateInsertKitDoc,
+  deleteInsertKitDoc: insertKit.deleteInsertKitDoc,
 };
