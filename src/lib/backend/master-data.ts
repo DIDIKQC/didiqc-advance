@@ -636,6 +636,13 @@ function mapLotRow(r: any) {
     targetL3: r.targetL3,
     tea: r.tea,
     biasPct: r.biasPct,
+    // v9.58 — Nilai min/max Insert Kit per level (form TambahLot)
+    minInsertKitL1: r.minInsertKitL1,
+    maxInsertKitL1: r.maxInsertKitL1,
+    minInsertKitL2: r.minInsertKitL2,
+    maxInsertKitL2: r.maxInsertKitL2,
+    minInsertKitL3: r.minInsertKitL3,
+    maxInsertKitL3: r.maxInsertKitL3,
     owner: r.ownerUsername,
   };
 }
@@ -684,6 +691,14 @@ function buildLotData(payload: any, ownerUsername: string) {
     targetL3: parseNumSafe(payload.targetL3),
     tea: parseNumSafe(payload.tea),
     biasPct: parseNumSafe(payload.biasPct),
+    // v9.58 — Nilai min/max Insert Kit per level (form TambahLot):
+    // kosong → null (tidak wajib; dipakai utk auto-isi SDL di sisi UI)
+    minInsertKitL1: parseNumSafe(payload.minInsertKitL1),
+    maxInsertKitL1: parseNumSafe(payload.maxInsertKitL1),
+    minInsertKitL2: parseNumSafe(payload.minInsertKitL2),
+    maxInsertKitL2: parseNumSafe(payload.maxInsertKitL2),
+    minInsertKitL3: parseNumSafe(payload.minInsertKitL3),
+    maxInsertKitL3: parseNumSafe(payload.maxInsertKitL3),
     ownerUsername,
   };
 }

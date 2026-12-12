@@ -89,6 +89,16 @@ model LotQC {
   targetL3      Float?
   tea           Float?
   biasPct       Float?
+  // v9.58 — Nilai minimum/maksimum Insert Kit per level (form TambahLot,
+  // submenu Lot QC). Dipakai untuk pengisian OTOMATIS SDLx:
+  // SD = (Nilai maksimum − Nilai minimum) ÷ 6 atau ÷ 4
+  // (sesuai ceklist "Rumus SD Insert Kit" di menu Pengaturan).
+  minInsertKitL1 Float? @map("mininsertkitl1")
+  maxInsertKitL1 Float? @map("maxinsertkitl1")
+  minInsertKitL2 Float? @map("mininsertkitl2")
+  maxInsertKitL2 Float? @map("maxinsertkitl2")
+  minInsertKitL3 Float? @map("mininsertkitl3")
+  maxInsertKitL3 Float? @map("maxinsertkitl3")
   ownerUsername String
 
   @@index([paramID])

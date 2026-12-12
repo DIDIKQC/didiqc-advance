@@ -1971,12 +1971,47 @@ style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">SemuaBidan
 </div>
 </div>
 <div class="page" id="pageLotqc">
+<!-- v9.58 — tab baru "File Insert Kit QC": input & upload PDF HANYA
+     superadmin; semua akun dapat melihat daftar & mengunduh PDF.
+     Penyimpanan file: Cloudflare R2 (bucket didikqc, folder
+     file_image_didiqc/<owner>/insertkit/). -->
+<div class="tab-bar">
+<button class="tab-btn active" onclick="switchLotTab('daftar')"><i class="fas fa-box"></i> Daftar Lot QC</button>
+<button class="tab-btn" onclick="switchLotTab('insertkit')"><i class="fas fa-file-pdf"></i> File Insert Kit QC</button>
+</div>
+<div class="tab-pane active" id="tabLotDaftar">
 <div class="card">
 <div class="card-header"><h3><i class="fas fa-box"></i> Lot QC</h3>
 <div class="btn-group"><select id="filterParamLot" onchange="renderLotTable()"
 style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">SemuaParameter</option></select><button class="btn btn-primary btn-sm" onclick="openLotModal()"><i class="fas fa-plus"></i> Tambah</button></div>
 </div>
 <div class="card-body"><div class="table-wrap"><table><thead><tr><th>No</th><th>Parameter</th><th>No.Lot</th><th>Alat</th><th>Metode</th><th>Satuan</th><th>Sumber</th><th>Expired</th><th>TEa</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="lotTableBody"></tbody></table></div></div>
+</div>
+</div>
+</div>
+<div class="tab-pane" id="tabLotInsertKit">
+<div class="card" id="insKitUploadCard" style="display:none">
+<div class="card-header"><h3><i class="fas fa-upload"></i> Upload File Insert Kit (Superadmin)</h3></div>
+<div class="card-body">
+<div class="form-row form-row-3">
+<div class="form-group"><label>Nama Insert Kit</label><input type="text" id="insKitNama" placeholder="Nama Insert Kit"></div>
+<div class="form-group"><label>No Lot</label><input type="text" id="insKitNoLot" placeholder="No. Lot"></div>
+<div class="form-group"><label>Expired date</label><input type="date" id="insKitExpired"></div>
+</div>
+<div class="form-group"><label>Upload file PDF</label><input type="file" id="insKitFile" accept="application/pdf,.pdf" style="max-width:420px"></div>
+<small style="color:var(--text-secondary);display:block;margin-bottom:12px;line-height:1.5"><i class="fas fa-info-circle"></i> Input &amp; upload hanya dapat dilakukan oleh akun <strong>superadmin</strong>. File PDF disimpan di Cloudflare R2 Object Storage (folder <strong>didikqc/file_image_didiqc/</strong>) dan dapat diunduh oleh semua akun user.</small>
+<div class="btn-group">
+<button class="btn btn-primary" onclick="uploadInsertKitDoc()"><i class="fas fa-save"></i> Simpan</button>
+<button class="btn btn-secondary" onclick="resetInsertKitForm()"><i class="fas fa-eraser"></i> Bersihkan</button>
+</div>
+</div>
+</div>
+<div class="card">
+<div class="card-header"><h3><i class="fas fa-file-pdf"></i> Daftar File Insert Kit QC</h3>
+<button class="btn btn-outline btn-sm" onclick="loadInsertKitDocs()"><i class="fas fa-sync"></i> Refresh</button>
+</div>
+<div class="card-body"><div class="table-wrap"><table><thead><tr><th>No</th><th>Nama Insert Kit</th><th>No Lot</th><th>Expired Date</th><th>File PDF</th><th>Diupload Oleh</th><th>Tanggal Upload</th></tr></thead><tbody id="insertKitTableBody"></tbody></table></div></div>
+</div>
 </div>
 </div>
 <div class="page" id="pageInputqc">
@@ -2959,6 +2994,20 @@ Simpan</button>
 </div>
 <small style="color:var(--text-secondary);display:block;margin-top:8px"><i class="fas fa-info-circle"></i> Aturan aktif saat ini: <strong id="wgRulesActiveLabel">—</strong>. Hanya aturan yang diceklis yang aktif/mendeteksi pelanggaran pada menu Grafik &amp; Analisis sesuai cakupan akun yang dipilih.</small>
 </div>
+<hr style="margin:24px 0">
+<!-- v9.58 — Rumus SD Insert Kit (superadmin, global): pembagi pengisian
+     OTOMATIS SDL1/SDL2/SDL3 pada form TambahLot (submenu Lot QC) dari
+     kolom Nilai minimum & Nilai maksimum Insert Kit:
+     SD = (Nilai maksimum − Nilai minimum) ÷ 6 atau ÷ 4 -->
+<h4><i class="fas fa-divide" style="color:var(--primary)"></i> Rumus SD Insert Kit (Form Tambah Lot — submenu Lot QC)</h4>
+<div class="form-group" style="max-width:760px">
+<label>Pilih rumus pengisian otomatis kolom SDL1 / SDL2 / SDL3 dari Nilai minimum &amp; Nilai maksimum Insert Kit pada form TambahLot</label>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+<button type="button" class="btn btn-outline btn-sm sdik-formula-btn" id="sdIkBtn6" onclick="saveSdInsertKitFormulaAction('6')"><i class="fas fa-square"></i> a. SD = (Nilai maksimum − Nilai minimum) ÷ 6</button>
+<button type="button" class="btn btn-outline btn-sm sdik-formula-btn" id="sdIkBtn4" onclick="saveSdInsertKitFormulaAction('4')"><i class="fas fa-square"></i> b. SD = (Nilai maksimum − Nilai minimum) ÷ 4</button>
+</div>
+<small style="color:var(--text-secondary);display:block;margin-top:8px"><i class="fas fa-info-circle"></i> Rumus aktif saat ini: <strong id="sdIkActiveLabel">—</strong>. Berlaku otomatis untuk semua akun pada form TambahLot; kolom SDL tetap dapat diisi manual kapan pun — pengisian manual tidak ditimpa.</small>
+</div>
 </div>
 <h4 style="margin:16px 0 8px"><i class="fas fa-palette"></i> Pengaturan Form Login (Kiri)</h4>
 <div class="form-row form-row-3">
@@ -3158,9 +3207,9 @@ id="mLotAlat"></div><div class="form-group"><label>Metode</label><input type="te
 id="mLotMethode"></div><div class="form-group"><label>Satuan</label><input type="text"
 id="mLotSatuan"></div></div><div class="form-row form-row-3"><div class="form-group"><label>Expired</label><input type="date" id="mLotExpired"></div><div class="form-group"><label>TEa(%)</label><input type="number" step="any" id="mLotTEa"></div><div class="form-group"><label>Bias(%)</label><input type="number" step="any"
 id="mLotBias"></div></div><div class="form-group"><label>Sumber</label><select id="mLotSumber"><option value="Manufaktur">Manufaktur</option><option value="Terhitungberjalan">Terhitung berjalan</option><option value="Terhitung Fix">TerhitungFix</option></select></div><h4 style="margin:16px 0 8px;color:var(--primary)">Level 1</h4><div class="form-row form-row-3"><div class="form-group"><label>Mean L1</label><input type="number" step="any" id="mLotMeanL1"></div><div class="form-group"><label>SDL1</label><input type="number" step="any" id="mLotSDL1"></div><div class="form-group"><label>Target L1</label><input type="number" step="any"
-id="mLotTargetL1"></div></div><h4 style="margin:16px 0 8px;color:var(--warning)">Level2</h4><div class="form-row form-row-3"><div class="form-group"><label>Mean L2</label><input type="number" step="any" id="mLotMeanL2"></div><div class="form-group"><label>SDL2</label><input type="number" step="any" id="mLotSDL2"></div><div class="form-group"><label>Target L2</label><input type="number" step="any"
-id="mLotTargetL2"></div></div><h4 style="margin:16px 0 8px;color:var(--danger)">Level3</h4><div class="form-row form-row-3"><div class="form-group"><label>Mean L3</label><input type="number" step="any" id="mLotMeanL3"></div><div class="form-group"><label>SDL3</label><input type="number" step="any" id="mLotSDL3"></div><div class="form-group"><label>Target L3</label><input type="number" step="any"
-id="mLotTargetL3"></div></div></div><div class="modal-footer"><button class="btn btn-secondary" onclick="clM('modalLot')">Batal</button><button class="btn btn-primary"
+id="mLotTargetL1"></div></div><div class="form-row form-row-3"><div class="form-group"><label>Nilai minimum Insert Kit</label><input type="number" step="any" id="mLotMinIK1" oninput="autoSdlFromInsertKit(1)"></div><div class="form-group"><label>Nilai maksimum Insert Kit</label><input type="number" step="any" id="mLotMaxIK1" oninput="autoSdlFromInsertKit(1)"></div></div><h4 style="margin:16px 0 8px;color:var(--warning)">Level2</h4><div class="form-row form-row-3"><div class="form-group"><label>Mean L2</label><input type="number" step="any" id="mLotMeanL2"></div><div class="form-group"><label>SDL2</label><input type="number" step="any" id="mLotSDL2"></div><div class="form-group"><label>Target L2</label><input type="number" step="any"
+id="mLotTargetL2"></div></div><div class="form-row form-row-3"><div class="form-group"><label>Nilai minimum Insert Kit</label><input type="number" step="any" id="mLotMinIK2" oninput="autoSdlFromInsertKit(2)"></div><div class="form-group"><label>Nilai maksimum Insert Kit</label><input type="number" step="any" id="mLotMaxIK2" oninput="autoSdlFromInsertKit(2)"></div></div><h4 style="margin:16px 0 8px;color:var(--danger)">Level3</h4><div class="form-row form-row-3"><div class="form-group"><label>Mean L3</label><input type="number" step="any" id="mLotMeanL3"></div><div class="form-group"><label>SDL3</label><input type="number" step="any" id="mLotSDL3"></div><div class="form-group"><label>Target L3</label><input type="number" step="any"
+id="mLotTargetL3"></div></div><div class="form-row form-row-3"><div class="form-group"><label>Nilai minimum Insert Kit</label><input type="number" step="any" id="mLotMinIK3" oninput="autoSdlFromInsertKit(3)"></div><div class="form-group"><label>Nilai maksimum Insert Kit</label><input type="number" step="any" id="mLotMaxIK3" oninput="autoSdlFromInsertKit(3)"></div></div></div><div class="modal-footer"><button class="btn btn-secondary" onclick="clM('modalLot')">Batal</button><button class="btn btn-primary"
 onclick="saveLot()"><i class="fas fa-save"></i> Simpan</button></div></div></div>
 
 <div class="modal-overlay" id="modalTEa"><div class="modal"><div class="modal-header"><h3 id="modalTeaTitle">TEa</h3><button class="modal-close"
@@ -3539,6 +3588,16 @@ var PHRASES = {
   "Bulan Awal":"Start Month","Bulan Akhir":"End Month",
   "Ceklist Parameter":"Parameter Checklist","Dokter":"Doctor",
   "Dokumen":"Document","Vendor":"Vendor","Training":"Training",
+  // v9.58 — File Insert Kit QC (tab submenu Lot QC) + form TambahLot
+  "Daftar Lot QC":"Lot QC List","File Insert Kit QC":"Insert Kit QC Files",
+  "Nama Insert Kit":"Insert Kit Name","No Lot":"Lot No",
+  "Nilai minimum Insert Kit":"Insert Kit Minimum Value",
+  "Nilai maksimum Insert Kit":"Insert Kit Maximum Value",
+  "Expired date":"Expired Date","Upload file PDF":"Upload PDF File",
+  "Unduh PDF":"Download PDF","Diupload Oleh":"Uploaded By",
+  "Tanggal Upload":"Upload Date","Bersihkan":"Clear",
+  "Daftar File Insert Kit QC":"Insert Kit QC File List",
+  "Belum ada file Insert Kit QC":"No Insert Kit QC files yet",
   "Maintenance":"Maintenance","Breakdown":"Breakdown",
   "Calibration":"Calibration","Contract":"Contract","Reagent":"Reagent",
   "Report":"Report","Sertifikat":"Certificate","Referensi":"Reference",
@@ -4498,6 +4557,13 @@ if(htabs.length){htabs.forEach(function(b,i){b.classList.toggle('active',i===0);
 var hti=G('hapusTabInputqc'); if(hti) hti.classList.add('active');
 var htl=G('hapusTabLotqc'); if(htl) htl.classList.remove('active');
 var htp=G('hapusTabParameter'); if(htp) htp.classList.remove('active');
+/* v9.58 — reset tab Lot QC kembali ke "Daftar Lot QC" (pola sama dgn tab
+   InputQC & Hapus Data; tab File Insert Kit QC muat ulang saat dibuka) */
+var lqtabs=QA('#pageLotqc .tab-btn');
+if(lqtabs.length){lqtabs.forEach(function(b,i){b.classList.toggle('active',i===0);});
+}
+var lqd=G('tabLotDaftar'); if(lqd) lqd.classList.add('active');
+var lqi=G('tabLotInsertKit'); if(lqi) lqi.classList.remove('active');
 var vaw=G('viewAsWrap'); if(vaw) vaw.style.display='none';
 var law=G('loginAsWrap'); if(law) law.style.display='none';
 var gia=G('grpImageAnalysis'); if(gia) gia.style.display='none';
@@ -4881,6 +4947,7 @@ function clearPageContent(page){if(!page) return;
         case 'parameters':var ptb=G('paramTableBody'); if(ptb) ptb.innerHTML='';
           break;
         case 'lotqc':var ltb=G('lotTableBody'); if(ltb) ltb.innerHTML='';
+          var ikb=G('insertKitTableBody'); if(ikb) ikb.innerHTML='';
           break;
         case 'inputqc':var iqt=G('inputQCTableBody'); if(iqt) iqt.innerHTML='';
           var btw=G('bulkTableWrap'); if(btw) btw.innerHTML='';
@@ -5204,11 +5271,59 @@ if(!_allowed[payload.parameter.toLowerCase()]){toast('Parameter harus dipilih da
 function refreshParams(){google.script.run.withSuccessHandler(function(r){CD.params=r||[];populateFilters()
 ;renderParamTable();}).withFailureHandler(function(e){toast('Error: '+(e.message||e||'Terjadikesalahan'),'error');}).getParameters(getActiveUsername(),getActiveRole());}
 function renderLotTable(){var pfEl=G('filterParamLot');var pf=pfEl?getComboVal('filterParamLot'):'';var lots=(CD.lots||[]).filter(function(l){if(pf&&l.paramID!==pf)return false;return true;});var now=new Date(),d30=new Date(now.getTime()+30*86400000);var html='';lots.forEach(function(l,i){var exp=l.expiredDate?new Date(l.expiredDate):null;var sb=exp&&exp<now?'<span class="badge badge-danger">Expired</span>':exp&&exp<=d30?'<span class="badge badge-warning">NearExp</span>':'<span class="badge badge-success">Aktif</span>';var sumberBadge='';if(l.sumber==='Manufaktur')sumberBadge='<span class="badge badge-info">Manufaktur</span>';else if(l.sumber==='Terhitung berjalan')sumberBadge='<span class="badge badge-warning">Berjalan</span>';else if(l.sumber==='TerhitungFix')sumberBadge='<span class="badge badge-success">Fix</span>';else sumberBadge='<span class="badge badge-secondary">'+escH(l.sumber||'-')+'</span>';html+='<tr><td>'+(i+1)+'</td><td>'+escH(getParamName(l.paramID))+'</td><td>'+escH(l.noLot)+'</td><td>'+escH(l.namaAlat)+'</td><td>'+escH(l.methode)+'</td><td>'+escH(l.satuan)+'</td><td>'+sumberBadge+'</td><td>'+fmtDate(l.expiredDate)+'</td><td>'+(l.tea||'-')+'</td><td>'+sb+'</td><td class="table-actions"><button class="btn btn-warning btn-xs" onclick="editLot(\''+l.lotID+'\')"><i class="fas fa-edit"></i></button> <button class="btn btn-dangerbtn-xs" onclick="delLot(\''+l.lotID+'\')"><i class="fas fa-trash"></i></button></td></tr>';});if(!lots.length)html='<tr><td colspan="11" style="text-align:center;color:var(--text-secondary)">Belum adalot</td></tr>';G('lotTableBody').innerHTML=html;}
-function openLotModal(data){G('mLotID').value='';['TEa','Bias','MeanL1','SDL1','TargetL1','MeanL2','SDL2','TargetL2','MeanL3','SDL3','TargetL3'].forEach(function(f){var el=G('mLot'+f);if(el)el.value='';});setComboVal('mLotParam','');setComboVal('mLotMethode','');setComboVal('mLotSatuan','');G('mLotSumber').value='Manufaktur';if(data){G('mLotID').value=data.lotID;setComboVal('mLotParam',data.paramID||'');G('mLotNoLot').value=data.noLot;setComboVal('mLotAlat',data.namaAlat||'');setComboVal('mLotMethode',data.methode||'');setComboVal('mLotSatuan',data.satuan||'');G('mLotExpired').value=data.expiredDate;G('mLotTEa').value=data.tea;G('mLotBias').value=data.biasPct;G('mLotSumber').value=data.sumber||'Manufaktur';G('mLotMeanL1').value=data.meanL1;G('mLotSDL1').value=data.sdL1;G('mLotTargetL1').value=data.targetL1;G('mLotMeanL2').value=data.meanL2;G('mLotSDL2').value=data.sdL2;G('mLotTargetL2').value=data.targetL2;G('mLotMeanL3').value=data.meanL3;G('mLotSDL3').value=data.sdL3;G('mLotTargetL3').value=data.targetL3;G('modalLotTitle').textContent='Edit Lot';}else G('modalLotTitle').textContent='TambahLot';opM('modalLot');}
+function openLotModal(data){G('mLotID').value='';['TEa','Bias','MeanL1','SDL1','TargetL1','MeanL2','SDL2','TargetL2','MeanL3','SDL3','TargetL3','MinIK1','MaxIK1','MinIK2','MaxIK2','MinIK3','MaxIK3'].forEach(function(f){var el=G('mLot'+f);if(el)el.value='';});setComboVal('mLotParam','');setComboVal('mLotMethode','');setComboVal('mLotSatuan','');G('mLotSumber').value='Manufaktur';if(data){G('mLotID').value=data.lotID;setComboVal('mLotParam',data.paramID||'');G('mLotNoLot').value=data.noLot;setComboVal('mLotAlat',data.namaAlat||'');setComboVal('mLotMethode',data.methode||'');setComboVal('mLotSatuan',data.satuan||'');G('mLotExpired').value=data.expiredDate;G('mLotTEa').value=data.tea;G('mLotBias').value=data.biasPct;G('mLotSumber').value=data.sumber||'Manufaktur';G('mLotMeanL1').value=data.meanL1;G('mLotSDL1').value=data.sdL1;G('mLotTargetL1').value=data.targetL1;G('mLotMeanL2').value=data.meanL2;G('mLotSDL2').value=data.sdL2;G('mLotTargetL2').value=data.targetL2;G('mLotMeanL3').value=data.meanL3;G('mLotSDL3').value=data.sdL3;G('mLotTargetL3').value=data.targetL3;G('mLotMinIK1').value=data.minInsertKitL1;G('mLotMaxIK1').value=data.maxInsertKitL1;G('mLotMinIK2').value=data.minInsertKitL2;G('mLotMaxIK2').value=data.maxInsertKitL2;G('mLotMinIK3').value=data.minInsertKitL3;G('mLotMaxIK3').value=data.maxInsertKitL3;G('modalLotTitle').textContent='Edit Lot';}else G('modalLotTitle').textContent='TambahLot';opM('modalLot');}
+// ============================================================
+// v9.58 — Rumus SD Insert Kit (form TambahLot, submenu Lot QC):
+// bila kolom "Nilai minimum Insert Kit" DAN "Nilai maksimum Insert Kit"
+// suatu level diisi/terisi, SDL level tsb terisi OTOMATIS dengan rumus:
+//   SD = (Nilai maksimum − Nilai minimum) ÷ 6  atau  ÷ 4
+// pembagi mengikuti ceklist pilihan "Rumus SD Insert Kit" di menu
+// Pengaturan (kunci settings sd_insertkit_formula; default ÷6).
+// Kolom SDL1/SDL2/SDL3 TETAP dapat diinput manual kapan pun — isi manual
+// tidak ditimpa; pengisian otomatis hanya berjalan saat nilai min/maks
+// Insert Kit berubah dan keduanya terisi lengkap.
+// ============================================================
+function insertKitDivisor(){return (CD.settings&&String(CD.settings.sd_insertkit_formula)==='4')?4:6;}
+function autoSdlFromInsertKit(lv){var mn=G('mLotMinIK'+lv),mx=G('mLotMaxIK'+lv),sd=G('mLotSDL'+lv);if(!mn||!mx||!sd)return;var vmin=parseFloat(mn.value),vmax=parseFloat(mx.value);if(mn.value===''||mx.value===''||isNaN(vmin)||isNaN(vmax))return;var sdl=(vmax-vmin)/insertKitDivisor();sd.value=Math.round(sdl*10000)/10000;}
 function editLot(id){var l=(CD.lots||[]).find(function(x){return x.lotID===id;});if(l)openLotModal(l);}
-function saveLot(){var p={lotID:G('mLotID').value||null,paramID:getComboVal('mLotParam'),noLot:G('mLotNoLot').value.trim(),namaAlat:getComboVal('mLotAlat'),methode:getComboVal('mLotMethode'),satuan:getComboVal('mLotSatuan'),expiredDate:G('mLotExpired').value,tea:G('mLotTEa').value,biasPct:G('mLotBias').value,sumber:G('mLotSumber').value||'Manufaktur',meanL1:G('mLotMeanL1').value,sdL1:G('mLotSDL1').value,targetL1:G('mLotTargetL1').value,meanL2:G('mLotMeanL2').value,sdL2:G('mLotSDL2').value,targetL2:G('mLotTargetL2').value,meanL3:G('mLotMeanL3').value,sdL3:G('mLotSDL3').value,targetL3:G('mLotTargetL3').value};if(!p.paramID||!p.noLot){toast('Parameter dan No.Lotwajib','warning');return;}sl('Menyimpan...');google.script.run.withSuccessHandler(function(r){hl();if(r.ok){toast('Lot disimpan','success');clM('modalLot');refreshLots();}else toast(r.msg,'error');}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadikesalahan'),'error');}).saveLotQC(p,getActiveUsername(),getLogUser());}
+function saveLot(){var p={lotID:G('mLotID').value||null,paramID:getComboVal('mLotParam'),noLot:G('mLotNoLot').value.trim(),namaAlat:getComboVal('mLotAlat'),methode:getComboVal('mLotMethode'),satuan:getComboVal('mLotSatuan'),expiredDate:G('mLotExpired').value,tea:G('mLotTEa').value,biasPct:G('mLotBias').value,sumber:G('mLotSumber').value||'Manufaktur',meanL1:G('mLotMeanL1').value,sdL1:G('mLotSDL1').value,targetL1:G('mLotTargetL1').value,meanL2:G('mLotMeanL2').value,sdL2:G('mLotSDL2').value,targetL2:G('mLotTargetL2').value,meanL3:G('mLotMeanL3').value,sdL3:G('mLotSDL3').value,targetL3:G('mLotTargetL3').value,minInsertKitL1:G('mLotMinIK1').value,maxInsertKitL1:G('mLotMaxIK1').value,minInsertKitL2:G('mLotMinIK2').value,maxInsertKitL2:G('mLotMaxIK2').value,minInsertKitL3:G('mLotMinIK3').value,maxInsertKitL3:G('mLotMaxIK3').value};if(!p.paramID||!p.noLot){toast('Parameter dan No.Lotwajib','warning');return;}sl('Menyimpan...');google.script.run.withSuccessHandler(function(r){hl();if(r.ok){toast('Lot disimpan','success');clM('modalLot');refreshLots();}else toast(r.msg,'error');}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadikesalahan'),'error');}).saveLotQC(p,getActiveUsername(),getLogUser());}
 function delLot(id){cfm('HapusLot','Lanjutkan?','🗑⚠️','Hapus',function(yes){if(!yes)return;sl('Menghapus...');google.script.run.withSuccessHandler(function(r){hl();if(r.ok){toast('Dihapus','success');refreshLots();}else toast(r.msg,'error');}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadikesalahan'),'error');}).deleteLotQC(id,getActiveUsername(),getLogUser());});}
 function refreshLots(){google.script.run.withSuccessHandler(function(r){CD.lots=r||[];populateFilters();renderLotTable();}).withFailureHandler(function(e){toast('Error: '+(e.message||e||'Terjadikesalahan'),'error');}).getLotQC(getActiveUsername(),getActiveRole());}
+// ============================================================
+// v9.58 — TAB "File Insert Kit QC" (submenu Lot QC):
+// • Input & upload PDF HANYA akun superadmin asli (bukan password tambahan)
+// • Semua akun user dapat melihat daftar & MENGUNDUH file PDF
+// • File disimpan di Cloudflare R2 Object Storage — bucket didikqc,
+//   folder file_image_didiqc/<owner>/insertkit/ (via /api/upload
+//   subdir "insertkit"), database hanya menyimpan metadata/URL.
+// ============================================================
+function switchLotTab(tab){QA('#pageLotqc .tab-btn').forEach(function(b,i){b.classList.toggle('active',(tab==='daftar'&&i===0)||(tab==='insertkit'&&i===1));});var d=G('tabLotDaftar'),ik=G('tabLotInsertKit');if(d)d.classList.toggle('active',tab==='daftar');if(ik)ik.classList.toggle('active',tab==='insertkit');if(tab==='insertkit'){var uc=G('insKitUploadCard');if(uc)uc.style.display=isRealSuperadminUI()?'':'none';loadInsertKitDocs();}}
+function loadInsertKitDocs(){if(!CU||!CU.username)return;sl('Memuat File Insert Kit...');
+google.script.run.withSuccessHandler(function(r){hl();CD.insertKitDocs=Array.isArray(r)?(r||[]):((r&&r.docs)||[]);renderInsertKitTable();}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadikesalahan'),'error');}).getInsertKitDocs(getActiveUsername(),getActiveRole());}
+function renderInsertKitTable(){var el=G('insertKitTableBody');if(!el)return;var rows=CD.insertKitDocs||[];var html='';rows.forEach(function(d,i){var exp=d.expiredDate?fmtDate(d.expiredDate):'-';var size=d.fileSize?((d.fileSize/1024).toFixed(0)+' KB'):'-';html+='<tr><td>'+(i+1)+'</td><td>'+escH(d.namaInsertKit)+'</td><td>'+escH(d.noLot)+'</td><td>'+exp+'</td><td><a class="btn btn-success btn-xs" href="'+escH(d.fileUrl)+'" download="'+escH(d.fileName||'insertkit.pdf')+'" title="'+escH(d.fileName||'')+' ('+size+')"><i class="fas fa-download"></i> Unduh PDF</a></td><td>'+escH(d.ownerUsername)+'</td><td>'+fmtDateTime(d.createdDate)+'</td></tr>';});if(!rows.length)html='<tr><td colspan="7" style="text-align:center;color:var(--text-secondary)">Belum ada file Insert Kit QC</td></tr>';el.innerHTML=html;}
+function resetInsertKitForm(){['insKitNama','insKitNoLot','insKitExpired'].forEach(function(id){var el=G(id);if(el)el.value='';});var fi=G('insKitFile');if(fi)fi.value='';}
+function uploadInsertKitDoc(){
+if(!isRealSuperadminUI()){toast('Input & upload File Insert Kit hanya untuk akun superadmin','warning');return;}
+var nama=G('insKitNama')?G('insKitNama').value.trim():'';
+var noLot=G('insKitNoLot')?G('insKitNoLot').value.trim():'';
+var expired=G('insKitExpired')?G('insKitExpired').value:'';
+var f=(G('insKitFile')&&G('insKitFile').files)?G('insKitFile').files[0]:null;
+if(!nama){toast('Nama Insert Kit wajib diisi','warning');return;}
+if(!noLot){toast('No Lot wajib diisi','warning');return;}
+if(!f){toast('File PDF Insert Kit wajib dipilih','warning');return;}
+if(f.type!=='application/pdf'&&!/\.pdf$/i.test(f.name||'')){toast('File harus berupa PDF','warning');return;}
+if(f.size>5*1024*1024){toast('Ukuran file maksimal 5MB','warning');return;}
+cfm('Upload File Insert Kit QC','Unggah "'+f.name+'" ('+(f.size/1024).toFixed(0)+' KB) untuk Insert Kit "'+nama+'" No.Lot '+noLot+' ke Cloudflare R2?','📄','Unggah',function(y){
+if(!y)return;sl('Mengunggah PDF ke R2...');
+var fd=new FormData();fd.append('file',f);fd.append('subdir','insertkit');
+fetch('/api/upload',{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(r){
+if(!r||!r.ok){hl();toast((r&&r.error)||'Upload gagal','error');return;}
+sl('Menyimpan data Insert Kit...');
+google.script.run.withSuccessHandler(function(r2){hl();
+if(r2&&r2.ok){toast('File Insert Kit QC tersimpan','success');resetInsertKitForm();loadInsertKitDocs();}
+else toast((r2&&r2.msg)||'Gagal menyimpan data Insert Kit','error');}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadikesalahan'),'error');}).saveInsertKitDoc({namaInsertKit:nama,noLot:noLot,expiredDate:expired,fileUrl:r.url,fileName:r.fileName||f.name,fileSize:r.size||f.size});
+}).catch(function(e){hl();toast('Error upload: '+(e.message||e||'Terjadikesalahan'),'error');});});
+}
 // ============================================================
 // EXPORT DATABASE (Excel) — Input QC + Parameter + Lot QC
 // ============================================================
@@ -7089,6 +7204,13 @@ var b196=G('teFormulaBtn196'),b165=G('teFormulaBtn165');
 if(b196)b196.className='btn btn-sm te-formula-btn '+(tf==='196'?'btn-primary':'btn-outline');
 if(b165)b165.className='btn btn-sm te-formula-btn '+(tf==='165'?'btn-primary':'btn-outline');
 G('teFormulaActiveLabel').textContent=tf==='196'?'a. Bias % + 1,96 CV %':'b. Bias % + 1,65 CV % (default)';
+// v9.58 — Rumus SD Insert Kit (TambahLot): ceklist pembagi ÷6 (default) / ÷4
+var dik=(CD.settings&&String(CD.settings.sd_insertkit_formula)==='4')?'4':'6';
+var bk6=G('sdIkBtn6'),bk4=G('sdIkBtn4');
+if(bk6)bk6.className='btn btn-sm sdik-formula-btn '+(dik==='6'?'btn-primary':'btn-outline');
+if(bk4)bk4.className='btn btn-sm sdik-formula-btn '+(dik==='4'?'btn-primary':'btn-outline');
+var sdikLbl=G('sdIkActiveLabel');
+if(sdikLbl)sdikLbl.textContent=dik==='6'?'a. SD = (Nilai maksimum − Nilai minimum) ÷ 6 (default)':'b. SD = (Nilai maksimum − Nilai minimum) ÷ 4';
 var chk=G('wgRulesChecklist');
 chk.innerHTML=WG_RULE_DEFS.map(function(r){return '<label style="display:flex;gap:8px;align-items:flex-start;background:var(--bg-soft);border:1px solid var(--border);border-radius:8px;padding:8px 10px;cursor:pointer;margin:0"><input type="checkbox" class="wg-rule-chk" data-code="'+r.code+'" style="margin-top:2px;width:auto;min-width:14px"><span style="font-size:.78rem;line-height:1.45;white-space:normal"><strong style="color:var(--primary)">'+r.label+'</strong> — '+r.desc+'</span></label>';}).join('');
 // v9.45 — isi dropdown cakupan akun: Semua Akun + daftar akun terdaftar
@@ -7148,6 +7270,20 @@ if(!y)return;sl('Menyimpan rumus TE%...');
 google.script.run.withSuccessHandler(function(r){hl();
 if(r&&r.ok){CD.settings=Object.assign(CD.settings||{},{te_formula:f});renderQcGlobalSettings();toast('Rumus TE% disimpan — Bias % + '+(f==='196'?'1,96':'1,65')+' CV % berlaku untuk semua akun','success');}
 else toast((r&&r.msg)||'Gagal menyimpan rumus TE%','error');}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadi kesalahan'),'error');}).saveTeFormula({formula:f});});
+}
+// ============================================================
+// v9.58 — Ceklist "Rumus SD Insert Kit" (menu Pengaturan, superadmin,
+// global semua akun): menentukan pembagi pengisian OTOMATIS SDL1/SDL2/SDL3
+// pada form TambahLot dari Nilai minimum & Nilai maksimum Insert Kit:
+// SD = (Nilai maksimum − Nilai minimum) ÷ 6 atau ÷ 4.
+// ============================================================
+function saveSdInsertKitFormulaAction(d){
+if(!isRealSuperadminUI()){toast('Pengaturan ini hanya untuk superadmin','warning');return;}
+cfm('Rumus SD Insert Kit','Terapkan pengisian otomatis SDL = (Nilai maksimum − Nilai minimum) ÷ '+d+' pada form TambahLot untuk SEMUA akun?','📐','Terapkan',function(y){
+if(!y)return;sl('Menyimpan rumus SD Insert Kit...');
+google.script.run.withSuccessHandler(function(r){hl();
+if(r&&r.ok){CD.settings=Object.assign(CD.settings||{},{sd_insertkit_formula:d});renderQcGlobalSettings();toast('Rumus SD Insert Kit disimpan — (Nilai maksimum − Nilai minimum) ÷ '+d+' berlaku untuk semua akun','success');}
+else toast((r&&r.msg)||'Gagal menyimpan rumus SD Insert Kit','error');}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadi kesalahan'),'error');}).saveSdInsertKitFormula({divisor:d});});
 }
 function saveWestgardRulesAction(){
 if(!isRealSuperadminUI()){toast('Pengaturan ini hanya untuk superadmin','warning');return;}
