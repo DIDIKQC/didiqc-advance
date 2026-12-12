@@ -34,9 +34,6 @@ const ALLOWED_SUBDIRS = new Set([
   "documents",
   "contracts",
   "lainnya",
-  // v9.58 — File Insert Kit QC (tab submenu Lot QC): hanya superadmin,
-  // hanya PDF, disimpan di file_image_didiqc/<owner>/insertkit/
-  "insertkit",
 ]);
 
 export async function POST(req: NextRequest) {
@@ -76,31 +73,6 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
-
-    // v9.58 — File Insert Kit QC: HANYA superadmin asli (bukan password
-    // tambahan) boleh mengunggah, dan file wajib PDF.
-    const isRealSuperadmin =
-      session.role === "superadmin" && !session.isSecondary;
-    if (subdir === "insertkit") {
-      if (!isRealSuperadmin) {
-        return NextResponse.json(
-          {
-            ok: false,
-            error: "Upload File Insert Kit hanya untuk akun superadmin",
-          },
-          { status: 403 }
-        );
-      }
-      const f = file as File;
-      const isPdf =
-        f.type === "application/pdf" || /\.pdf$/i.test(f.name || "");
-      if (!isPdf) {
-        return NextResponse.json(
-          { ok: false, error: "File Insert Kit harus berupa PDF" },
-          { status: 400 }
-        );
-      }
-    }
     if (file.size > MAX_SIZE) {
       return NextResponse.json(
         { ok: false, error: "Ukuran file maksimal 5MB" },
@@ -109,11 +81,7 @@ export async function POST(req: NextRequest) {
     }
 
     const buf = Buffer.from(await file.arrayBuffer());
-    // v9.58 — folder insertkit selalu dimiliki superadmin yang login
-    // (stabil meski sedang mode View-As); subdir lain tetap memakai
-    // active owner (perilaku lama tidak berubah).
-    const owner =
-      subdir === "insertkit" ? session.username : getActiveOwner(session);
+    const owner = getActiveOwner(session);
 
     const result = await r2UploadFile({
       ownerUsername: owner,
