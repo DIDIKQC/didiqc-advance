@@ -46,6 +46,23 @@ async function testConnection(label: string, url: string) {
     const count = await client.settings.count();
     result.ok = true;
     result.settingsCount = count;
+    // v9.58: probe skema read-only tambahan (diagnostik Neon) — di-guard sendiri
+    // agar tidak pernah mengubah perilaku/field lama dari testConnection.
+    try {
+      const ikCount = await client.insertKitDoc.count();
+      result.insertKitDocCount = ikCount;
+    } catch (e) {
+      result.insertKitDocError = (e as any)?.code || "ERR";
+    }
+    try {
+      const lotProbe = await client.lotQC.findFirst({
+        select: { minInsertKitL1: true, maxInsertKitL3: true },
+      });
+      result.lotIkColsOk = true;
+      result.lotIkFound = !!lotProbe;
+    } catch (e) {
+      result.lotIkColsError = (e as any)?.code || "ERR";
+    }
   } catch (err: any) {
     result.error = err?.message || String(err);
     // Extract useful info from error
