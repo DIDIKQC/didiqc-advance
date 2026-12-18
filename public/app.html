@@ -1662,6 +1662,66 @@ body.dark-mode .ss-item-active{background:rgba(37,99,235,.22)!important}
   #viewAsWrap .ss-wrap{max-width:26vw;min-width:60px}
   #viewAsWrap .ss-wrap input{font-size:.7rem;padding:3px 20px 3px 8px}
 }
+/* ===== v9.61 Popup hover pelanggaran Westgard (Grafik LJ 3 Level & LJ Sigma-Based) ===== */
+#wgHoverPopup{position:fixed;z-index:99999;display:none;min-width:238px;max-width:300px;background:#fff;border-radius:14px;box-shadow:0 14px 44px rgba(15,23,42,.30),0 3px 10px rgba(15,23,42,.15);border:1px solid rgba(148,163,184,.4);overflow:hidden;animation:wgPopIn .15s ease both}
+@keyframes wgPopIn{from{opacity:0;transform:translateY(7px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+#wgHoverPopup .wg-hp-head{display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(135deg,#fef2f2,#fff7ed);border-bottom:1px solid #fee2e2}
+#wgHoverPopup .wg-hp-head>i{color:#dc2626;font-size:.95rem}
+#wgHoverPopup .wg-hp-cap{font-size:.62rem;font-weight:700;color:#94a3b8;letter-spacing:.6px;text-transform:uppercase;line-height:1.2}
+#wgHoverPopup .wg-hp-rule{display:inline-block;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;border-radius:20px;padding:1px 10px;font-size:.76rem;font-weight:800;letter-spacing:.3px}
+#wgHoverPopup .wg-hp-body{padding:9px 10px 11px;display:flex;flex-direction:column;gap:7px}
+#wgHoverPopup .wg-hp-opt{display:flex;align-items:center;gap:10px;width:100%;border:none;border-radius:10px;padding:8px 12px;cursor:pointer;text-align:left;color:#fff;transition:transform .12s ease,box-shadow .12s ease,filter .12s ease}
+#wgHoverPopup .wg-hp-opt:hover{transform:translateY(-1px);filter:brightness(1.05);box-shadow:0 6px 16px rgba(15,23,42,.24)}
+#wgHoverPopup .wg-hp-ic{width:30px;height:30px;flex:0 0 30px;border-radius:8px;background:rgba(255,255,255,.26);display:flex;align-items:center;justify-content:center;font-size:.82rem}
+#wgHoverPopup .wg-hp-t{flex:1;min-width:0}
+#wgHoverPopup .wg-hp-t b{display:block;font-size:.79rem;line-height:1.3}
+#wgHoverPopup .wg-hp-t span{display:block;font-size:.66rem;opacity:.94;line-height:1.35;font-weight:600;margin-top:1px}
+.wg-hp-sys{background:linear-gradient(135deg,#f97316,#dc2626)}
+.wg-hp-rnd{background:linear-gradient(135deg,#f59e0b,#d97706)}
+.wg-hp-trb{background:linear-gradient(135deg,#10b981,#047857)}
+/* ===== v9.61 Modal Skema (Kesalahan Sistematik / Acak / Troubleshooting QC) — desain modern ===== */
+.wgsk-wrap{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:16px 14px 18px}
+.wgsk-banner{border-radius:14px;padding:16px 14px;text-align:center;color:#fff;box-shadow:0 8px 24px rgba(15,23,42,.16);margin-bottom:14px}
+.wgsk-banner h2{margin:0;font-size:1.08rem;font-weight:800;letter-spacing:.6px;text-shadow:0 2px 8px rgba(0,0,0,.28)}
+.wgsk-banner .wgsk-banner-ic{display:inline-flex;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.22);align-items:center;justify-content:center;font-size:1.05rem;margin-bottom:6px}
+.wgsk-banner.wgsk-sys{background:linear-gradient(135deg,#f59e0b 0%,#ea580c 55%,#dc2626 100%)}
+.wgsk-banner.wgsk-acak{background:linear-gradient(135deg,#facc15 0%,#f59e0b 55%,#d97706 100%)}
+.wgsk-banner.wgsk-trb{background:linear-gradient(135deg,#06b6d4 0%,#0284c7 55%,#0369a1 100%)}
+.wgsk-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.wgsk-card{background:#fff;border:1px solid #e2e8f0;border-top:4px solid #f59e0b;border-radius:12px;box-shadow:0 4px 14px rgba(15,23,42,.07);padding:12px 14px}
+.wgsk-card.wgsk-ac{border-top-color:#eab308}
+.wgsk-card h4{display:flex;align-items:center;gap:7px;margin:0 0 8px;font-size:.82rem;font-weight:800;color:#9a3412}
+.wgsk-card.wgsk-ac h4{color:#854d0e}
+.wgsk-card h4 i{font-size:.78rem;opacity:.85}
+.wgsk-card ul{margin:0;padding:0;list-style:none}
+.wgsk-card li{position:relative;padding:4px 0 4px 18px;font-size:.76rem;line-height:1.5;border-bottom:1px dashed #f1f5f9;color:#334155}
+.wgsk-card li:last-child{border-bottom:none}
+.wgsk-card li:before{content:'\f0da';font-family:'Font Awesome 6 Free';font-weight:900;position:absolute;left:2px;top:3px;color:#f59e0b;font-size:.66rem}
+.wgsk-flow{display:flex;flex-direction:column;align-items:center}
+.wgsk-step{width:100%;max-width:560px;border-radius:12px;padding:10px 16px;text-align:center;font-size:.82rem;font-weight:700;line-height:1.45;box-shadow:0 4px 14px rgba(15,23,42,.14)}
+.wgsk-blue{background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff}
+.wgsk-blue-deep{background:linear-gradient(135deg,#1d4ed8,#1e3a8a);color:#fff;display:flex;align-items:center;gap:10px;justify-content:center}
+.wgsk-yellow{background:linear-gradient(135deg,#fde047,#facc15);color:#422006;border:1.5px solid #ca8a06}
+.wgsk-cyan{background:linear-gradient(135deg,#22d3ee,#0ea5e9);color:#fff}
+.wgsk-green{background:linear-gradient(135deg,#34d399,#059669);color:#fff;display:flex;align-items:center;gap:10px;justify-content:center}
+.wgsk-decision{background:#fff;border:2px dashed #0ea5e9;color:#0c4a6e;box-shadow:0 4px 14px rgba(14,165,233,.12)}
+.wgsk-note-box{width:100%;max-width:560px;background:#e0f2fe;border:1.5px solid #38bdf8;color:#0c4a6e;border-radius:12px;padding:10px 16px;text-align:left;font-size:.78rem;font-weight:600;line-height:1.6}
+.wgsk-row{display:flex;gap:10px;align-items:center;justify-content:center;width:100%;max-width:820px;flex-wrap:wrap}
+.wgsk-side{background:#fef3c7;border:1px solid #f59e0b;color:#78350f;font-size:.7rem;font-weight:700;border-radius:10px;padding:6px 11px;max-width:230px;text-align:left;line-height:1.5;box-shadow:0 3px 10px rgba(15,23,42,.08)}
+.wgsk-side i{color:#d97706;margin-right:5px}
+.wgsk-arrow{width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:11px solid #ef4444;margin:5px auto;flex:0 0 auto}
+.wgsk-edge{display:flex;align-items:center;justify-content:center;gap:8px}
+.wgsk-edge .wgsk-arrow{margin:3px 0}
+.wgsk-chip{font-size:.62rem;font-weight:800;padding:2px 10px;border-radius:20px;letter-spacing:.3px;white-space:nowrap}
+.wgsk-chip-g{background:#dcfce7;color:#166534;border:1px solid #86efac}
+.wgsk-chip-r{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+.wgsk-chip-b{background:#e0f2fe;color:#075985;border:1px solid #7dd3fc}
+.wgsk-split{display:flex;justify-content:center;gap:26%;width:100%;margin:2px 0 6px}
+.wgsk-branch{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;max-width:860px}
+.wgsk-col{background:#fff;border:1.5px dashed #94a3b8;border-radius:14px;padding:12px 10px 14px;display:flex;flex-direction:column;align-items:center}
+.wgsk-col .wgsk-step{max-width:100%}
+@media (max-width:820px){.wgsk-branch{grid-template-columns:1fr}}
+@media (max-width:768px){.wgsk-cards{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -3223,6 +3283,10 @@ id="mInsKitID"><div class="form-row"><div class="form-group"><label>Nama Insert 
 id="mInsKitNama"></div><div class="form-group"><label>No Lot</label><input type="text"
 id="mInsKitNoLot"></div></div><div class="form-group"><label>Expired date</label><input type="date" id="mInsKitExpired"></div><div class="form-group"><label>Upload file PDF baru (opsional)</label><input type="file" id="mInsKitFile" accept="application/pdf,.pdf" style="max-width:420px"><small id="mInsKitFileNow" style="color:var(--text-secondary);display:block;margin-top:4px"></small></div><small style="color:var(--text-secondary);display:block;line-height:1.5"><i class="fas fa-info-circle"></i> Kosongkan kolom file bila PDF tidak ingin diganti. Edit &amp; hapus hanya dapat dilakukan oleh akun <strong>superadmin</strong>.</small></div><div class="modal-footer"><button class="btn btn-secondary" onclick="clM('modalInsertKitEdit')">Batal</button><button class="btn btn-primary"
 onclick="saveEditInsertKit()"><i class="fas fa-save"></i> Simpan</button></div></div></div>
+
+<div class="modal-overlay" id="modalWgSkema"><div class="modal modal-xl"><div class="modal-header"><h3 id="wgSkemaTitle">Skema</h3><button class="modal-close"
+onclick="clM('modalWgSkema')">&times;</button></div><div class="modal-body" id="wgSkemaBody"></div><div class="modal-footer"><button class="btn btn-secondary" onclick="clM('modalWgSkema')">Tutup</button></div></div></div>
+<div id="wgHoverPopup"></div>
 
 <div class="modal-overlay" id="modalTEa"><div class="modal"><div class="modal-header"><h3 id="modalTeaTitle">TEa</h3><button class="modal-close"
 onclick="clM('modalTEa')">&times;</button></div><div class="modal-body"><input type="hidden"
@@ -6670,6 +6734,187 @@ return (i >= 0 && i < xLabels.length) ? xLabels[i] : '';
 }
 },plugins: [ruleLabelPlugin]
 });
+wgBindHoverPopup(canvasId);
+}
+
+// ===== v9.61: Popup hover pelanggaran Westgard (marker/label) pada Grafik LJ 3 Level & LJ Sigma-Based =====
+// Pilihan: "Jenis Kesalahan" (otomatis Sistematik/Random sesuai rule marker) & "Troubleshooting"
+// → klik menampilkan modal skema modern (isi skema = persis gambar referensi user).
+var _wgPopupPinned=false;
+var _wgPopupHideTimer=null;
+function wgScheduleHide(){if(_wgPopupHideTimer)clearTimeout(_wgPopupHideTimer);_wgPopupHideTimer=setTimeout(function(){if(!_wgPopupPinned)wgHideHoverPopup();},300);}
+function wgCancelHide(){if(_wgPopupHideTimer){clearTimeout(_wgPopupHideTimer);_wgPopupHideTimer=null;}}
+function wgRuleErrorType(rule){var r=String(rule||'').toLowerCase().replace(/\s+/g,'');if(!r)return null;
+if(r.indexOf('7t')===0)return 'sistematik';
+if(r.indexOf('2-2s')===0||r.indexOf('2of3')===0||r.indexOf('4-1s')===0)return 'sistematik';
+if(r.indexOf('10x')===0||r.indexOf('6x')===0||r.indexOf('7x')===0||r.indexOf('8x')===0)return 'sistematik';
+if(r.indexOf('1-2s')===0||r.indexOf('1-3s')===0||r.indexOf('r-4s')===0||r.indexOf('r4s')===0)return 'acak';
+return null;}
+function wgFindViolationAt(chart,mx,my){if(!chart||!chart.data||!chart.data.datasets)return null;var found=null;
+for(var dsi=0;dsi<chart.data.datasets.length&&!found;dsi++){var ds=chart.data.datasets[dsi];
+if(!ds||!ds._labels)continue;var meta=chart.getDatasetMeta(dsi);if(!meta||!meta.data)continue;
+for(var idx=0;idx<meta.data.length&&!found;idx++){var lbl=ds._labels[idx];if(!lbl)continue;
+var pt=meta.data[idx];if(!pt||pt.skip||pt.hidden)continue;
+var rad=((pt.options&&pt.options.radius)||pt.radius||7)+7;var dx=mx-pt.x,dy=my-pt.y;
+if(dx*dx+dy*dy<=rad*rad){found={rule:lbl};break;}
+var wgCtx=chart.ctx;wgCtx.save();wgCtx.font='bold 10px Inter,sans-serif';var tw=wgCtx.measureText(lbl).width+8;wgCtx.restore();
+if(mx>=pt.x-tw/2-3&&mx<=pt.x+tw/2+3&&my>=pt.y-31&&my<=pt.y-9){found={rule:lbl};}}}
+return found;}
+function wgShowHoverPopup(rule,cx,cy){var el=G('wgHoverPopup');if(!el)return;
+var t=wgRuleErrorType(rule);var sys=t==='sistematik';
+el.innerHTML='<div class="wg-hp-head"><i class="fas fa-triangle-exclamation"></i><div><div class="wg-hp-cap">Pelanggaran Westgard</div><div style="margin-top:3px"><span class="wg-hp-rule">'+escH(rule)+'</span></div></div></div>'
++'<div class="wg-hp-body">'
++'<button type="button" class="wg-hp-opt '+(sys?'wg-hp-sys':'wg-hp-rnd')+'" onclick="wgOpenSkema(\''+(sys?'sistematik':'acak')+'\')"><span class="wg-hp-ic"><i class="fas '+(sys?'fa-wave-square':'fa-shuffle')+'"></i></span><span class="wg-hp-t"><b>Jenis Kesalahan: '+(sys?'Sistematik Error':'Random Error')+'</b><span>Klik untuk melihat skema '+(sys?'kesalahan sistematik':'kesalahan acak')+'</span></span></button>'
++'<button type="button" class="wg-hp-opt wg-hp-trb" onclick="wgOpenSkema(\'troubleshooting\')"><span class="wg-hp-ic"><i class="fas fa-screwdriver-wrench"></i></span><span class="wg-hp-t"><b>Troubleshooting</b><span>Skema Troubleshooting Quality Control</span></span></button>'
++'</div>';
+el.style.display='block';el.style.left='0px';el.style.top='0px';
+var w=el.offsetWidth,h=el.offsetHeight,x=cx+16,y=cy+18;
+if(x+w>window.innerWidth-8)x=cx-w-14;
+if(y+h>window.innerHeight-8)y=cy-h-14;
+if(x<8)x=8;if(y<8)y=8;
+el.style.left=x+'px';el.style.top=y+'px';
+if(!el._wgBound){el._wgBound=true;el.addEventListener('mouseenter',function(){_wgPopupPinned=true;wgCancelHide();});el.addEventListener('mouseleave',function(){_wgPopupPinned=false;wgHideHoverPopup();});}}
+function wgHideHoverPopup(){wgCancelHide();var el=G('wgHoverPopup');if(el)el.style.display='none';}
+function wgBindHoverPopup(canvasId){var cv=G(canvasId);if(!cv||cv._wgPopupBound)return;cv._wgPopupBound=true;
+cv.addEventListener('mousemove',function(e){var chart=chartInstances[canvasId];if(!chart){wgHideHoverPopup();return;}
+if(_wgPopupPinned)return;
+var rect=cv.getBoundingClientRect();
+var hit=wgFindViolationAt(chart,e.clientX-rect.left,e.clientY-rect.top);
+if(hit){wgCancelHide();wgShowHoverPopup(hit.rule,e.clientX,e.clientY);}else{wgScheduleHide();}});
+cv.addEventListener('mouseleave',function(){if(!_wgPopupPinned)wgScheduleHide();});
+cv.addEventListener('click',function(e){var chart=chartInstances[canvasId];if(!chart)return;
+var rect=cv.getBoundingClientRect();
+var hit=wgFindViolationAt(chart,e.clientX-rect.left,e.clientY-rect.top);
+if(hit){wgCancelHide();wgShowHoverPopup(hit.rule,e.clientX,e.clientY);}});}
+function wgOpenSkema(kind){wgCancelHide();wgHideHoverPopup();_wgPopupPinned=false;
+var body=G('wgSkemaBody'),ttl=G('wgSkemaTitle');if(!body||!ttl)return;
+if(kind==='sistematik'){ttl.innerHTML='Skema Kesalahan Sistematik (Systematic Error)';body.innerHTML=wgSkemaSistematikHTML();}
+else if(kind==='acak'){ttl.innerHTML='Skema Kesalahan Acak (Random Error)';body.innerHTML=wgSkemaAcakHTML();}
+else{ttl.innerHTML='Skema Troubleshooting Quality Control';body.innerHTML=wgSkemaTroubleshootingHTML();}
+opM('modalWgSkema');}
+
+// ===== v9.61: Builder skema modern — isi 100% sesuai gambar referensi (tanpa mengubah isi skema) =====
+function wgSkemaSistematikHTML(){
+var cards='<div class="wgsk-cards">'
++'<div class="wgsk-card"><h4><i class="fas fa-wave-square"></i>Kesalahan sistematik</h4><ul>'
++'<li>adanya trend : hasil kontrol perlahan-lahan naik/turun</li>'
++'<li>adanya shift : pergeseran hasil kontrol diatas/dibawah</li>'
++'<li>Umumnya ditunjukkan dgn penyimpangan 2-2S, 4-1S, 10X</li>'
++'</ul></div>'
++'<div class="wgsk-card"><h4><i class="fas fa-magnifying-glass-chart"></i>Penyebab :</h4><ul>'
++'<li>Perubahan no. lot reagen, no. lot kalibrator</li>'
++'<li>Reagen atau kalibrator rusak</li>'
++'<li>Nilai kalibrator salah</li>'
++'<li>Penyimpanan yang tidak tepat dari reagen &amp; kalibrator</li>'
++'<li>Berubahnya volume sampel dan reagen karena pipet tdk dikalibrasi/kalibrasi salah</li>'
++'<li>Gangguan pada sumber cahaya fotometer</li>'
++'<li>Berubahnya suhu inkubasi</li>'
++'<li>Prosedur salah</li>'
++'</ul></div>'
++'<div class="wgsk-card"><h4><i class="fas fa-circle-check"></i>Penyelesaian :</h4><ul>'
++'<li>diidentifikasi penyebabnya diperbaiki</li>'
++'<li>sesuai penyebab yang ditemukan</li>'
++'</ul></div>'
++'</div>';
+var steps=[
+{t:'Cek Kontrol Serum Rusak komposisi berubah'},
+{t:'Ulangi pemeriksaan kontrol dengan kontrol serum baru'},
+{t:'Cek larutan standar yang digunakan',side:'-rusak<br>-blanko reagen<br>-blanko sampel<br>-faktor kalibrasi'},
+{t:'Lakukan/ulangi kalibrasi dengan larutan standar/kalibrator baru',side:'-akurasi pipet<br>-instrumenten (spektrofotometer)'},
+{t:'Cek sampling system Cek Measuring system',side:'kemungkinan stabilitas reagen menurun'},
+{t:'Cek system kalkulasi'},
+{t:'Siapkan Reagen baru'},
+{t:'Ulangi pemeriksaan kontrol baru dengan reagen baru'},
+{t:'Apakah prosedur pemeriksaan telah diikuti dengan benar ? <br>Bila belum teratasi hubungi teknisi alat',final:true}
+];
+var flow='<div class="wgsk-flow">';
+steps.forEach(function(s,i){
+var box='<div class="wgsk-step '+(s.final?'wgsk-blue-deep':'wgsk-blue')+'">'+(s.final?'<i class="fas fa-circle-check"></i>':'')+s.t+'</div>';
+if(s.side)box='<div class="wgsk-row">'+box+'<div class="wgsk-side"><i class="fas fa-angle-left"></i>'+s.side+'</div></div>';
+flow+=box;
+if(i<steps.length-1)flow+='<div class="wgsk-arrow"></div>';
+});
+flow+='</div>';
+return '<div class="wgsk-wrap">'
++'<div class="wgsk-banner wgsk-sys"><div class="wgsk-banner-ic"><i class="fas fa-wave-square"></i></div><h2>KESALAHAN SISTEMATIS</h2></div>'
++cards+flow+'</div>';
+}
+function wgSkemaAcakHTML(){
+var cards='<div class="wgsk-cards">'
++'<div class="wgsk-card wgsk-ac"><h4><i class="fas fa-shuffle"></i>Kesalahan acak (random error)</h4><ul>'
++'<li>tidak dapat diprediksi dan tidak ada trend atau shift</li>'
++'<li>Umumnya ditunjukan dengan penyimpangan : 1-2S, 1-3S dan R-4S</li>'
++'</ul></div>'
++'<div class="wgsk-card wgsk-ac"><h4><i class="fas fa-magnifying-glass-chart"></i>Penyebab :</h4><ul>'
++'<li>Pencampuran tidak homogen</li>'
++'<li>Suhu inkubasi tidak stabil</li>'
++'<li>Sumber listrik tidak stabil</li>'
++'<li>Gelembung udara pada reagen</li>'
++'<li>Variasi individual dalam pemipetan atau waktu inkubasi</li>'
++'</ul></div>'
++'<div class="wgsk-card wgsk-ac"><h4><i class="fas fa-circle-check"></i>Penyelesaian :</h4><ul>'
++'<li>Bahan kontrol dikerjakan ulang menggunakan reagen yang sama</li>'
++'<li>hasil kontrol akan masuk dalam limit</li>'
++'</ul></div>'
++'</div>';
+var steps=[
+{t:'Cek faktor-faktor yang sangat berpengaruh terhadap presisi pemeriksaan'},
+{t:'Cek temperatur :<br>- Reaksi<br>- Reagen<br>- Inkubasi<br>- Alat'},
+{t:'Cek teknik prosedur Pemeriksaan :<br>-Pipetasi<br>-Pencampuran'},
+{t:'Variasi operator/analisis'},
+{t:'Apakah prosedur pemeriksaan telah diikuti dengan benar ?<br>Bila belum teratasi hubungi teknisi alat',final:true}
+];
+var flow='<div class="wgsk-flow">';
+steps.forEach(function(s,i){
+flow+='<div class="wgsk-step wgsk-yellow">'+(s.final?'<i class="fas fa-circle-check"></i>':'')+s.t+'</div>';
+if(i<steps.length-1)flow+='<div class="wgsk-arrow"></div>';
+});
+flow+='</div>';
+return '<div class="wgsk-wrap">'
++'<div class="wgsk-banner wgsk-acak"><div class="wgsk-banner-ic"><i class="fas fa-shuffle"></i></div><h2>KESALAHAN ACAK</h2></div>'
++cards+flow+'</div>';
+}
+function wgSkemaTroubleshootingHTML(){
+function wgBox(t){return '<div class="wgsk-step wgsk-cyan">'+t+'</div>';}
+function wgOk(t){return '<div class="wgsk-step wgsk-green"><i class="fas fa-circle-check"></i><span>'+t+'</span></div>';}
+function wgEdge(chip){return '<div class="wgsk-edge"><span class="wgsk-arrow"></span>'+(chip?'<span class="wgsk-chip '+(chip.g?'wgsk-chip-g':'wgsk-chip-r')+'">'+chip.t+'</span>':'')+'</div>';}
+var flow='<div class="wgsk-flow">'
++wgBox('Nilai QC di luar rentang')
++wgEdge()
++'<div class="wgsk-note-box">- Cek posisi QC pada saat running QC, apakah sudah benar?<br>- Cek apakah sample sudah benar-benar terhomogenisasi dengan baik?<br>- Cek apakah ada gelembung di material QC?<br>- Cek No.Kontrol dan Nilai Range nya?<br>- Cek Kapan terakhir Maintenance?</div>'
++wgEdge()
++'<div class="wgsk-step wgsk-decision">Berapa parameter yang keluar dari rentang nilai batasan</div>'
++'<div class="wgsk-split"><span class="wgsk-arrow"></span><span class="wgsk-arrow"></span></div>'
++'<div class="wgsk-branch">'
++'<div class="wgsk-col"><span class="wgsk-chip wgsk-chip-b">Hampir atau semua parameter</span><div class="wgsk-arrow"></div>'
++wgBox('- Kemungkinan masalah material QC (Penyimpanan &amp; Rekonstitusi)')
++wgEdge()+wgBox('Larutkan Kontrol Baru')
++wgEdge()+wgBox('Running Ulang QC')
++wgEdge({t:'In Control',g:1})+wgOk('Kemungkinan Problem (Material) Kontrol')
++'</div>'
++'<div class="wgsk-col"><span class="wgsk-chip wgsk-chip-b">1 atau beberapa parameter</span><div class="wgsk-arrow"></div>'
++wgBox('Running ulang QC terhadap paramater tsb')
++wgEdge({t:'In of control',g:1})+wgOk('Kemungkinan adanya carry over / kontaminasi silang')
++wgEdge({t:'Out of Control'})
++wgBox('- Cek Stabilitas : Reagen, Kalibrator<br>- Cek hasil kalibrasi terakhir (CF/CA/KF)')
++wgEdge({t:'Abnormal'})
++wgBox('- Jika kalibrator sudah lewat stabilitas, larutkan kalibrator baru')
++wgEdge()+wgBox('Running Ulang Kalibrasi')
++wgEdge()+wgBox('Running QC')
++wgEdge({t:'In Control',g:1})+wgOk('Kemungkinan Problem Kalibrator')
++wgEdge({t:'Out of Control'})+wgBox('Ganti Reagen')
++wgEdge()+wgBox('Running Kalibrasi')
++wgEdge()+wgBox('Running Ulang QC')
++wgEdge({t:'In control',g:1})+wgOk('Kemungkinan Problem Reagen')
++wgEdge({t:'Out of Control'})+wgBox('Cek System di Alat (Hardware/Software)')
++wgEdge()+wgBox('Running Kalibrasi')
++wgEdge()+wgBox('Running Ulang QC')
++wgEdge({t:'In Control',g:1})+wgOk('Kemungkinan Problem Alat')
++'</div>'
++'</div></div>';
+return '<div class="wgsk-wrap">'
++'<div class="wgsk-banner wgsk-trb"><div class="wgsk-banner-ic"><i class="fas fa-screwdriver-wrench"></i></div><h2>SKEMA TROUBLESHOOTING QUALITY CONTROL</h2></div>'
++flow+'</div>';
 }
 
 // 🆕 PERBAIKAN v9.6: cekSigmaWestgard dengan filter tambahan (Permintaan #2,3,4,5,8)
