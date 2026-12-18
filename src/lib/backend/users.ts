@@ -621,3 +621,84 @@ export async function getRegisteredUserCount(
     return { ok: false, msg: e?.message || String(e) };
   }
 }
+
+// ============================================================
+// getAkunQCStats — v9.60, superadmin only.
+// Tabel informasi akun di Dashboard (di bawah kartu "Akun Online"):
+// daftar semua akun terdaftar/aktif + tanggal mulai terdaftar
+// (approvedDate, fallback createdDate) + jumlah input QC hari ini
+// & total input QC per akun (data QC per-account = ownerUsername,
+// sama dengan sumber statistik dashboard tiap akun).
+// Real role dicek dari session cookie (View-As tidak mengubah
+// session.role, jadi superadmin tetap dapat akses).
+// ============================================================
+export async function getAkunQCStats(
+  _args: any[],
+  session: SessionData | null
+) {
+  try {
+    // Tenant guard: kartu ini = area administrasi akun (lingkup sama
+    // dengan kartu Akun Online / User Terdaftar).
+    if (session?.isSecondary)
+      return {
+        ok: false,
+        msg: "Hanya superadmin yang dapat melihat statistik akun",
+      };
+    if (!session || session.role !== "superadmin")
+      return {
+        ok: false,
+        msg: "Hanya superadmin yang dapat melihat statistik akun",
+      };
+    const now = new Date();
+    const todayStr = dateToISO(now) || "";
+    const users = await db.users.findMany({
+      where: { status: "active" },
+      orderBy: { createdDate: "asc" },
+      select: {
+        username: true,
+        fullName: true,
+        role: true,
+        approvedDate: true,
+        createdDate: true,
+      },
+    });
+    const usernames = users.map((u) => u.username);
+    const [totalRows, todayRows] = await Promise.all([
+      usernames.length
+        ? db.inputQC.groupBy({
+            by: ["ownerUsername"],
+            _count: { _all: true },
+            where: { ownerUsername: { in: usernames } },
+          })
+        : Promise.resolve([] as any[]),
+      usernames.length
+        ? db.inputQC.groupBy({
+            by: ["ownerUsername"],
+            _count: { _all: true },
+            where: { ownerUsername: { in: usernames }, tanggal: todayStr },
+          })
+        : Promise.resolve([] as any[]),
+    ]);
+    const totalMap: Record<string, number> = {};
+    (totalRows as any[]).forEach((r) => {
+      totalMap[r.ownerUsername] = r._count._all;
+    });
+    const todayMap: Record<string, number> = {};
+    (todayRows as any[]).forEach((r) => {
+      todayMap[r.ownerUsername] = r._count._all;
+    });
+    const data = users.map((u) => ({
+      username: u.username,
+      fullName: u.fullName,
+      role: u.role,
+      // Tanggal mulai terdaftar: tanggal disetujui (approvedDate);
+      // jika belum ada, fallback tanggal dibuat (createdDate).
+      startDate: (u.approvedDate || u.createdDate).toISOString(),
+      todayCount: todayMap[u.username] || 0,
+      totalCount: totalMap[u.username] || 0,
+    }));
+    return { ok: true, data, serverTime: now.toISOString() };
+  } catch (e: any) {
+    return { ok: false, msg: e?.message || String(e) };
+  }
+}

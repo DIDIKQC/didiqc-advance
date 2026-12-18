@@ -134,6 +134,7 @@ export const handlers: Record<string, HandlerFn> = {
   heartbeat: users.heartbeat,
   getOnlineUsers: users.getOnlineUsers,
   getRegisteredUserCount: users.getRegisteredUserCount,
+  getAkunQCStats: users.getAkunQCStats,
 
   // ===== Input QC =====
   getInputQC: inputqc.getInputQC,
