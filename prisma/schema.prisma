@@ -838,6 +838,14 @@ model EquipmentReagent {
   quantity      String?
   unit          String?
   notes         String?
+  // v9.62 — biaya & tarif reagen (cost/tes & rekomendasi tarif dihitung otomatis sistem)
+  ownershipStatus   String? // status kepemilikan alat — otomatis dari Master Equipment
+  price             Float?  // harga reagen (Rp)
+  testCount         Float?  // jumlah tes
+  vendor            String? // asal vendor (dari submenu Vendors)
+  costPerTest       Float?  // otomatis = harga reagen / jumlah tes
+  supportInfra      Float?  // estimasi prasarana pendukung (Rp)
+  recommendedTariff Float?  // otomatis = unit cost × margin 25% (cost-plus), dibulatkan ke atas ke Rp100
   ownerUsername String
   createdDate   DateTime @default(now())
 

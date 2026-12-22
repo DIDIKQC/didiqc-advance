@@ -272,6 +272,16 @@ tr.eq-row-expired td{animation:eqBlinkRedBg 1.1s ease-in-out infinite}
 .eq-expired-banner{display:flex;align-items:flex-start;gap:10px;background:#fee2e2;border:1.5px solid #dc2626;border-left:6px solid #dc2626;color:#7f1d1d;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-weight:600;font-size:.86rem;animation:eqBlinkRedBg 1.1s ease-in-out infinite}
 .eq-expired-banner i{color:#dc2626;font-size:1.15rem;margin-top:1px;animation:none}
 .eq-expired-banner span{flex:1;min-width:0}
+/* v9.62 — tabel Reagents responsif penuh: 16 kolom tidak terpotong (scroll horizontal
+ * di layar sempit, lebar minimum agar kolom tidak dipadatkan), angka rata kanan rapi */
+#pageEqreagents .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+#pageEqreagents .eq-rgt-table{min-width:1380px;width:100%}
+#pageEqreagents .eq-rgt-table th{white-space:nowrap}
+#pageEqreagents .eq-rgt-table td{vertical-align:top}
+@media (max-width:640px){
+  #pageEqreagents .eq-rgt-table{min-width:1180px;font-size:.78rem}
+  #pageEqreagents .eq-rgt-table td .btn-xs{padding:3px 6px;font-size:.7rem}
+}
 .nav-group-toggle.eq-expired-alert,.nav-group-toggle.eq-expired-alert span,.nav-item.eq-expired-alert,.nav-item.eq-expired-alert span{animation:eqBlinkRedText 1.1s ease-in-out infinite}
 /* v9.36 — Peer Group Analisis: batas antar akun pada tabel rekap + grid ceklis filter */
 .pg-acc-row td{background:rgba(37,99,235,.08)!important;border-top:2.5px solid var(--primary)!important;font-weight:700;color:var(--primary)}
@@ -1997,7 +2007,7 @@ onclick="goPage('settings')"><i class="fas fa-cog"></i> <span>Pengaturan</span><
 <div class="page active" id="pageDashboard">
 <div class="stat-grid" id="dashStatGrid"></div>
 <div class="card" id="cardOnlineUsers" style="display:none"><div class="card-header"><h3><i class="fas fa-user-friends"></i> Akun Online <span class="badge badge-success" id="onlineCountBadge" style="margin-left:8px;font-size:.75rem">0</span></h3><span style="font-size:.72rem;color:var(--text-secondary);font-weight:500"><i class="fas fa-lock" style="margin-right:4px"></i>Hanya terlihat oleh Superadmin — diperbarui otomatis tiap 45 detik</span></div><div class="card-body wg-panel" id="onlineUserList"><p style="color:var(--text-secondary)">Memuat...</p></div></div>
-<div class="card" id="cardAkunQCStats" style="display:none"><div class="card-header"><h3><i class="fas fa-list-alt"></i> Informasi Akun &amp; Input QC</h3><span style="font-size:.72rem;color:var(--text-secondary);font-weight:500"><i class="fas fa-lock" style="margin-right:4px"></i>Hanya terlihat oleh Superadmin — diperbarui otomatis tiap 45 detik</span></div><div class="card-body"><div class="table-wrap" style="max-height:420px;overflow-y:auto"><table><thead><tr><th style="text-align:center;width:48px">No</th><th>Nama Akun</th><th>Tanggal Mulai Terdaftar</th><th>Lama Akun</th><th style="text-align:center">Input QC Hari Ini</th><th style="text-align:center">Total Input QC</th></tr></thead><tbody id="akunQCStatsBody"><tr><td colspan="6" style="color:var(--text-secondary)">Memuat...</td></tr></tbody></table></div></div></div>
+<div class="card" id="cardAkunQCStats" style="display:none"><div class="card-header"><h3><i class="fas fa-list-alt"></i> Informasi Akun &amp; Input QC</h3><span style="font-size:.72rem;color:var(--text-secondary);font-weight:500"><i class="fas fa-lock" style="margin-right:4px"></i>Hanya terlihat oleh Superadmin — diperbarui otomatis tiap 45 detik</span></div><div class="card-body"><div class="table-wrap" style="max-height:420px;overflow-y:auto"><table><thead><tr><th style="text-align:center;width:48px">Nomor</th><th>Nama Akun</th><th>Tanggal Mulai Terdaftar</th><th>Lama Akun</th><th style="text-align:center">Input QC Hari Ini</th><th style="text-align:center">Total Input QC</th></tr></thead><tbody id="akunQCStatsBody"><tr><td colspan="6" style="color:var(--text-secondary)">Memuat...</td></tr></tbody></table></div></div></div>
 <div class="card" id="cardRegisteredUsers" style="display:none"><div class="card-header"><h3><i class="fas fa-users-cog"></i> User Terdaftar &amp; Aktif</h3><span style="font-size:.72rem;color:var(--text-secondary);font-weight:500"><i class="fas fa-lock" style="margin-right:4px"></i>Hanya terlihat oleh Superadmin</span></div><div class="card-body"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px"><div style="text-align:center;padding:14px;background:var(--primary-50);border-radius:10px"><div style="font-size:1.6rem;font-weight:800;color:var(--primary)" id="statUserTotal">-</div><small>Terdaftar</small></div><div style="text-align:center;padding:14px;background:var(--success-light);border-radius:10px"><div style="font-size:1.6rem;font-weight:800;color:#047857" id="statUserActive">-</div><small>Aktif</small></div><div style="text-align:center;padding:14px;background:var(--warning-light);border-radius:10px"><div style="font-size:1.6rem;font-weight:800;color:#b45309" id="statUserPending">-</div><small>Pending</small></div><div style="text-align:center;padding:14px;background:#fee2e2;border-radius:10px"><div style="font-size:1.6rem;font-weight:800;color:#b91c1c" id="statUserRejected">-</div><small>Ditolak</small></div><div style="text-align:center;padding:14px;background:#dbeafe;border-radius:10px"><div style="font-size:1.6rem;font-weight:800;color:#1d4ed8" id="statUserOnline">-</div><small>Online Sekarang</small></div></div></div></div>
 <div class="chart-grid">
 <div class="chart-box"><h4 style="margin-bottom:12px"><i class="fas fa-chart-bar"></i> Sigma perLevel per Bidang</h4><canvas id="chartSigmaBidang"></canvas></div>
@@ -2911,7 +2921,7 @@ id="hapusParamTable"></div></div>
 <div class="page" id="pageEqmaster">
 <div class="card"><div class="card-header"><h3><i class="fas fa-tools"></i> Master Equipment</h3>
 <div class="btn-group"><input type="text" id="eqMasterSearch" placeholder="Cari nama/serial/brand..." oninput="renderEqTable()" style="padding:6px 10px;font-size:.85rem;width:220px"><select id="eqMasterFilterStatus" onchange="renderEqTable()" style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">Semua Status</option><option value="active">Active</option><option value="breakdown">Breakdown</option><option value="maintenance">Maintenance</option><option value="retired">Retired</option></select><button class="btn btn-secondary btn-sm" onclick="printEqMaster()" title="Cetak data sesuai filter aktif"><i class="fas fa-print"></i> Print</button><button class="btn btn-danger btn-sm" onclick="pdfEqMaster()" title="Export PDF sesuai filter aktif"><i class="fas fa-file-pdf"></i> PDF</button><button class="btn btn-success btn-sm" onclick="excelEqMaster()" title="Export Excel semua data sesuai filter aktif"><i class="fas fa-file-excel"></i> Excel</button><button class="btn btn-primary btn-sm" onclick="openEqModal()"><i class="fas fa-plus"></i> Tambah Alat</button></div></div>
-<div class="card-body"><div id="eqMasterFilterBar" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center"><select id="eqMasterFilterOwn" onchange="renderEqTable()" style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">Semua Kepemilikan</option></select><select id="eqMasterFilterVendor" onchange="renderEqTable()" style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">Semua Vendor</option></select><select id="eqMasterFilterLokasi" onchange="renderEqTable()" style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">Semua Lokasi</option></select><select id="eqMasterFilterTahun" onchange="renderEqTable()" style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">Semua Tahun</option></select><button class="btn btn-outline btn-sm" onclick="resetEqMasterFilters()" title="Reset semua filter Master Equipment"><i class="fas fa-rotate-left"></i> Reset</button></div><div id="eqKsoAlertBanner"></div><div class="table-wrap"><table><thead><tr><th>No</th><th>Eq.ID</th><th>Nama</th><th>Brand/Model</th><th>Serial No</th><th>Lokasi</th><th>PIC</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="eqTableBody"></tbody></table></div></div></div>
+<div class="card-body"><div id="eqMasterFilterBar" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center"><select id="eqMasterFilterOwn" onchange="renderEqTable()" style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">Semua Kepemilikan</option></select><select id="eqMasterFilterVendor" onchange="renderEqTable()" style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">Semua Vendor</option></select><select id="eqMasterFilterLokasi" onchange="renderEqTable()" style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">Semua Lokasi</option></select><select id="eqMasterFilterTahun" onchange="renderEqTable()" style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">Semua Tahun</option></select><button class="btn btn-outline btn-sm" onclick="resetEqMasterFilters()" title="Reset semua filter Master Equipment"><i class="fas fa-rotate-left"></i> Reset</button></div><div id="eqKsoAlertBanner"></div><div class="table-wrap"><table><thead><tr><th>Nomor</th><th>Eq.ID</th><th>Nama</th><th>Brand/Model</th><th>Serial No</th><th>Lokasi</th><th>PIC</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="eqTableBody"></tbody></table></div></div></div>
 </div>
 
 <div class="page" id="pageEqqr">
@@ -2922,49 +2932,52 @@ id="hapusParamTable"></div></div>
 <div class="page" id="pageEqmaintenance">
 <div class="card"><div class="card-header"><h3><i class="fas fa-wrench"></i> Maintenance</h3>
 <div class="btn-group"><select id="eqMaintFilterEq" onchange="renderEqMaintenance()" style="width:auto;padding:6px 10px;font-size:.85rem"></select><button class="btn btn-primary btn-sm" onclick="openEqMaintModal()"><i class="fas fa-plus"></i> Tambah</button><span class="eq-lapor-btns"><button class="btn btn-outline btn-sm" onclick="eqPrintLaporan('maint')" title="Cetak laporan (kop surat)"><i class="fas fa-print"></i> Cetak</button><button class="btn btn-outline btn-sm" onclick="eqPdfLaporan('maint')" title="Simpan PDF (kop surat)"><i class="fas fa-file-pdf"></i> PDF</button><button class="btn btn-success btn-sm" onclick="eqExcelLaporan('maint')" title="Export ke Excel"><i class="fas fa-file-excel"></i> Excel</button></span></div></div>
-<div class="card-body"><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center"><select id="eqMaintFilterType" onchange="renderEqMaintenance()" style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">Semua Tipe</option><option value="preventive">Preventive</option><option value="corrective">Corrective</option><option value="emergency">Emergency</option></select><select id="eqMaintFilterStatus" onchange="renderEqMaintenance()" style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">Semua Status</option><option value="done">Done</option><option value="in-progress">In Progress</option><option value="scheduled">Scheduled</option></select><input type="date" id="eqMaintFilterFrom" onchange="renderEqMaintenance()" title="Dari Tanggal" style="width:auto;padding:6px 10px;font-size:.85rem"><input type="date" id="eqMaintFilterTo" onchange="renderEqMaintenance()" title="Sampai Tanggal" style="width:auto;padding:6px 10px;font-size:.85rem"><button class="btn btn-outline btn-sm" onclick="resetEqMaintFilters()" title="Reset semua filter Maintenance"><i class="fas fa-rotate-left"></i> Reset</button></div><div class="table-wrap"><table><thead><tr><th>No</th><th>Alat</th><th>Tipe</th><th>Tanggal</th><th>Engineer</th><th>Deskripsi</th><th>Biaya</th><th>Status</th><th>Next Date</th><th>Tanda Tangan</th><th>Aksi</th></tr></thead><tbody id="eqMaintBody"></tbody></table></div></div></div>
+<div class="card-body"><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center"><select id="eqMaintFilterType" onchange="renderEqMaintenance()" style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">Semua Tipe</option><option value="preventive">Preventive</option><option value="corrective">Corrective</option><option value="emergency">Emergency</option></select><select id="eqMaintFilterStatus" onchange="renderEqMaintenance()" style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">Semua Status</option><option value="done">Done</option><option value="in-progress">In Progress</option><option value="scheduled">Scheduled</option></select><input type="date" id="eqMaintFilterFrom" onchange="renderEqMaintenance()" title="Dari Tanggal" style="width:auto;padding:6px 10px;font-size:.85rem"><input type="date" id="eqMaintFilterTo" onchange="renderEqMaintenance()" title="Sampai Tanggal" style="width:auto;padding:6px 10px;font-size:.85rem"><button class="btn btn-outline btn-sm" onclick="resetEqMaintFilters()" title="Reset semua filter Maintenance"><i class="fas fa-rotate-left"></i> Reset</button></div><div class="table-wrap"><table><thead><tr><th>Nomor</th><th>Alat</th><th>Tipe</th><th>Tanggal</th><th>Engineer</th><th>Deskripsi</th><th>Biaya</th><th>Status</th><th>Next Date</th><th>Tanda Tangan</th><th>Aksi</th></tr></thead><tbody id="eqMaintBody"></tbody></table></div></div></div>
 </div>
 
 <div class="page" id="pageEqcalibration">
 <div class="card"><div class="card-header"><h3><i class="fas fa-ruler"></i> Calibration</h3>
 <div class="btn-group"><select id="eqCalFilterEq" onchange="renderEqCalibration()" style="width:auto;padding:6px 10px;font-size:.85rem"></select><button class="btn btn-primary btn-sm" onclick="openEqCalModal()"><i class="fas fa-plus"></i> Tambah</button><span class="eq-lapor-btns"><button class="btn btn-outline btn-sm" onclick="eqPrintLaporan('cal')" title="Cetak laporan (kop surat)"><i class="fas fa-print"></i> Cetak</button><button class="btn btn-outline btn-sm" onclick="eqPdfLaporan('cal')" title="Simpan PDF (kop surat)"><i class="fas fa-file-pdf"></i> PDF</button><button class="btn btn-success btn-sm" onclick="eqExcelLaporan('cal')" title="Export ke Excel"><i class="fas fa-file-excel"></i> Excel</button></span></div></div>
-<div class="card-body"><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center"><select id="eqCalFilterVendor" onchange="renderEqCalibration()" style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">Semua Vendor</option></select><input type="date" id="eqCalFilterFrom" onchange="renderEqCalibration()" title="Dari Tanggal" style="width:auto;padding:6px 10px;font-size:.85rem"><input type="date" id="eqCalFilterTo" onchange="renderEqCalibration()" title="Sampai Tanggal" style="width:auto;padding:6px 10px;font-size:.85rem"><button class="btn btn-outline btn-sm" onclick="resetEqCalFilters()" title="Reset semua filter Calibration"><i class="fas fa-rotate-left"></i> Reset</button></div><div id="eqCalAlertBanner"></div><div class="table-wrap"><table><thead><tr><th>No</th><th>Alat</th><th>Tanggal</th><th>Vendor</th><th>Hasil</th><th>Next Date</th><th>Reminder</th><th>Sertifikat</th><th>Aksi</th></tr></thead><tbody id="eqCalBody"></tbody></table></div></div></div>
+<div class="card-body"><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center"><select id="eqCalFilterVendor" onchange="renderEqCalibration()" style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">Semua Vendor</option></select><input type="date" id="eqCalFilterFrom" onchange="renderEqCalibration()" title="Dari Tanggal" style="width:auto;padding:6px 10px;font-size:.85rem"><input type="date" id="eqCalFilterTo" onchange="renderEqCalibration()" title="Sampai Tanggal" style="width:auto;padding:6px 10px;font-size:.85rem"><button class="btn btn-outline btn-sm" onclick="resetEqCalFilters()" title="Reset semua filter Calibration"><i class="fas fa-rotate-left"></i> Reset</button></div><div id="eqCalAlertBanner"></div><div class="table-wrap"><table><thead><tr><th>Nomor</th><th>Alat</th><th>Tanggal</th><th>Vendor</th><th>Hasil</th><th>Next Date</th><th>Reminder</th><th>Sertifikat</th><th>Aksi</th></tr></thead><tbody id="eqCalBody"></tbody></table></div></div></div>
 </div>
 
 <div class="page" id="pageEqbreakdown">
 <div class="card"><div class="card-header"><h3><i class="fas fa-exclamation-triangle"></i> Breakdown</h3>
 <div class="btn-group"><select id="eqBrkFilterEq" onchange="renderEqBreakdown()" style="width:auto;padding:6px 10px;font-size:.85rem"></select><button class="btn btn-primary btn-sm" onclick="openEqBrkModal()"><i class="fas fa-plus"></i> Report Breakdown</button><span class="eq-lapor-btns"><button class="btn btn-outline btn-sm" onclick="eqPrintLaporan('brk')" title="Cetak laporan (kop surat)"><i class="fas fa-print"></i> Cetak</button><button class="btn btn-outline btn-sm" onclick="eqPdfLaporan('brk')" title="Simpan PDF (kop surat)"><i class="fas fa-file-pdf"></i> PDF</button><button class="btn btn-success btn-sm" onclick="eqExcelLaporan('brk')" title="Export ke Excel"><i class="fas fa-file-excel"></i> Excel</button></span></div></div>
-<div class="card-body"><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center"><select id="eqBrkFilterStatus" onchange="renderEqBreakdown()" style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">Semua Status</option><option value="open">Open</option><option value="in-progress">In Progress</option><option value="resolved">Resolved</option></select><input type="date" id="eqBrkFilterFrom" onchange="renderEqBreakdown()" title="Dari Tanggal (Tgl Report)" style="width:auto;padding:6px 10px;font-size:.85rem"><input type="date" id="eqBrkFilterTo" onchange="renderEqBreakdown()" title="Sampai Tanggal (Tgl Report)" style="width:auto;padding:6px 10px;font-size:.85rem"><button class="btn btn-outline btn-sm" onclick="resetEqBrkFilters()" title="Reset semua filter Breakdown"><i class="fas fa-rotate-left"></i> Reset</button></div><div class="table-wrap"><table><thead><tr><th>No</th><th>Alat</th><th>Tgl Report</th><th>Teknisi</th><th>Masalah</th><th>Solusi</th><th>Start</th><th>End</th><th>Status</th><th>Biaya</th><th>Aksi</th></tr></thead><tbody id="eqBrkBody"></tbody></table></div></div></div>
+<div class="card-body"><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center"><select id="eqBrkFilterStatus" onchange="renderEqBreakdown()" style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">Semua Status</option><option value="open">Open</option><option value="in-progress">In Progress</option><option value="resolved">Resolved</option></select><input type="date" id="eqBrkFilterFrom" onchange="renderEqBreakdown()" title="Dari Tanggal (Tgl Report)" style="width:auto;padding:6px 10px;font-size:.85rem"><input type="date" id="eqBrkFilterTo" onchange="renderEqBreakdown()" title="Sampai Tanggal (Tgl Report)" style="width:auto;padding:6px 10px;font-size:.85rem"><button class="btn btn-outline btn-sm" onclick="resetEqBrkFilters()" title="Reset semua filter Breakdown"><i class="fas fa-rotate-left"></i> Reset</button></div><div class="table-wrap"><table><thead><tr><th>Nomor</th><th>Alat</th><th>Tgl Report</th><th>Teknisi</th><th>Masalah</th><th>Solusi</th><th>Start</th><th>End</th><th>Status</th><th>Biaya</th><th>Aksi</th></tr></thead><tbody id="eqBrkBody"></tbody></table></div></div></div>
 </div>
 
 <div class="page" id="pageEqdocuments">
 <div class="card"><div class="card-header"><h3><i class="fas fa-folder-open"></i> Documents</h3>
 <div class="btn-group"><select id="eqDocFilterEq" onchange="renderEqDocuments()" style="width:auto;padding:6px 10px;font-size:.85rem"></select><select id="eqDocFilterCat" onchange="renderEqDocuments()" style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">Semua Kategori</option><option>SOP</option><option>Manual</option><option>IFU</option><option>Sertifikat</option><option>Kalibrasi</option><option>Garansi</option><option>Kontrak</option><option>MOU</option><option>Invoice</option><option>Training</option><option>Lainnya</option></select><button class="btn btn-primary btn-sm" onclick="openEqDocModal()"><i class="fas fa-plus"></i> Tambah Dokumen</button></div></div>
-<div class="card-body"><div class="table-wrap"><table><thead><tr><th>No</th><th>Alat</th><th>Kategori</th><th>Judul</th><th>File</th><th>Upload By</th><th>Tanggal</th><th>Aksi</th></tr></thead><tbody id="eqDocBody"></tbody></table></div></div></div>
+<div class="card-body"><div class="table-wrap"><table><thead><tr><th>Nomor</th><th>Alat</th><th>Kategori</th><th>Judul</th><th>File</th><th>Upload By</th><th>Tanggal</th><th>Aksi</th></tr></thead><tbody id="eqDocBody"></tbody></table></div></div></div>
 </div>
 
 <div class="page" id="pageEqcontracts">
 <div class="card"><div class="card-header"><h3><i class="fas fa-file-contract"></i> Contracts</h3>
 <div class="btn-group"><select id="eqCtcFilterEq" onchange="renderEqContracts()" style="width:auto;padding:6px 10px;font-size:.85rem"></select><button class="btn btn-primary btn-sm" onclick="openEqCtcModal()"><i class="fas fa-plus"></i> Tambah Kontrak</button></div></div>
-<div class="card-body"><div class="table-wrap"><table><thead><tr><th>No</th><th>Alat</th><th>Vendor</th><th>Start</th><th>End</th><th>Nilai</th><th>Status</th><th>Dokumen</th><th>Aksi</th></tr></thead><tbody id="eqCtcBody"></tbody></table></div></div></div>
+<div class="card-body"><div class="table-wrap"><table><thead><tr><th>Nomor</th><th>Alat</th><th>Vendor</th><th>Start</th><th>End</th><th>Nilai</th><th>Status</th><th>Dokumen</th><th>Aksi</th></tr></thead><tbody id="eqCtcBody"></tbody></table></div></div></div>
 </div>
 
 <div class="page" id="pageEqvendors">
 <div class="card"><div class="card-header"><h3><i class="fas fa-truck"></i> Vendors</h3>
 <div class="btn-group"><input type="text" id="eqVndSearch" placeholder="Cari vendor..." oninput="renderEqVendors()" style="padding:6px 10px;font-size:.85rem;width:200px"><button class="btn btn-primary btn-sm" onclick="openEqVndModal()"><i class="fas fa-plus"></i> Tambah Vendor</button></div></div>
-<div class="card-body"><div class="table-wrap"><table><thead><tr><th>No</th><th>Nama</th><th>Kategori</th><th>Kontak</th><th>Phone</th><th>Email</th><th>PIC</th><th>Alamat</th><th>Aksi</th></tr></thead><tbody id="eqVndBody"></tbody></table></div></div></div>
+<div class="card-body"><div class="table-wrap"><table><thead><tr><th>Nomor</th><th>Nama</th><th>Kategori</th><th>Kontak</th><th>Phone</th><th>Email</th><th>PIC</th><th>Alamat</th><th>Aksi</th></tr></thead><tbody id="eqVndBody"></tbody></table></div></div></div>
 </div>
 
 <div class="page" id="pageEqreagents">
 <div class="card"><div class="card-header"><h3><i class="fas fa-flask"></i> Reagents</h3>
-<div class="btn-group"><select id="eqRgtFilterEq" onchange="renderEqReagents()" style="width:auto;padding:6px 10px;font-size:.85rem"></select><button class="btn btn-primary btn-sm" onclick="openEqRgtModal()"><i class="fas fa-plus"></i> Tambah Reagen</button></div></div>
-<div class="card-body"><div class="table-wrap"><table><thead><tr><th>No</th><th>Alat</th><th>Nama Reagen</th><th>Lot No</th><th>Expired</th><th>Qty</th><th>Unit</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="eqRgtBody"></tbody></table></div></div></div>
+<div class="btn-group"><select id="eqRgtFilterEq" onchange="renderEqReagents()" style="width:auto;padding:6px 10px;font-size:.85rem"></select><span class="eq-lapor-btns"><button class="btn btn-outline btn-sm" onclick="eqPrintLaporan('rgt')" title="Cetak daftar reagen (kop surat)"><i class="fas fa-print"></i> Cetak</button><button class="btn btn-outline btn-sm" onclick="eqPdfLaporan('rgt')" title="Simpan PDF (kop surat)"><i class="fas fa-file-pdf"></i> PDF</button><button class="btn btn-success btn-sm" onclick="eqExcelLaporan('rgt')" title="Export ke Excel"><i class="fas fa-file-excel"></i> Excel</button></span><button class="btn btn-primary btn-sm" onclick="openEqRgtModal()"><i class="fas fa-plus"></i> Tambah Reagen</button></div></div>
+<div class="card-body">
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center"><input type="text" id="eqRgtFilterName" placeholder="Cari nama reagen..." oninput="renderEqReagents()" style="padding:6px 10px;font-size:.85rem;width:180px"><input type="text" id="eqRgtFilterLot" placeholder="Cari lot no..." oninput="renderEqReagents()" style="padding:6px 10px;font-size:.85rem;width:130px"><select id="eqRgtFilterUnit" onchange="renderEqReagents()" style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">Semua Satuan</option></select><select id="eqRgtFilterOwn" onchange="renderEqReagents()" style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">Semua Kepemilikan</option></select><select id="eqRgtFilterVendor" onchange="renderEqReagents()" style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">Semua Vendor</option></select><select id="eqRgtFilterExp" onchange="renderEqReagents()" style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">Semua Status Expired</option><option value="aktif">Aktif</option><option value="expired">Expired</option></select><button class="btn btn-outline btn-sm" onclick="resetEqRgtFilters()" title="Reset semua filter Reagents"><i class="fas fa-rotate-left"></i> Reset</button></div>
+<div class="table-wrap eq-rgt-wrap"><table class="eq-rgt-table"><thead><tr><th>Nomor</th><th>Alat</th><th>Nama Reagen</th><th>Lot No</th><th>Expired</th><th>Qty</th><th>Satuan</th><th>Status Kepemilikan</th><th>Harga Reagen</th><th>Jumlah Tes</th><th>Asal Vendor</th><th>Cost/Tes</th><th>Estimasi Prasarana</th><th>Rekomendasi Tarif</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="eqRgtBody"></tbody></table></div>
+</div></div>
 </div>
 
 <div class="page" id="pageEqtraining">
 <div class="card"><div class="card-header"><h3><i class="fas fa-chalkboard-teacher"></i> Training</h3>
 <div class="btn-group"><select id="eqTrnFilterEq" onchange="renderEqTraining()" style="width:auto;padding:6px 10px;font-size:.85rem"></select><button class="btn btn-primary btn-sm" onclick="openEqTrnModal()"><i class="fas fa-plus"></i> Tambah Training</button></div></div>
-<div class="card-body"><div class="table-wrap"><table><thead><tr><th>No</th><th>Alat</th><th>Topik</th><th>Trainer</th><th>Peserta</th><th>Tanggal</th><th>Dokumen</th><th>Aksi</th></tr></thead><tbody id="eqTrnBody"></tbody></table></div></div></div>
+<div class="card-body"><div class="table-wrap"><table><thead><tr><th>Nomor</th><th>Alat</th><th>Topik</th><th>Trainer</th><th>Peserta</th><th>Tanggal</th><th>Dokumen</th><th>Aksi</th></tr></thead><tbody id="eqTrnBody"></tbody></table></div></div></div>
 </div>
 
 <div class="page" id="pageEqreports">
@@ -3582,9 +3595,13 @@ onclick="clM('modalRestore')">&times;</button></div><div class="modal-body"><div
 <div class="modal-overlay" id="modalEqRgt"><div class="modal"><div class="modal-header"><h3 id="modalEqRgtTitle">Reagent</h3><button class="modal-close" onclick="clM('modalEqRgt')">&times;</button></div>
 <div class="modal-body">
 <input type="hidden" id="mEqRgtID">
-<div class="form-group"><label>Alat *</label><select id="mEqRgtEq"></select></div>
+<div class="form-group"><label>Alat *</label><select id="mEqRgtEq" onchange="eqRgtOnEqChange()"></select><small style="color:var(--text-secondary);display:block;margin-top:4px"><i class="fas fa-sync" style="margin-right:4px"></i>Status Kepemilikan terisi otomatis sesuai alat pada submenu Master Equipment</small></div>
 <div class="form-row form-row-2"><div class="form-group"><label>Nama Reagen *</label><input type="text" id="mEqRgtName"></div><div class="form-group"><label>Lot No</label><input type="text" id="mEqRgtLot"></div></div>
-<div class="form-row form-row-3"><div class="form-group"><label>Expired</label><input type="date" id="mEqRgtExp"></div><div class="form-group"><label>Quantity</label><input type="text" id="mEqRgtQty"></div><div class="form-group"><label>Unit</label><input type="text" id="mEqRgtUnit"></div></div>
+<div class="form-row form-row-3"><div class="form-group"><label>Expired</label><input type="date" id="mEqRgtExp"></div><div class="form-group"><label>Quantity</label><input type="text" id="mEqRgtQty"></div><div class="form-group"><label>Satuan</label><input type="text" id="mEqRgtUnit" placeholder="Pilih satuan..."><small style="color:var(--text-secondary);display:block;margin-top:4px"><i class="fas fa-magnifying-glass" style="margin-right:4px"></i>Ketik untuk mencari: Pack, Pcs, Vial, Botol, Set, Box, Liter, Drigen</small></div></div>
+<div class="form-row form-row-3"><div class="form-group"><label>Harga Reagen (Rp)</label><input type="number" id="mEqRgtPrice" min="0" step="any" inputmode="numeric" placeholder="0" oninput="eqRgtCalc()"></div><div class="form-group"><label>Jumlah Tes</label><input type="number" id="mEqRgtTestCount" min="1" step="1" inputmode="numeric" placeholder="0" oninput="eqRgtCalc()"></div><div class="form-group"><label>Cost/Tes</label><input type="text" id="mEqRgtCost" readonly title="Otomatis oleh sistem = Harga Reagen ÷ Jumlah Tes" placeholder="Otomatis" style="background:var(--bg-soft);font-weight:700;color:var(--primary)"><small style="color:var(--text-secondary);display:block;margin-top:4px"><i class="fas fa-calculator" style="margin-right:4px"></i>Otomatis = Harga Reagen ÷ Jumlah Tes</small></div></div>
+<div class="form-row form-row-2"><div class="form-group"><label>Asal Vendor</label><input type="text" id="mEqRgtVendor" placeholder="Pilih vendor..."><small style="color:var(--text-secondary);display:block;margin-top:4px"><i class="fas fa-sync" style="margin-right:4px"></i>Otomatis dari submenu Vendors</small></div><div class="form-group"><label>Status Kepemilikan</label><input type="text" id="mEqRgtOwn" readonly title="Otomatis sesuai Status Kepemilikan alat pada Master Equipment" placeholder="Otomatis dari alat" style="background:var(--bg-soft);font-weight:700;color:var(--primary)"></div></div>
+<div class="form-row form-row-2"><div class="form-group"><label>Estimasi Prasarana Pendukung (Rp)</label><input type="number" id="mEqRgtInfra" min="0" step="any" inputmode="numeric" placeholder="0" oninput="eqRgtCalc()"></div><div class="form-group"><label>Rekomendasi Tarif (Rp)</label><input type="text" id="mEqRgtTariff" readonly title="Otomatis oleh sistem = (Cost/Tes + Prasarana/Tes) + margin 25%, dibulatkan ke atas ke Rp100" placeholder="Otomatis" style="background:var(--bg-soft);font-weight:700;color:var(--success)"></div></div>
+<div style="background:var(--bg-soft);border-left:3px solid var(--primary);padding:8px 12px;border-radius:6px;font-size:.75rem;color:var(--text-secondary);line-height:1.6;margin-bottom:14px"><strong style="color:var(--primary)"><i class="fas fa-calculator" style="margin-right:4px"></i>Rumus Rekomendasi Tarif (otomatis oleh sistem):</strong> Cost/Tes = Harga Reagen ÷ Jumlah Tes &middot; Unit Cost = Cost/Tes + (Estimasi Prasarana ÷ Jumlah Tes) &middot; <strong>Rekomendasi Tarif = Unit Cost + margin 25%</strong> (standar cost-plus — WHO &amp; standar tarif nasional/internasional), dibulatkan ke atas ke ratusan (Rp100).</div>
 <div class="form-group"><label>Catatan</label><textarea id="mEqRgtNotes" rows="2"></textarea></div>
 </div>
 <div class="modal-footer"><button class="btn btn-secondary" onclick="clM('modalEqRgt')">Batal</button><button class="btn btn-primary" onclick="saveEqRgt()"><i class="fas fa-save"></i> Simpan</button></div>
@@ -3906,6 +3923,15 @@ var PHRASES = {
   "Tambah Alat":"Add Instrument","Tambah Dokumen":"Add Document",
   "Tambah Kontrak":"Add Contract","Tambah Vendor":"Add Vendor",
   "Tambah Reagen":"Add Reagent","Tambah Training":"Add Training",
+  // v9.62 — form & tabel Reagents (biaya/tarif) + filter baru
+  "Harga Reagen":"Reagent Price","Jumlah Tes":"Test Count","Cost/Tes":"Cost/Test",
+  "Estimasi Prasarana Pendukung":"Supporting Infrastructure Estimate",
+  "Rekomendasi Tarif":"Recommended Tariff","Asal Vendor":"Vendor Origin",
+  "Status Kepemilikan":"Ownership Status","Nama Reagen":"Reagent Name",
+  "Estimasi Prasarana":"Supporting Infrastructure",
+  "Semua Satuan":"All Units","Semua Kepemilikan":"All Ownership",
+  "Semua Status Expired":"All Expiry Status","Cari nama reagen...":"Search reagent name...","Cari lot no...":"Search lot no...",
+  "Harga Reagen (Rp)":"Reagent Price (Rp)","Rekomendasi Tarif (Rp)":"Recommended Tariff (Rp)","Estimasi Prasarana Pendukung (Rp)":"Supporting Infrastructure Estimate (Rp)",
   "Tambah Parameter":"Add Parameter","Tambah Lot":"Add Lot",
   "Tambah Metode":"Add Method","Tambah Satuan":"Add Unit","Tambah TEa":"Add TEa",
   "Tambah Master Parameter":"Add Master Parameter","Tambah Master Alat":"Add Master Equipment",
@@ -8661,6 +8687,29 @@ function eqLaporanFiltered(kind){
       return true;
     });
   }
+  /* v9.62 — filter Reagents (dipakai juga oleh renderEqReagents agar filter
+   * layar & Cetak/PDF/Excel selalu identik) */
+  if(kind==='rgt'){
+    var gEq=G('eqRgtFilterEq')?G('eqRgtFilterEq').value:'';
+    var gName=(G('eqRgtFilterName')?G('eqRgtFilterName').value:'').trim().toLowerCase();
+    var gLot=(G('eqRgtFilterLot')?G('eqRgtFilterLot').value:'').trim().toLowerCase();
+    var gU=G('eqRgtFilterUnit')?G('eqRgtFilterUnit').value:'';
+    var gO=G('eqRgtFilterOwn')?G('eqRgtFilterOwn').value:'';
+    var gV=G('eqRgtFilterVendor')?G('eqRgtFilterVendor').value:'';
+    var gE=G('eqRgtFilterExp')?G('eqRgtFilterExp').value:'';
+    var _t0=new Date().toISOString().slice(0,10);
+    return (eqRgtCache||[]).filter(function(r){
+      if(gEq&&r.equipmentId!==gEq)return false;
+      if(gName&&String(r.name||'').toLowerCase().indexOf(gName)<0)return false;
+      if(gLot&&String(r.lotNo||'').toLowerCase().indexOf(gLot)<0)return false;
+      if(gU&&String(r.unit||'')!==gU)return false;
+      if(gO&&String(r.ownershipStatus||'')!==gO)return false;
+      if(gV&&String(r.vendor||'')!==gV)return false;
+      if(gE==='expired'&&!(r.expiryDate&&r.expiryDate<_t0))return false;
+      if(gE==='aktif'&&r.expiryDate&&r.expiryDate<_t0)return false;
+      return true;
+    });
+  }
   var bEq=G('eqBrkFilterEq')?G('eqBrkFilterEq').value:'';
   var bS=G('eqBrkFilterStatus')?G('eqBrkFilterStatus').value:'';
   var bD=G('eqBrkFilterFrom')?G('eqBrkFilterFrom').value:'';
@@ -8696,6 +8745,27 @@ function eqCalVendorRefresh(){
   sel.innerHTML='<option value="">Semua Vendor</option>'+names.map(function(n){ return '<option'+(n===cur?' selected':'')+'>'+escH(n)+'</option>'; }).join('');
 }
 function eqLaporanDef(kind){
+  /* v9.62 — Laporan Reagents: daftar reagen + biaya & rekomendasi tarif.
+   * landscape:true → Cetak/PDF A4 landscape agar 15 kolom rapi & tidak terpotong. */
+  if(kind==='rgt')return{
+    judul:'LAPORAN DAFTAR REAGEN ALAT',
+    sub:'Daftar Reagen Alat Laboratorium beserta Biaya & Rekomendasi Tarif',
+    landscape:true,
+    cols:['Nomor','Alat','Nama Reagen','Lot No','Expired','Qty','Satuan','Status Kepemilikan','Harga Reagen (Rp)','Jumlah Tes','Asal Vendor','Cost/Tes (Rp)','Estimasi Prasarana (Rp)','Rekomendasi Tarif (Rp)','Catatan'],
+    xw:[6,18,14,9,9,6,7,10,11,7,11,9,11,12,14],
+    rows:function(list){ return list.map(function(r,i){ return [i+1, eqLaporanEqName(r.equipmentId), r.name||'-', r.lotNo||'-', eqFmt(r.expiryDate), r.quantity||'-', r.unit||'-', r.ownershipStatus||'-', (r.price!==null&&r.price!==undefined)?eqMoney(r.price):'-', (r.testCount!==null&&r.testCount!==undefined)?r.testCount:'-', r.vendor||'-', (r.costPerTest!==null&&r.costPerTest!==undefined)?eqMoney(r.costPerTest):'-', (r.supportInfra!==null&&r.supportInfra!==undefined)?eqMoney(r.supportInfra):'-', (r.recommendedTariff!==null&&r.recommendedTariff!==undefined)?eqMoney(r.recommendedTariff):'-', r.notes||'-']; }); },
+    filterDesc:function(){
+      var p=[];
+      var fEq=G('eqRgtFilterEq')?G('eqRgtFilterEq').value:''; if(fEq)p.push('Alat: '+eqLaporanEqName(fEq));
+      var fN=(G('eqRgtFilterName')?G('eqRgtFilterName').value:'').trim(); if(fN)p.push('Nama Reagen: '+fN);
+      var fL=(G('eqRgtFilterLot')?G('eqRgtFilterLot').value:'').trim(); if(fL)p.push('Lot No: '+fL);
+      var fU=G('eqRgtFilterUnit')?G('eqRgtFilterUnit').value:''; if(fU)p.push('Satuan: '+fU);
+      var fO=G('eqRgtFilterOwn')?G('eqRgtFilterOwn').value:''; if(fO)p.push('Kepemilikan: '+fO);
+      var fV=G('eqRgtFilterVendor')?G('eqRgtFilterVendor').value:''; if(fV)p.push('Vendor: '+fV);
+      var fE=G('eqRgtFilterExp')?G('eqRgtFilterExp').value:''; if(fE)p.push('Status: '+(fE==='expired'?'Expired':'Aktif'));
+      return p;
+    }
+  };
   if(kind==='maint')return{
     judul:'LAPORAN MAINTENANCE ALAT',
     sub:'Daftar Kegiatan Perawatan / Maintenance Alat Laboratorium',
@@ -8789,8 +8859,10 @@ function eqPrintLaporan(kind){
   var html=eqLaporanHTML(kind);
   if(!html){ toast('Tidak ada data pada filter ini','warning'); return; }
   var def=eqLaporanDef(kind);
+  /* v9.62 — laporan Reagents memakai A4 landscape agar semua kolom rapi & tidak terpotong */
+  var page=(def&&def.landscape)?'A4 landscape':'A4';
   var w=window.open('','_blank');
-  w.document.write('<!DOCTYPE html><html><head><title>'+def.judul+'</title><style>body{font-family:Inter,Arial,sans-serif;padding:8mm 10mm;font-size:11pt;color:#111827}.img-result-header{margin-bottom:12px!important;padding-bottom:10px!important}.img-result-header img{max-height:80px}table{page-break-inside:auto}tr{page-break-inside:avoid}thead{display:table-header-group}@page{margin:8mm 10mm;size:A4}</style></head><body>'+html+'</body></html>');
+  w.document.write('<!DOCTYPE html><html><head><title>'+def.judul+'</title><style>body{font-family:Inter,Arial,sans-serif;padding:8mm 10mm;font-size:11pt;color:#111827}.img-result-header{margin-bottom:12px!important;padding-bottom:10px!important}.img-result-header img{max-height:80px}table{page-break-inside:auto}tr{page-break-inside:avoid}thead{display:table-header-group}@page{margin:8mm 10mm;size:'+page+'}</style></head><body>'+html+'</body></html>');
   w.document.close();
   setTimeout(function(){ w.focus(); w.print(); }, 500);
 }
@@ -8798,16 +8870,20 @@ function eqPrintLaporan(kind){
 function eqPdfLaporan(kind){
   var html=eqLaporanHTML(kind);
   if(!html){ toast('Tidak ada data pada filter ini','warning'); return; }
+  var def=eqLaporanDef(kind);
+  /* v9.62 — Reagents: kanvas lebih lebar + jsPDF landscape agar tabel tidak terpotong */
+  var _wide=(def&&def.landscape)?1150:800;
+  var _orient=(def&&def.landscape)?'l':'p';
   var container=document.createElement('div');
   container.style.position='fixed';container.style.left='-9999px';container.style.top='0';
-  container.style.width='800px';container.style.background='#fff';
+  container.style.width=_wide+'px';container.style.background='#fff';
   container.innerHTML=html;
   document.body.appendChild(container);
   sl('Membuat PDF...');
   setTimeout(function(){
     html2canvas(container.firstElementChild,{scale:2,useCORS:true,allowTaint:true}).then(function(canvas){
       document.body.removeChild(container);hl();
-      var pdf=new jspdf.jsPDF('p','mm','a4');
+      var pdf=new jspdf.jsPDF(_orient,'mm','a4');
       var pW=pdf.internal.pageSize.getWidth()-16,pH=pdf.internal.pageSize.getHeight()-16;
       var cH=canvas.height*pW/canvas.width;
       var totalPages=Math.ceil(cH/pH);
@@ -11115,17 +11191,58 @@ function renderEqVendors(){
 }
 
 // ===== RENDER: Reagents =====
+/* v9.62 — isi opsi filter Satuan/Kepemilikan/Vendor dari data reagen (+ daftar Vendors),
+ * pilihan user dipertahankan (pola eqPopulateSelect) */
+function eqRgtFillFilters(){
+  var seenU={},us=[],seenO={},os=[],seenV={},vs=[];
+  (eqRgtCache||[]).forEach(function(r){
+    var u=String(r&&r.unit||'').trim(); if(u&&!seenU[u.toLowerCase()]){seenU[u.toLowerCase()]=1;us.push({value:u,label:u});}
+    var o=String(r&&r.ownershipStatus||'').trim(); if(o&&!seenO[o.toLowerCase()]){seenO[o.toLowerCase()]=1;os.push({value:o,label:o});}
+    var v=String(r&&r.vendor||'').trim(); if(v&&!seenV[v.toLowerCase()]){seenV[v.toLowerCase()]=1;vs.push({value:v,label:v});}
+  });
+  (eqVndCache||[]).forEach(function(x){var v=String(x&&x.name||'').trim();if(v&&!seenV[v.toLowerCase()]){seenV[v.toLowerCase()]=1;vs.push({value:v,label:v});}});
+  us.sort(function(a,b){return a.label.localeCompare(b.label);});
+  os.sort(function(a,b){return a.label.localeCompare(b.label);});
+  vs.sort(function(a,b){return a.label.localeCompare(b.label);});
+  eqPopulateSelect('eqRgtFilterUnit',us,'value','label','Semua Satuan');
+  eqPopulateSelect('eqRgtFilterOwn',os,'value','label','Semua Kepemilikan');
+  eqPopulateSelect('eqRgtFilterVendor',vs,'value','label','Semua Vendor');
+}
+function resetEqRgtFilters(){
+  ['eqRgtFilterEq','eqRgtFilterName','eqRgtFilterLot','eqRgtFilterUnit','eqRgtFilterOwn','eqRgtFilterVendor','eqRgtFilterExp'].forEach(function(id){ if(G(id))G(id).value=''; });
+  renderEqReagents();
+}
 function renderEqReagents(){
-  if(!eqRgtCache.length){ G('eqRgtBody').innerHTML='<tr><td colspan="9" style="text-align:center;color:var(--text-secondary)">Belum ada reagen.</td></tr>'; return; }
-  var filterEq=G('eqRgtFilterEq')?G('eqRgtFilterEq').value:'';
-  var filtered=filterEq?eqRgtCache.filter(function(r){return r.equipmentId===filterEq;}):eqRgtCache;
+  /* v9.62 — filter lengkap sesuai kolom tabel Reagents (sumber filter tunggal:
+   * eqLaporanFiltered('rgt') dipakai juga oleh Cetak/PDF/Excel) */
+  eqRgtFillFilters();
+  var filtered=eqLaporanFiltered('rgt');
+  if(!eqRgtCache.length){ G('eqRgtBody').innerHTML='<tr><td colspan="16" style="text-align:center;color:var(--text-secondary)">Belum ada reagen.</td></tr>'; return; }
+  if(!filtered.length){ G('eqRgtBody').innerHTML='<tr><td colspan="16" style="text-align:center;color:var(--text-secondary)">Tidak ada data sesuai filter.</td></tr>'; return; }
   var today=new Date().toISOString().slice(0,10);
   var html='';
   filtered.forEach(function(r,i){
     var e=eqCache.find(function(x){return x.id===r.equipmentId;});
     var eName=e?(e.equipmentId+' — '+e.nama):(r.equipmentId);
     var expBadge=r.expiryDate && r.expiryDate<today?'<span class="badge badge-danger">Expired</span>':eqFmt(r.expiryDate);
-    html+='<tr><td>'+(i+1)+'</td><td>'+escH(eName)+'</td><td>'+escH(r.name)+'</td><td>'+escH(r.lotNo||'-')+'</td><td>'+expBadge+'</td><td>'+escH(r.quantity||'-')+'</td><td>'+escH(r.unit||'-')+'</td><td>'+escH(r.notes||'-')+'</td><td class="table-actions"><button class="btn btn-warning btn-xs" onclick="editEqRgt(\''+r.id+'\')"><i class="fas fa-edit"></i></button> <button class="btn btn-danger btn-xs" onclick="delEqRgt(\''+r.id+'\')"><i class="fas fa-trash"></i></button></td></tr>';
+    html+='<tr>'
+      +'<td>'+(i+1)+'</td>'
+      +'<td style="white-space:normal;min-width:150px">'+escH(eName)+'</td>'
+      +'<td style="white-space:normal;min-width:130px"><strong>'+escH(r.name)+'</strong></td>'
+      +'<td>'+escH(r.lotNo||'-')+'</td>'
+      +'<td>'+expBadge+'</td>'
+      +'<td>'+escH(r.quantity||'-')+'</td>'
+      +'<td>'+escH(r.unit||'-')+'</td>'
+      +'<td>'+(r.ownershipStatus?'<span class="badge badge-info">'+escH(r.ownershipStatus)+'</span>':'-')+'</td>'
+      +'<td style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">'+(r.price!==null&&r.price!==undefined?eqMoney(r.price):'-')+'</td>'
+      +'<td style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">'+(r.testCount!==null&&r.testCount!==undefined?r.testCount:'-')+'</td>'
+      +'<td>'+escH(r.vendor||'-')+'</td>'
+      +'<td style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">'+(r.costPerTest!==null&&r.costPerTest!==undefined?eqMoney(r.costPerTest):'-')+'</td>'
+      +'<td style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">'+(r.supportInfra!==null&&r.supportInfra!==undefined?eqMoney(r.supportInfra):'-')+'</td>'
+      +'<td style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700;color:var(--primary)">'+(r.recommendedTariff!==null&&r.recommendedTariff!==undefined?eqMoney(r.recommendedTariff):'-')+'</td>'
+      +'<td style="white-space:normal;min-width:120px;max-width:240px">'+escH(r.notes||'-')+'</td>'
+      +'<td class="table-actions"><button class="btn btn-warning btn-xs" onclick="editEqRgt(\''+r.id+'\')"><i class="fas fa-edit"></i></button> <button class="btn btn-danger btn-xs" onclick="delEqRgt(\''+r.id+'\')"><i class="fas fa-trash"></i></button></td>'
+      +'</tr>';
   });
   G('eqRgtBody').innerHTML=html;
 }
@@ -11538,7 +11655,7 @@ function renderEqPassportTabContent(){
     });
     if(!docs.length){ html+='<p style="text-align:center;color:var(--text-secondary);padding:30px">Belum ada dokumen '+(tab==='sop'?'SOP/Manual/IFU':'')+'</p>'; }
     else{
-      html+='<div class="table-wrap"><table style="font-size:.85rem;width:100%"><thead><tr><th>No</th><th>Kategori</th><th>Judul</th><th>File</th><th>Upload</th></tr></thead><tbody>';
+      html+='<div class="table-wrap"><table style="font-size:.85rem;width:100%"><thead><tr><th>Nomor</th><th>Kategori</th><th>Judul</th><th>File</th><th>Upload</th></tr></thead><tbody>';
       docs.forEach(function(d,i){
         html+='<tr><td>'+(i+1)+'</td><td>'+escH(d.category||'-')+'</td><td>'+escH(d.title||'-')+'</td><td>'+(d.fileURL?'<a href="'+escH(d.fileURL)+'" target="_blank" style="color:var(--primary)">'+escH(d.fileName||'Download')+'</a>':'-')+'</td><td>'+eqFmtDateTime(d.uploadDate)+'</td></tr>';
       });
@@ -11548,7 +11665,7 @@ function renderEqPassportTabContent(){
     var rg=r.reagents||[];
     if(!rg.length){ html+='<p style="text-align:center;color:var(--text-secondary);padding:30px">Belum ada reagen terdaftar</p>'; }
     else{
-      html+='<div class="table-wrap"><table style="font-size:.85rem;width:100%"><thead><tr><th>No</th><th>Nama Reagen</th><th>Lot No</th><th>Expiry Date</th><th>Qty</th><th>Satuan</th></tr></thead><tbody>';
+      html+='<div class="table-wrap"><table style="font-size:.85rem;width:100%"><thead><tr><th>Nomor</th><th>Nama Reagen</th><th>Lot No</th><th>Expiry Date</th><th>Qty</th><th>Satuan</th></tr></thead><tbody>';
       rg.forEach(function(x,i){
         var today=new Date().toISOString().slice(0,10);
         var expired=x.expiryDate&&x.expiryDate<today;
@@ -11604,7 +11721,7 @@ function renderEqPassportTabContent(){
     var mt=r.maintenance||[];
     if(!mt.length){ html+='<p style="text-align:center;color:var(--text-secondary);padding:30px">Belum ada data maintenance</p>'; }
     else{
-      html+='<div class="table-wrap"><table style="font-size:.85rem;width:100%"><thead><tr><th>No</th><th>Tanggal</th><th>Tipe</th><th>Engineer</th><th>Deskripsi</th><th>Biaya</th><th>Foto</th><th>Tanda Tangan</th><th>Status</th><th>Next</th></tr></thead><tbody>';
+      html+='<div class="table-wrap"><table style="font-size:.85rem;width:100%"><thead><tr><th>Nomor</th><th>Tanggal</th><th>Tipe</th><th>Engineer</th><th>Deskripsi</th><th>Biaya</th><th>Foto</th><th>Tanda Tangan</th><th>Status</th><th>Next</th></tr></thead><tbody>';
       mt.forEach(function(m,i){
         var fotoCell=m.fotoURL?'<a href="'+escH(m.fotoURL)+'" target="_blank" rel="noopener noreferrer" style="color:var(--primary)"><i class="fas fa-image"></i> Lihat</a>':'-';
         var sigCell=m.signatureURL?'<img src="'+escH(m.signatureURL)+'" alt="Sig" referrerpolicy="no-referrer" style="max-height:50px;max-width:80px;cursor:pointer" onclick="viewEqMaintSig(\''+escH(m.signatureURL).replace(/'/g,"\\'")+'\')">':'-';
@@ -11617,7 +11734,7 @@ function renderEqPassportTabContent(){
     if(!cl.length){ html+='<p style="text-align:center;color:var(--text-secondary);padding:30px">Belum ada data kalibrasi</p>'; }
     else{
       // FIX v9.17: Tampilkan SEMUA kolom kalibrasi (Tanggal, Vendor, Hasil, Sertifikat, Next Date, Reminder, Catatan)
-      html+='<div class="table-wrap"><table style="font-size:.85rem;width:100%"><thead><tr><th>No</th><th>Tanggal</th><th>Vendor</th><th>Hasil</th><th>Sertifikat</th><th>Next Date</th><th>Reminder</th><th>Catatan</th></tr></thead><tbody>';
+      html+='<div class="table-wrap"><table style="font-size:.85rem;width:100%"><thead><tr><th>Nomor</th><th>Tanggal</th><th>Vendor</th><th>Hasil</th><th>Sertifikat</th><th>Next Date</th><th>Reminder</th><th>Catatan</th></tr></thead><tbody>';
       cl.forEach(function(c,i){
         var sertLink=c.certificateURL?'<a href="'+escH(c.certificateURL)+'" target="_blank" style="color:var(--primary);text-decoration:none;font-weight:600"><i class="fas fa-file-pdf"></i> Lihat</a>':'-';
         var reminderText=c.reminder?(escH(c.reminder)+' hari'):'-';
@@ -11629,7 +11746,7 @@ function renderEqPassportTabContent(){
     var bk=r.breakdown||[];
     if(!bk.length){ html+='<p style="text-align:center;color:var(--text-secondary);padding:30px">Belum ada data breakdown</p>'; }
     else{
-      html+='<div class="table-wrap"><table style="font-size:.85rem;width:100%"><thead><tr><th>No</th><th>Tanggal</th><th>Masalah</th><th>Solusi</th><th>Status</th></tr></thead><tbody>';
+      html+='<div class="table-wrap"><table style="font-size:.85rem;width:100%"><thead><tr><th>Nomor</th><th>Tanggal</th><th>Masalah</th><th>Solusi</th><th>Status</th></tr></thead><tbody>';
       bk.forEach(function(b,i){
         html+='<tr><td>'+(i+1)+'</td><td>'+eqFmt(b.reportDate)+'</td><td>'+escH(b.problem||'-')+'</td><td>'+escH(b.solution||'-')+'</td><td>'+eqStatusBadge(b.status)+'</td></tr>';
       });
@@ -11873,9 +11990,51 @@ function saveEqVnd(){
 function delEqVnd(id){ showConfirm('Hapus vendor ini?',function(){sl('Menghapus...');google.script.run.withSuccessHandler(function(r){hl();if(r&&r.ok){toast('Dihapus','success');loadEqVendors();}else toast((r&&r.msg)||'Gagal','error');}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e),'error');}).deleteEquipmentVendor(id,getActiveUsername(),getActiveRole(),getLogUser());}); }
 
 // ===== MODAL: Reagents =====
+/* v9.62 — Satuan: dropdown searchable (ketik-untuk-cari), HANYA pilih dari daftar:
+ * Pack, Pcs, Vial, Botol, Set, Box, Liter, Drigen. Nilai lama (edit) tetap tampil. */
+var EQ_RGT_UNITS=['Pack','Pcs','Vial','Botol','Set','Box','Liter','Drigen'];
+function eqRgtUnitRefresh(){
+  var d=EQ_RGT_UNITS.map(function(u){return {value:u,label:u};});
+  if(!COMBOS['mEqRgtUnit'])initCombo('mEqRgtUnit',{data:d,allowFreeText:false,placeholder:'Ketik untuk mencari satuan...'});
+  else COMBOS['mEqRgtUnit'].setData(d);
+}
+/* v9.62 — Asal Vendor: dropdown searchable, isi otomatis dari submenu Vendors */
+function eqRgtVendorRefresh(){
+  var d=eqVendorOptions();
+  if(!COMBOS['mEqRgtVendor'])initCombo('mEqRgtVendor',{data:d,allowFreeText:false,placeholder:'Ketik untuk mencari vendor...'});
+  else COMBOS['mEqRgtVendor'].setData(d);
+}
+/* v9.62 — Status Kepemilikan: otomatis dari alat (Master Equipment), tidak bisa diisi manual */
+function eqRgtOnEqChange(){
+  var id=G('mEqRgtEq')?G('mEqRgtEq').value:'';
+  var e=eqCache.find(function(x){return x.id===id;});
+  if(G('mEqRgtOwn'))G('mEqRgtOwn').value=(e&&e.ownershipStatus)?e.ownershipStatus:'';
+}
+/* v9.62 — Cost/Tes & Rekomendasi Tarif: live di form (readonly, tidak bisa diisi manual).
+ * Rumus identik dgn server (calcReagentTariff): cost/tes=harga÷tes; unit cost=cost/tes+prasarana÷tes;
+ * tarif=unit cost ×1.25 (margin 25% cost-plus WHO/nasional), ceil ke Rp100. Server hitung ulang saat simpan. */
+function eqRgtCalc(){
+  var price=parseFloat(G('mEqRgtPrice')?G('mEqRgtPrice').value:'');
+  var tc=parseFloat(G('mEqRgtTestCount')?G('mEqRgtTestCount').value:'');
+  var infra=parseFloat(G('mEqRgtInfra')?G('mEqRgtInfra').value:'');
+  var ok=isFinite(price)&&isFinite(tc)&&price>=0&&tc>0;
+  var cost=ok?price/tc:null;
+  var infraPerTest=(ok&&isFinite(infra)&&infra>=0)?infra/tc:0;
+  var tarif=cost!==null?Math.ceil(((cost+infraPerTest)*1.25)/100)*100:null;
+  if(G('mEqRgtCost'))G('mEqRgtCost').value=cost!==null?eqMoney(cost):'';
+  if(G('mEqRgtTariff'))G('mEqRgtTariff').value=tarif!==null?eqMoney(tarif):'';
+}
 function openEqRgtModal(data){
   eqPopulateEqSelects();
-  ['mEqRgtID','mEqRgtName','mEqRgtLot','mEqRgtExp','mEqRgtQty','mEqRgtUnit','mEqRgtNotes'].forEach(function(id){ if(G(id)) G(id).value=''; });
+  eqRgtUnitRefresh();
+  eqRgtVendorRefresh();
+  if(!eqVndLoaded)eqVndEnsureLoaded(function(){eqRgtVendorRefresh();});
+  ['mEqRgtID','mEqRgtName','mEqRgtLot','mEqRgtExp','mEqRgtQty','mEqRgtPrice','mEqRgtTestCount','mEqRgtInfra','mEqRgtNotes'].forEach(function(id){ if(G(id)) G(id).value=''; });
+  eqComboClear('mEqRgtUnit');
+  eqComboClear('mEqRgtVendor');
+  if(G('mEqRgtCost'))G('mEqRgtCost').value='';
+  if(G('mEqRgtTariff'))G('mEqRgtTariff').value='';
+  if(G('mEqRgtOwn'))G('mEqRgtOwn').value='';
   if(data){
     G('mEqRgtID').value=data.id||'';
     G('mEqRgtEq').value=data.equipmentId||'';
@@ -11883,15 +12042,24 @@ function openEqRgtModal(data){
     G('mEqRgtLot').value=data.lotNo||'';
     G('mEqRgtExp').value=data.expiryDate||'';
     G('mEqRgtQty').value=data.quantity||'';
-    G('mEqRgtUnit').value=data.unit||'';
-    G('mEqRgtNotes').value=data.notes||'';
+    if(COMBOS['mEqRgtUnit'])COMBOS['mEqRgtUnit'].setValue(data.unit||'');
+    if(data.price!==null&&data.price!==undefined)G('mEqRgtPrice').value=data.price;
+    if(data.testCount!==null&&data.testCount!==undefined)G('mEqRgtTestCount').value=data.testCount;
+    if(COMBOS['mEqRgtVendor'])COMBOS['mEqRgtVendor'].setValue(data.vendor||'');
+    if(data.supportInfra!==null&&data.supportInfra!==undefined)G('mEqRgtInfra').value=data.supportInfra;
     G('modalEqRgtTitle').textContent='Edit Reagent';
   }else{ G('modalEqRgtTitle').textContent='Tambah Reagent'; }
+  eqRgtOnEqChange();
+  eqRgtCalc();
   opM('modalEqRgt');
 }
 function editEqRgt(id){ var r=eqRgtCache.find(function(x){return x.id===id;}); if(r) openEqRgtModal(r); }
 function saveEqRgt(){
-  var payload={id:G('mEqRgtID').value||null,equipmentId:G('mEqRgtEq').value,name:G('mEqRgtName').value,lotNo:G('mEqRgtLot').value,expiryDate:G('mEqRgtExp').value,quantity:G('mEqRgtQty').value,unit:G('mEqRgtUnit').value,notes:G('mEqRgtNotes').value};
+  var price=G('mEqRgtPrice')?G('mEqRgtPrice').value:'';
+  var tc=G('mEqRgtTestCount')?G('mEqRgtTestCount').value:'';
+  /* v9.62 — harga & jumlah tes harus diisi keduanya (atau keduanya kosong) */
+  if((price&&!tc)||(!price&&tc)){ toast('Harga Reagen dan Jumlah Tes harus diisi keduanya','warning'); return; }
+  var payload={id:G('mEqRgtID').value||null,equipmentId:G('mEqRgtEq').value,name:G('mEqRgtName').value,lotNo:G('mEqRgtLot').value,expiryDate:G('mEqRgtExp').value,quantity:G('mEqRgtQty').value,unit:COMBOS['mEqRgtUnit']?COMBOS['mEqRgtUnit'].getValue():'',notes:G('mEqRgtNotes').value,price:price,testCount:tc,vendor:COMBOS['mEqRgtVendor']?COMBOS['mEqRgtVendor'].getValue():'',supportInfra:G('mEqRgtInfra')?G('mEqRgtInfra').value:''};
   if(!payload.equipmentId){ toast('Pilih alat dulu','warning'); return; }
   if(!payload.name){ toast('Nama reagen wajib','warning'); return; }
   sl('Menyimpan reagen...');

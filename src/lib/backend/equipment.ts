@@ -1383,9 +1383,50 @@ export async function getEquipmentReagents(args: any[], session: SessionData | n
     quantity: r.quantity || "",
     unit: r.unit || "",
     notes: r.notes || "",
+    // v9.62 — kolom biaya & tarif reagen
+    ownershipStatus: r.ownershipStatus || "",
+    price: r.price ?? null,
+    testCount: r.testCount ?? null,
+    vendor: r.vendor || "",
+    costPerTest: r.costPerTest ?? null,
+    supportInfra: r.supportInfra ?? null,
+    recommendedTariff: r.recommendedTariff ?? null,
     ownerUsername: r.ownerUsername,
     createdDate: r.createdDate ? r.createdDate.toISOString() : null,
   }));
+}
+
+// v9.62 — parse angka opsional dari payload ("", null, undefined, bukan angka → null)
+function reagentOptNum(v: any): number | null {
+  if (v === null || v === undefined || v === "") return null;
+  const n = Number(v);
+  return isFinite(n) ? n : null;
+}
+
+// v9.62 — hitung otomatis cost/tes & rekomendasi tarif reagen.
+// Rumus (standar cost-plus — WHO/internasional & praktik tarif BLU nasional):
+//   cost/tes           = harga reagen ÷ jumlah tes
+//   prasarana/tes      = estimasi prasarana pendukung ÷ jumlah tes (0 bila kosong)
+//   unit cost          = cost/tes + prasarana/tes
+//   rekomendasi tarif  = unit cost × 1.25 (margin 25%), dibulatkan KE ATAS ke Rp100
+// Mengembalikan null bila harga/jumlah tes tidak valid (belum diisi).
+export function calcReagentTariff(
+  price: number | null,
+  testCount: number | null,
+  supportInfra: number | null
+): { costPerTest: number | null; recommendedTariff: number | null } {
+  const hasCost =
+    price !== null && testCount !== null && price >= 0 && testCount > 0;
+  const costPerTest = hasCost ? price! / testCount! : null;
+  const infraPerTest =
+    supportInfra !== null && supportInfra >= 0 && testCount !== null && testCount > 0
+      ? supportInfra / testCount
+      : 0;
+  const recommendedTariff =
+    costPerTest !== null
+      ? Math.ceil(((costPerTest + infraPerTest) * 1.25) / 100) * 100
+      : null;
+  return { costPerTest, recommendedTariff };
 }
 
 export async function saveEquipmentReagent(args: any[], session: SessionData | null) {
@@ -1404,6 +1445,23 @@ export async function saveEquipmentReagent(args: any[], session: SessionData | n
     return { ok: false, msg: "Akses ditolak" };
   }
 
+  // v9.62 — kolom biaya & tarif: harga/jumlah tes diisi KEDUANYA atau KEDUANYA kosong
+  const price = reagentOptNum(payload.price);
+  const testCount = reagentOptNum(payload.testCount);
+  const supportInfra = reagentOptNum(payload.supportInfra);
+  if (price !== null && price < 0) return { ok: false, msg: "Harga reagen tidak boleh negatif" };
+  if ((price !== null && testCount === null) || (price === null && testCount !== null)) {
+    return { ok: false, msg: "Harga Reagen dan Jumlah Tes harus diisi keduanya" };
+  }
+  if (price !== null && (testCount === null || testCount <= 0)) {
+    return { ok: false, msg: "Jumlah tes harus lebih dari 0" };
+  }
+  if (supportInfra !== null && supportInfra < 0) {
+    return { ok: false, msg: "Estimasi prasarana pendukung tidak boleh negatif" };
+  }
+  // cost/tes & rekomendasi tarif SELALU dihitung ulang server-side (tidak bisa diisi manual)
+  const { costPerTest, recommendedTariff } = calcReagentTariff(price, testCount, supportInfra);
+
   const data: any = {
     equipmentId: String(payload.equipmentId),
     name,
@@ -1412,6 +1470,14 @@ export async function saveEquipmentReagent(args: any[], session: SessionData | n
     quantity: payload.quantity || null,
     unit: payload.unit || null,
     notes: payload.notes || null,
+    // v9.62 — status kepemilikan otomatis mengikuti alat di Master Equipment
+    ownershipStatus: eq.ownershipStatus || null,
+    price,
+    testCount,
+    vendor: payload.vendor ? String(payload.vendor).trim() || null : null,
+    costPerTest,
+    supportInfra,
+    recommendedTariff,
     ownerUsername: owner,
   };
 
