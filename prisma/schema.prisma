@@ -844,8 +844,13 @@ model EquipmentReagent {
   testCount         Float?  // jumlah tes
   vendor            String? // asal vendor (dari submenu Vendors)
   costPerTest       Float?  // otomatis = harga reagen / jumlah tes
-  supportInfra      Float?  // estimasi prasarana pendukung (Rp)
+  supportInfra      Float?  // estimasi prasarana pendukung (Rp per tes — v9.63: dihitung langsung per tes, tidak dibagi jumlah tes)
   recommendedTariff Float?  // otomatis = unit cost × margin 25% (cost-plus), dibulatkan ke atas ke Rp100
+  // v9.63 — Komponen Biaya Tambahan (Operasional per tes) — diinput langsung per tes
+  bhpPerTest        Float?  // BHP (bahan habis pakai) per tes (Rp)
+  qcCalPerTest      Float?  // QC & Kalibrasi per tes (Rp)
+  sdmPerTest        Float?  // SDM/Jasa Pelayanan per tes (Rp)
+  overheadPerTest   Float?  // Overhead per tes (Rp)
   ownerUsername String
   createdDate   DateTime @default(now())
 

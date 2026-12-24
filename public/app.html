@@ -3600,8 +3600,9 @@ onclick="clM('modalRestore')">&times;</button></div><div class="modal-body"><div
 <div class="form-row form-row-3"><div class="form-group"><label>Expired</label><input type="date" id="mEqRgtExp"></div><div class="form-group"><label>Quantity</label><input type="text" id="mEqRgtQty"></div><div class="form-group"><label>Satuan</label><input type="text" id="mEqRgtUnit" placeholder="Pilih satuan..."><small style="color:var(--text-secondary);display:block;margin-top:4px"><i class="fas fa-magnifying-glass" style="margin-right:4px"></i>Ketik untuk mencari: Pack, Pcs, Vial, Botol, Set, Box, Liter, Drigen</small></div></div>
 <div class="form-row form-row-3"><div class="form-group"><label>Harga Reagen (Rp)</label><input type="number" id="mEqRgtPrice" min="0" step="any" inputmode="numeric" placeholder="0" oninput="eqRgtCalc()"></div><div class="form-group"><label>Jumlah Tes</label><input type="number" id="mEqRgtTestCount" min="1" step="1" inputmode="numeric" placeholder="0" oninput="eqRgtCalc()"></div><div class="form-group"><label>Cost/Tes</label><input type="text" id="mEqRgtCost" readonly title="Otomatis oleh sistem = Harga Reagen ÷ Jumlah Tes" placeholder="Otomatis" style="background:var(--bg-soft);font-weight:700;color:var(--primary)"><small style="color:var(--text-secondary);display:block;margin-top:4px"><i class="fas fa-calculator" style="margin-right:4px"></i>Otomatis = Harga Reagen ÷ Jumlah Tes</small></div></div>
 <div class="form-row form-row-2"><div class="form-group"><label>Asal Vendor</label><input type="text" id="mEqRgtVendor" placeholder="Pilih vendor..."><small style="color:var(--text-secondary);display:block;margin-top:4px"><i class="fas fa-sync" style="margin-right:4px"></i>Otomatis dari submenu Vendors</small></div><div class="form-group"><label>Status Kepemilikan</label><input type="text" id="mEqRgtOwn" readonly title="Otomatis sesuai Status Kepemilikan alat pada Master Equipment" placeholder="Otomatis dari alat" style="background:var(--bg-soft);font-weight:700;color:var(--primary)"></div></div>
-<div class="form-row form-row-2"><div class="form-group"><label>Estimasi Prasarana Pendukung (Rp)</label><input type="number" id="mEqRgtInfra" min="0" step="any" inputmode="numeric" placeholder="0" oninput="eqRgtCalc()"></div><div class="form-group"><label>Rekomendasi Tarif (Rp)</label><input type="text" id="mEqRgtTariff" readonly title="Otomatis oleh sistem = (Cost/Tes + Prasarana/Tes) + margin 25%, dibulatkan ke atas ke Rp100" placeholder="Otomatis" style="background:var(--bg-soft);font-weight:700;color:var(--success)"></div></div>
-<div style="background:var(--bg-soft);border-left:3px solid var(--primary);padding:8px 12px;border-radius:6px;font-size:.75rem;color:var(--text-secondary);line-height:1.6;margin-bottom:14px"><strong style="color:var(--primary)"><i class="fas fa-calculator" style="margin-right:4px"></i>Rumus Rekomendasi Tarif (otomatis oleh sistem):</strong> Cost/Tes = Harga Reagen ÷ Jumlah Tes &middot; Unit Cost = Cost/Tes + (Estimasi Prasarana ÷ Jumlah Tes) &middot; <strong>Rekomendasi Tarif = Unit Cost + margin 25%</strong> (standar cost-plus — WHO &amp; standar tarif nasional/internasional), dibulatkan ke atas ke ratusan (Rp100).</div>
+<div class="form-row form-row-2"><div class="form-group"><label>Estimasi Prasarana Pendukung (Rp)</label><input type="number" id="mEqRgtInfra" min="0" step="any" inputmode="numeric" placeholder="0" oninput="eqRgtCalc()"><small style="color:var(--text-secondary);display:block;margin-top:4px"><i class="fas fa-circle-info" style="margin-right:4px"></i>Nilai dihitung langsung per tes (tidak dibagi Jumlah Tes)</small></div><div class="form-group"><label>Rekomendasi Tarif (Rp)</label><input type="text" id="mEqRgtTariff" readonly title="Otomatis oleh sistem = (Cost/Tes + Prasarana + BHP + QC&Kalibrasi + SDM + Overhead) x margin 25%, dibulatkan ke atas ke Rp100" placeholder="Otomatis" style="background:var(--bg-soft);font-weight:700;color:var(--success)"></div></div>
+<div style="border:1px solid var(--border);border-radius:8px;padding:12px 12px 0;margin-bottom:14px;background:var(--bg-soft)"><div style="font-size:.78rem;font-weight:700;color:var(--primary);margin-bottom:10px"><i class="fas fa-plus-circle" style="margin-right:6px"></i>Komponen Biaya Tambahan (Operasional per tes)</div><div class="form-row form-row-2"><div class="form-group"><label>BHP per tes (Rp)</label><input type="number" id="mEqRgtBhp" min="0" step="any" inputmode="numeric" placeholder="0" oninput="eqRgtCalc()"></div><div class="form-group"><label>QC &amp; Kalibrasi per tes (Rp)</label><input type="number" id="mEqRgtQcCal" min="0" step="any" inputmode="numeric" placeholder="0" oninput="eqRgtCalc()"></div></div><div class="form-row form-row-2" style="margin-bottom:0"><div class="form-group"><label>SDM/Jasa Pelayanan per tes (Rp)</label><input type="number" id="mEqRgtSdm" min="0" step="any" inputmode="numeric" placeholder="0" oninput="eqRgtCalc()"></div><div class="form-group"><label>Overhead per tes (Rp)</label><input type="number" id="mEqRgtOverhead" min="0" step="any" inputmode="numeric" placeholder="0" oninput="eqRgtCalc()"></div></div></div>
+<div id="eqRgtCalcCard" style="border:1px solid var(--border);border-left:4px solid var(--success);border-radius:8px;padding:12px 14px;margin-bottom:14px"></div>
 <div class="form-group"><label>Catatan</label><textarea id="mEqRgtNotes" rows="2"></textarea></div>
 </div>
 <div class="modal-footer"><button class="btn btn-secondary" onclick="clM('modalEqRgt')">Batal</button><button class="btn btn-primary" onclick="saveEqRgt()"><i class="fas fa-save"></i> Simpan</button></div>
@@ -3932,6 +3933,25 @@ var PHRASES = {
   "Semua Satuan":"All Units","Semua Kepemilikan":"All Ownership",
   "Semua Status Expired":"All Expiry Status","Cari nama reagen...":"Search reagent name...","Cari lot no...":"Search lot no...",
   "Harga Reagen (Rp)":"Reagent Price (Rp)","Rekomendasi Tarif (Rp)":"Recommended Tariff (Rp)","Estimasi Prasarana Pendukung (Rp)":"Supporting Infrastructure Estimate (Rp)",
+  // v9.63 — Komponen Biaya Tambahan (Operasional per tes) + kartu rincian perhitungan rekomendasi tarif
+  "Komponen Biaya Tambahan (Operasional per tes)":"Additional Cost Components (Operational per test)",
+  "BHP per tes (Rp)":"Consumables (BHP) per test (Rp)",
+  "QC & Kalibrasi per tes (Rp)":"QC & Calibration per test (Rp)",
+  "SDM/Jasa Pelayanan per tes (Rp)":"HR/Service per test (Rp)",
+  "Overhead per tes (Rp)":"Overhead per test (Rp)",
+  "Nilai dihitung langsung per tes (tidak dibagi Jumlah Tes)":"Value is counted directly per test (not divided by Test Count)",
+  "Rincian Perhitungan Rekomendasi Tarif":"Recommended Tariff Calculation Details",
+  "Isi Harga Reagen dan Jumlah Tes untuk melihat rincian perhitungan rekomendasi tarif.":"Fill in Reagent Price and Test Count to see the recommended tariff calculation details.",
+  "Cost/Tes (Harga Reagen ÷ Jumlah Tes)":"Cost/Test (Reagent Price ÷ Test Count)",
+  "Estimasi Prasarana Pendukung (per tes)":"Supporting Infrastructure Estimate (per test)",
+  "BHP per tes":"Consumables (BHP) per test",
+  "QC & Kalibrasi per tes":"QC & Calibration per test",
+  "SDM/Jasa Pelayanan per tes":"HR/Service per test",
+  "Overhead per tes":"Overhead per test",
+  "Unit Cost per tes (subtotal)":"Unit Cost per test (subtotal)",
+  "Margin 25% (cost-plus WHO & standar tarif nasional)":"Margin 25% (WHO cost-plus & national tariff standard)",
+  "Rekomendasi Tarif (dibulatkan ke atas ke Rp100)":"Recommended Tariff (rounded up to Rp100)",
+  "Rekomendasi Tarif = Unit Cost per tes × margin 25% (standar cost-plus — WHO & standar tarif nasional/internasional), dibulatkan ke atas ke ratusan (Rp100).":"Recommended Tariff = Unit Cost per test × 25% margin (cost-plus standard — WHO & national/international tariff standards), rounded up to the nearest Rp100.",
   "Tambah Parameter":"Add Parameter","Tambah Lot":"Add Lot",
   "Tambah Metode":"Add Method","Tambah Satuan":"Add Unit","Tambah TEa":"Add TEa",
   "Tambah Master Parameter":"Add Master Parameter","Tambah Master Alat":"Add Master Equipment",
@@ -12010,26 +12030,55 @@ function eqRgtOnEqChange(){
   var e=eqCache.find(function(x){return x.id===id;});
   if(G('mEqRgtOwn'))G('mEqRgtOwn').value=(e&&e.ownershipStatus)?e.ownershipStatus:'';
 }
-/* v9.62 — Cost/Tes & Rekomendasi Tarif: live di form (readonly, tidak bisa diisi manual).
- * Rumus identik dgn server (calcReagentTariff): cost/tes=harga÷tes; unit cost=cost/tes+prasarana÷tes;
+/* v9.63 — Cost/Tes & Rekomendasi Tarif: live di form (readonly, tidak bisa diisi manual).
+ * Rumus identik dgn server (calcReagentTariff): cost/tes=harga÷tes; Estimasi Prasarana Pendukung
+ * dan 4 komponen biaya tambahan (BHP, QC&Kalibrasi, SDM/Jasa Pelayanan, Overhead) dihitung
+ * LANGSUNG per tes (tidak dibagi Jumlah Tes); unit cost=cost/tes+prasarana+komponen;
  * tarif=unit cost ×1.25 (margin 25% cost-plus WHO/nasional), ceil ke Rp100. Server hitung ulang saat simpan. */
+function eqRgtNum(id){var v=parseFloat(G(id)?G(id).value:'');return isFinite(v)&&v>=0?v:0;}
+/* v9.63 — kartu rincian perhitungan rekomendasi tarif (live, Tambah & Edit Reagent) */
+function eqRgtCalcCard(st){
+  var el=G('eqRgtCalcCard');
+  if(!el)return;
+  var row=function(lbl,val,cls){return '<div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:.8rem'+(cls?(';'+cls):'')+'"><span style="color:var(--text-secondary)">'+lbl+'</span><span style="font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right">'+val+'</span></div>';};
+  if(!st.ok){el.innerHTML='<div style="font-size:.8rem;color:var(--text-secondary);line-height:1.7"><strong style="color:var(--success);font-size:.85rem"><i class="fas fa-calculator" style="margin-right:6px"></i>Rincian Perhitungan Rekomendasi Tarif</strong><br>Isi Harga Reagen dan Jumlah Tes untuk melihat rincian perhitungan rekomendasi tarif.</div>';return;}
+  var html='<div style="font-size:.85rem;font-weight:700;color:var(--success);margin-bottom:6px"><i class="fas fa-calculator" style="margin-right:6px"></i>Rincian Perhitungan Rekomendasi Tarif</div>';
+  html+=row('Cost/Tes (Harga Reagen ÷ Jumlah Tes)',eqMoney(st.cost));
+  html+=row('Estimasi Prasarana Pendukung (per tes)',eqMoney(st.infra));
+  html+=row('BHP per tes',eqMoney(st.bhp));
+  html+=row('QC & Kalibrasi per tes',eqMoney(st.qc));
+  html+=row('SDM/Jasa Pelayanan per tes',eqMoney(st.sdm));
+  html+=row('Overhead per tes',eqMoney(st.ovh));
+  html+=row('Unit Cost per tes (subtotal)',eqMoney(st.unit),'border-top:1px dashed var(--border);margin-top:5px;padding-top:8px');
+  html+=row('Margin 25% (cost-plus WHO & standar tarif nasional)',eqMoney(st.margin));
+  html+=row('Rekomendasi Tarif (dibulatkan ke atas ke Rp100)',eqMoney(st.tarif),'border-top:1px solid var(--border);margin-top:5px;padding-top:8px;color:var(--success);font-size:.9rem');
+  html+='<div style="font-size:.68rem;color:var(--text-secondary);margin-top:8px;line-height:1.5">Rekomendasi Tarif = Unit Cost per tes × margin 25% (standar cost-plus — WHO & standar tarif nasional/internasional), dibulatkan ke atas ke ratusan (Rp100).</div>';
+  el.innerHTML=html;
+}
 function eqRgtCalc(){
   var price=parseFloat(G('mEqRgtPrice')?G('mEqRgtPrice').value:'');
   var tc=parseFloat(G('mEqRgtTestCount')?G('mEqRgtTestCount').value:'');
-  var infra=parseFloat(G('mEqRgtInfra')?G('mEqRgtInfra').value:'');
   var ok=isFinite(price)&&isFinite(tc)&&price>=0&&tc>0;
   var cost=ok?price/tc:null;
-  var infraPerTest=(ok&&isFinite(infra)&&infra>=0)?infra/tc:0;
-  var tarif=cost!==null?Math.ceil(((cost+infraPerTest)*1.25)/100)*100:null;
+  /* v9.63 — Estimasi Prasarana Pendukung & komponen biaya tambahan dihitung LANGSUNG per tes (tidak dibagi Jumlah Tes) */
+  var infra=ok?eqRgtNum('mEqRgtInfra'):0;
+  var bhp=ok?eqRgtNum('mEqRgtBhp'):0;
+  var qc=ok?eqRgtNum('mEqRgtQcCal'):0;
+  var sdm=ok?eqRgtNum('mEqRgtSdm'):0;
+  var ovh=ok?eqRgtNum('mEqRgtOverhead'):0;
+  var unit=cost!==null?cost+infra+bhp+qc+sdm+ovh:null;
+  var margin=unit!==null?unit*0.25:null;
+  var tarif=unit!==null?Math.ceil((unit*1.25)/100)*100:null;
   if(G('mEqRgtCost'))G('mEqRgtCost').value=cost!==null?eqMoney(cost):'';
   if(G('mEqRgtTariff'))G('mEqRgtTariff').value=tarif!==null?eqMoney(tarif):'';
+  eqRgtCalcCard({ok:ok,cost:cost,infra:infra,bhp:bhp,qc:qc,sdm:sdm,ovh:ovh,unit:unit,margin:margin,tarif:tarif});
 }
 function openEqRgtModal(data){
   eqPopulateEqSelects();
   eqRgtUnitRefresh();
   eqRgtVendorRefresh();
   if(!eqVndLoaded)eqVndEnsureLoaded(function(){eqRgtVendorRefresh();});
-  ['mEqRgtID','mEqRgtName','mEqRgtLot','mEqRgtExp','mEqRgtQty','mEqRgtPrice','mEqRgtTestCount','mEqRgtInfra','mEqRgtNotes'].forEach(function(id){ if(G(id)) G(id).value=''; });
+  ['mEqRgtID','mEqRgtName','mEqRgtLot','mEqRgtExp','mEqRgtQty','mEqRgtPrice','mEqRgtTestCount','mEqRgtInfra','mEqRgtBhp','mEqRgtQcCal','mEqRgtSdm','mEqRgtOverhead','mEqRgtNotes'].forEach(function(id){ if(G(id)) G(id).value=''; });
   eqComboClear('mEqRgtUnit');
   eqComboClear('mEqRgtVendor');
   if(G('mEqRgtCost'))G('mEqRgtCost').value='';
@@ -12047,6 +12096,11 @@ function openEqRgtModal(data){
     if(data.testCount!==null&&data.testCount!==undefined)G('mEqRgtTestCount').value=data.testCount;
     if(COMBOS['mEqRgtVendor'])COMBOS['mEqRgtVendor'].setValue(data.vendor||'');
     if(data.supportInfra!==null&&data.supportInfra!==undefined)G('mEqRgtInfra').value=data.supportInfra;
+    /* v9.63 — komponen biaya tambahan (per tes) dimuat saat Edit Reagent */
+    if(data.bhpPerTest!==null&&data.bhpPerTest!==undefined)G('mEqRgtBhp').value=data.bhpPerTest;
+    if(data.qcCalPerTest!==null&&data.qcCalPerTest!==undefined)G('mEqRgtQcCal').value=data.qcCalPerTest;
+    if(data.sdmPerTest!==null&&data.sdmPerTest!==undefined)G('mEqRgtSdm').value=data.sdmPerTest;
+    if(data.overheadPerTest!==null&&data.overheadPerTest!==undefined)G('mEqRgtOverhead').value=data.overheadPerTest;
     G('modalEqRgtTitle').textContent='Edit Reagent';
   }else{ G('modalEqRgtTitle').textContent='Tambah Reagent'; }
   eqRgtOnEqChange();
@@ -12059,7 +12113,7 @@ function saveEqRgt(){
   var tc=G('mEqRgtTestCount')?G('mEqRgtTestCount').value:'';
   /* v9.62 — harga & jumlah tes harus diisi keduanya (atau keduanya kosong) */
   if((price&&!tc)||(!price&&tc)){ toast('Harga Reagen dan Jumlah Tes harus diisi keduanya','warning'); return; }
-  var payload={id:G('mEqRgtID').value||null,equipmentId:G('mEqRgtEq').value,name:G('mEqRgtName').value,lotNo:G('mEqRgtLot').value,expiryDate:G('mEqRgtExp').value,quantity:G('mEqRgtQty').value,unit:COMBOS['mEqRgtUnit']?COMBOS['mEqRgtUnit'].getValue():'',notes:G('mEqRgtNotes').value,price:price,testCount:tc,vendor:COMBOS['mEqRgtVendor']?COMBOS['mEqRgtVendor'].getValue():'',supportInfra:G('mEqRgtInfra')?G('mEqRgtInfra').value:''};
+  var payload={id:G('mEqRgtID').value||null,equipmentId:G('mEqRgtEq').value,name:G('mEqRgtName').value,lotNo:G('mEqRgtLot').value,expiryDate:G('mEqRgtExp').value,quantity:G('mEqRgtQty').value,unit:COMBOS['mEqRgtUnit']?COMBOS['mEqRgtUnit'].getValue():'',notes:G('mEqRgtNotes').value,price:price,testCount:tc,vendor:COMBOS['mEqRgtVendor']?COMBOS['mEqRgtVendor'].getValue():'',supportInfra:G('mEqRgtInfra')?G('mEqRgtInfra').value:'',bhpPerTest:G('mEqRgtBhp')?G('mEqRgtBhp').value:'',qcCalPerTest:G('mEqRgtQcCal')?G('mEqRgtQcCal').value:'',sdmPerTest:G('mEqRgtSdm')?G('mEqRgtSdm').value:'',overheadPerTest:G('mEqRgtOverhead')?G('mEqRgtOverhead').value:''};
   if(!payload.equipmentId){ toast('Pilih alat dulu','warning'); return; }
   if(!payload.name){ toast('Nama reagen wajib','warning'); return; }
   sl('Menyimpan reagen...');

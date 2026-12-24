@@ -1391,6 +1391,11 @@ export async function getEquipmentReagents(args: any[], session: SessionData | n
     costPerTest: r.costPerTest ?? null,
     supportInfra: r.supportInfra ?? null,
     recommendedTariff: r.recommendedTariff ?? null,
+    // v9.63 — Komponen Biaya Tambahan (Operasional per tes)
+    bhpPerTest: r.bhpPerTest ?? null,
+    qcCalPerTest: r.qcCalPerTest ?? null,
+    sdmPerTest: r.sdmPerTest ?? null,
+    overheadPerTest: r.overheadPerTest ?? null,
     ownerUsername: r.ownerUsername,
     createdDate: r.createdDate ? r.createdDate.toISOString() : null,
   }));
@@ -1403,30 +1408,41 @@ function reagentOptNum(v: any): number | null {
   return isFinite(n) ? n : null;
 }
 
-// v9.62 — hitung otomatis cost/tes & rekomendasi tarif reagen.
-// Rumus (standar cost-plus — WHO/internasional & praktik tarif BLU nasional):
+// v9.62/v9.63 — hitung otomatis cost/tes & rekomendasi tarif reagen.
+// Rumus (standar cost-plus — WHO "unit costing"/tarif kesehatan internasional & praktik tarif
+// pelayanan kesehatan nasional, margin cost-plus 25%):
 //   cost/tes           = harga reagen ÷ jumlah tes
-//   prasarana/tes      = estimasi prasarana pendukung ÷ jumlah tes (0 bila kosong)
-//   unit cost          = cost/tes + prasarana/tes
+//   prasarana/tes      = estimasi prasarana pendukung — INPUT SUDAH PER TES (v9.63: TIDAK dibagi jumlah tes)
+//   komponen tambahan  = BHP/tes + QC&Kalibrasi/tes + SDM/Jasa Pelayanan/tes + Overhead/tes (input langsung per tes)
+//   unit cost          = cost/tes + prasarana/tes + komponen tambahan
 //   rekomendasi tarif  = unit cost × 1.25 (margin 25%), dibulatkan KE ATAS ke Rp100
 // Mengembalikan null bila harga/jumlah tes tidak valid (belum diisi).
 export function calcReagentTariff(
   price: number | null,
   testCount: number | null,
-  supportInfra: number | null
-): { costPerTest: number | null; recommendedTariff: number | null } {
+  supportInfra: number | null,
+  bhpPerTest?: number | null,
+  qcCalPerTest?: number | null,
+  sdmPerTest?: number | null,
+  overheadPerTest?: number | null
+): { costPerTest: number | null; unitCost: number | null; recommendedTariff: number | null } {
   const hasCost =
     price !== null && testCount !== null && price >= 0 && testCount > 0;
   const costPerTest = hasCost ? price! / testCount! : null;
+  // v9.63 — estimasi prasarana pendukung dihitung LANGSUNG per tes (tidak dibagi jumlah tes)
   const infraPerTest =
-    supportInfra !== null && supportInfra >= 0 && testCount !== null && testCount > 0
-      ? supportInfra / testCount
-      : 0;
-  const recommendedTariff =
+    supportInfra !== null && supportInfra >= 0 ? supportInfra : 0;
+  const bhp = bhpPerTest !== null && bhpPerTest !== undefined && bhpPerTest >= 0 ? bhpPerTest : 0;
+  const qcCal = qcCalPerTest !== null && qcCalPerTest !== undefined && qcCalPerTest >= 0 ? qcCalPerTest : 0;
+  const sdm = sdmPerTest !== null && sdmPerTest !== undefined && sdmPerTest >= 0 ? sdmPerTest : 0;
+  const overhead = overheadPerTest !== null && overheadPerTest !== undefined && overheadPerTest >= 0 ? overheadPerTest : 0;
+  const unitCost =
     costPerTest !== null
-      ? Math.ceil(((costPerTest + infraPerTest) * 1.25) / 100) * 100
+      ? costPerTest + infraPerTest + bhp + qcCal + sdm + overhead
       : null;
-  return { costPerTest, recommendedTariff };
+  const recommendedTariff =
+    unitCost !== null ? Math.ceil((unitCost * 1.25) / 100) * 100 : null;
+  return { costPerTest, unitCost, recommendedTariff };
 }
 
 export async function saveEquipmentReagent(args: any[], session: SessionData | null) {
@@ -1459,8 +1475,33 @@ export async function saveEquipmentReagent(args: any[], session: SessionData | n
   if (supportInfra !== null && supportInfra < 0) {
     return { ok: false, msg: "Estimasi prasarana pendukung tidak boleh negatif" };
   }
+  // v9.63 — Komponen Biaya Tambahan (Operasional per tes): BHP, QC & Kalibrasi, SDM/Jasa Pelayanan, Overhead
+  const bhpPerTest = reagentOptNum(payload.bhpPerTest);
+  const qcCalPerTest = reagentOptNum(payload.qcCalPerTest);
+  const sdmPerTest = reagentOptNum(payload.sdmPerTest);
+  const overheadPerTest = reagentOptNum(payload.overheadPerTest);
+  if (bhpPerTest !== null && bhpPerTest < 0) {
+    return { ok: false, msg: "BHP per tes tidak boleh negatif" };
+  }
+  if (qcCalPerTest !== null && qcCalPerTest < 0) {
+    return { ok: false, msg: "QC & Kalibrasi per tes tidak boleh negatif" };
+  }
+  if (sdmPerTest !== null && sdmPerTest < 0) {
+    return { ok: false, msg: "SDM/Jasa Pelayanan per tes tidak boleh negatif" };
+  }
+  if (overheadPerTest !== null && overheadPerTest < 0) {
+    return { ok: false, msg: "Overhead per tes tidak boleh negatif" };
+  }
   // cost/tes & rekomendasi tarif SELALU dihitung ulang server-side (tidak bisa diisi manual)
-  const { costPerTest, recommendedTariff } = calcReagentTariff(price, testCount, supportInfra);
+  const { costPerTest, recommendedTariff } = calcReagentTariff(
+    price,
+    testCount,
+    supportInfra,
+    bhpPerTest,
+    qcCalPerTest,
+    sdmPerTest,
+    overheadPerTest
+  );
 
   const data: any = {
     equipmentId: String(payload.equipmentId),
@@ -1478,6 +1519,11 @@ export async function saveEquipmentReagent(args: any[], session: SessionData | n
     costPerTest,
     supportInfra,
     recommendedTariff,
+    // v9.63 — Komponen Biaya Tambahan (Operasional per tes)
+    bhpPerTest,
+    qcCalPerTest,
+    sdmPerTest,
+    overheadPerTest,
     ownerUsername: owner,
   };
 
