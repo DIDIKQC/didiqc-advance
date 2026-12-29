@@ -475,17 +475,23 @@ export async function pgAnalisa(args: any[], session: SessionData | null) {
 
 // ------------------------------------------------------------
 // pgKirim — kirim laporan ke akun terpilih (superadmin)
-// args[0] = { title, filter, rows, analisa, recipients[], zrows? }
+// args[0] = { title, filter, rows, analisa, recipients[], zrows?, ownOnly? }
 // Snapshot lengkap disimpan di payloadJson; database penerima hanya
 // referensi (tanpa duplikasi isi laporan).
 // v9.43 — zrows opsional: rekap Z-score ISO 13528 (PG Z-score IQC)
 // disertakan di payload bila dikirim dari submenu tsb; laporan dari
 // submenu lain tidak berubah (tanpa zrows).
+// v9.64 — ownOnly opsional (Mode Privat, checkbox pada form "Kirim Laporan
+// PG Z-score IQC"): bila true, penerima HANYA menerima & melihat hasil
+// akunnya sendiri — TIDAK menerima hasil akun lain, termasuk tidak dalam
+// format Peer 1, Peer 2, dst. (pgInboxReport memfilter per penerima).
+// Laporan mode lain tidak berubah.
 // ------------------------------------------------------------
 export async function pgKirim(args: any[], session: SessionData | null) {
   if (!isRealSuperadmin(session)) return deny();
   try {
     const p = args[0] || {};
+    const ownOnly = !!p.ownOnly;
     const rows: PgRow[] = Array.isArray(p.rows) ? p.rows : [];
     const analisa = p.analisa || null;
     const filter = p.filter || {};
@@ -506,10 +512,11 @@ export async function pgKirim(args: any[], session: SessionData | null) {
       periode: (filter.startDate || "awal") + " s/d " + (filter.endDate || "sekarang"),
       penerima: valid.length,
       denganAnalisa: !!analisa,
+      privat: ownOnly, // v9.64 — penanda Mode Privat utk daftar terkirim & inbox
     };
 
     const id = genId("PGR");
-    const payload: any = { rows, analisa };
+    const payload: any = { rows, analisa, ownOnly };
     if (Array.isArray(p.zrows) && p.zrows.length) payload.zrows = p.zrows;
     await db.pgReport.create({
       data: {
@@ -652,6 +659,12 @@ export async function pgInbox(args: any[], session: SessionData | null) {
 // akun tetap tampil; hanya akun sendiri yang terlihat namanya.
 // Membuka laporan menandai readAt (blink berhenti).
 // args[0] = id
+// v9.64 — Mode Privat (payload.ownOnly, dikirim dari "Kirim Laporan PG
+// Z-score IQC" dgn checkbox Mode Privat): penerima hanya menerima & melihat
+// hasil akunnya sendiri — rows/zrows difilter per akun penerima, TANPA
+// baris akun lain (tidak ada Peer 1, Peer 2, dst.), dan analisa didegradasi
+// menjadi versi per-akun-sendiri (ownOnlyAnalisa). Preview superadmin
+// (isSuperadminPreview) tetap melihat snapshot lengkap.
 // ------------------------------------------------------------
 export async function pgInboxReport(args: any[], session: SessionData | null) {
   if (!session) return { ok: false, msg: "Unauthorized" };
@@ -666,6 +679,30 @@ export async function pgInboxReport(args: any[], session: SessionData | null) {
     if (!asRecipient && !isSA) return { ok: false, msg: "Akses ditolak — Anda bukan penerima laporan ini" };
 
     const payload = safeParse(r.payloadJson) || {};
+    const saPreview = isSA && !asRecipient;
+    // v9.64 — Mode Privat: penerima hanya melihat hasil akunnya sendiri
+    if (payload.ownOnly && !saPreview) {
+      const ownRows = (Array.isArray(payload.rows) ? (payload.rows as PgRow[]) : [])
+        .filter((x) => x.account === me)
+        .map((x) => ({ ...x, account: x.account + " (Anda)", isOwn: true }));
+      const ownZrows = Array.isArray(payload.zrows)
+        ? (payload.zrows as any[]).filter((z) => z.account === me).map((z) => ({ ...z, account: z.account + " (Anda)", isOwn: true }))
+        : [];
+      if (asRecipient && !asRecipient.readAt) {
+        await db.pgReportRecipient.update({ where: { id: asRecipient.id }, data: { readAt: new Date() } });
+      }
+      return {
+        ok: true,
+        report: { id: r.id, title: r.title, sentAt: r.sentAt ? r.sentAt.toISOString() : null, active: r.active },
+        filter: safeParse(r.filtersJson),
+        rows: ownRows,
+        zrows: ownZrows,
+        analisa: ownOnlyAnalisa(payload.analisa, me, ownZrows),
+        me,
+        isSuperadminPreview: false,
+        ownOnly: true, // v9.64 — penanda utk sub-judul & badge di frontend
+      };
+    }
     const rows: PgRow[] = payload.rows || [];
     // Anonimisasi: akun lain → Peer 1..N (urut abjad, stabil)
     const others = Array.from(new Set(rows.map((x) => x.account))).filter((a) => a !== me).sort((a, b) => a.localeCompare(b));
@@ -703,6 +740,81 @@ export async function pgInboxReport(args: any[], session: SessionData | null) {
   } catch (e: any) {
     return { ok: false, msg: e?.message || String(e) };
   }
+}
+
+// v9.64 — ownOnlyAnalisa: degradasi analisa utk Mode Privat (payload.ownOnly).
+// Penerima hanya melihat hasil akunnya sendiri: distribusi dihitung ulang
+// dari baris milik sendiri saja, perAccount hanya akun sendiri, perParameter
+// (rentang Z antar akun) DIHAPUS, dan teks interpretasi/analisa/capa ditulis
+// ulang berbasis hasil akun sendiri — tanpa nama/hasil akun lain, tanpa
+// label Peer. Bila analisa bukan kind 'zscore' (tidak dikirim dari PG
+// Z-score IQC) → null (analisa antar-akun tidak boleh bocor).
+function ownOnlyAnalisa(a: any, me: string, ownZrows: any[]): any {
+  if (!a || a.analisaKind !== "zscore") return null;
+  const distOf = (pick: (z: any) => any) => {
+    const d = { memuaskan: 0, perluPerhatian: 0, tidakMemuaskan: 0, tidakDianalisa: 0 };
+    ownZrows.forEach((z) => {
+      const g = pick(z);
+      if (!g || g.z === null || g.z === undefined) d.tidakDianalisa++;
+      else if (g.kategori === "OK") d.memuaskan++;
+      else if (g.kategori === "Warning") d.perluPerhatian++;
+      else d.tidakMemuaskan++;
+    });
+    return d;
+  };
+  const dP = distOf((z) => z.gPeserta);
+  const dM = distOf((z) => z.gMetode);
+  const dA = distOf((z) => z.gAlat);
+  const ownAcc = Array.isArray(a.perAccount)
+    ? a.perAccount.filter((p: any) => p.account === me).map((p: any) => ({ ...p, account: me + " (Anda)" }))
+    : [];
+  const interpretasi: string[] = [
+    "Mode privat — laporan hanya memuat hasil akun Anda sendiri; hasil akun lain tidak disertakan.",
+    `Hasil akun Anda: ${ownZrows.length} kombinasi level QC — ${dP.memuaskan} memuaskan (|Z| ≤ 2), ${dP.perluPerhatian} perlu perhatian (2 < |Z| < 3), ${dP.tidakMemuaskan} tidak memuaskan (|Z| ≥ 3), ${dP.tidakDianalisa} tidak dianalisa (diukur terhadap target konsensus PME).`,
+  ];
+  const analisaArr: string[] = [];
+  const act = ownZrows.filter((z) => z.gPeserta && z.gPeserta.kategori === "Action");
+  const warn = ownZrows.filter((z) => z.gPeserta && z.gPeserta.kategori === "Warning");
+  act.forEach((z) => {
+    analisaArr.push(
+      `${z.parameter} ${z.level} (Lot ${z.noLot || "-"}): Z ${z.gPeserta.z} (|Z| ≥ 3, tidak memuaskan), Bias% ${z.gPeserta.biasPct === null || z.gPeserta.biasPct === undefined ? "-" : z.gPeserta.biasPct}, target/SDPA ${z.gPeserta.target}/${z.gPeserta.sdpa} (n ${z.gPeserta.n}) — perlu investigasi root cause & kalibrasi ulang.`
+    );
+  });
+  warn.forEach((z) => {
+    analisaArr.push(`${z.parameter} ${z.level} (Lot ${z.noLot || "-"}): Z ${z.gPeserta.z} (zona warning 2 < |Z| < 3) — masih dapat diterima, perlu dipantau pada sisi keselamatan.`);
+  });
+  const tolak = ownZrows.filter(
+    (z) => z.gPeserta && z.gPeserta.biasPct !== null && z.gPeserta.biasPct !== undefined && z.tea !== null && z.tea > 0 && Math.abs(z.gPeserta.biasPct) > z.tea / 2
+  );
+  if (tolak.length)
+    analisaArr.push(
+      `Bias% DITOLAK (> ½ TEa — melebihi batas maksimal penerimaan PME): ${tolak
+        .map((z) => `${z.parameter} ${z.level} (Bias% ${z.gPeserta.biasPct}; TEa ${z.tea}%)`)
+        .join("; ")}. Bias di atas ½ TEa menandakan pergeseran sistematis yang tidak dapat diterima — kalibrasi ulang wajib dilakukan.`
+    );
+  if (!act.length && !warn.length)
+    analisaArr.push("Seluruh hasil akun Anda yang dianalisa berada pada zona memuaskan (|Z| ≤ 2) terhadap Seluruh Peserta, Kelompok Metode, dan Kelompok Alat.");
+  const capa: string[] = [];
+  if (act.length)
+    capa.push(
+      `SEGERA (prioritas 1): hentikan sementara pelaporan hasil pada parameter ${Array.from(new Set(act.map((z) => z.parameter))).join(", ")} — lakukan kalibrasi ulang terhadap nilai target lot, investigasi root cause (reagen/kalibrator, kondisi alat), dan verifikasi ulang dengan QC sebelum hasil dirilis.`
+    );
+  if (warn.length && !act.length)
+    capa.push("PERBAIKAN (prioritas 2): terapkan Westgard multi-rule (1-3s/2-2s/R-4s/4-1s), tingkatkan frekuensi QC, dan tinjau penetapan mean target lot hingga kembali ke zona memuaskan (|Z| ≤ 2).");
+  if (tolak.length)
+    capa.push("KALIBRASI (Bias% ditolak): |Bias%| melebihi ½ TEa pada sebagian hasil — kalibrasi ulang terhadap target konsensus, verifikasi kurva kalibrasi/reagen, lalu evaluasi ulang sebelum hasil kembali diterima.");
+  if (!act.length && !warn.length && !tolak.length) capa.push("PERTAHANKAN: seluruh hasil akun Anda memuaskan — dokumentasikan sebagai praktik baik.");
+  capa.push("PREVENTIF: pantau grafik Levey-Jennings QC harian, verifikasi setiap pergantian lot reagen/kalibrator dengan QC before-use, dan gunakan target konsensus PME sebagai pembanding reguler.");
+  return {
+    analisaKind: "zscore",
+    distribusi: { peserta: dP, metode: dM, alat: dA },
+    perAccount: ownAcc,
+    perParameter: [], // rentang Z antar akun tidak disertakan pada Mode Privat
+    interpretasi,
+    analisa: analisaArr,
+    capa,
+    dibuatPada: new Date().toISOString(),
+  };
 }
 
 function anonymizeAnalisa(a: any, me: string, labelMap: Map<string, string>, rows: PgRow[]): any {
