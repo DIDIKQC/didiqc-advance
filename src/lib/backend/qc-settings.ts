@@ -115,6 +115,60 @@ export async function getWestgardEnabledRules(
 }
 
 // ============================================================
+// v9.65 — Tampilan kolom "Kinerja" & "Kinerja Sigma" (superadmin, menu
+// Pengaturan) pada 4 tabel: Statistik QC (Grafik & Analisis), Statistik
+// (Laporan), Rekap Statistik (Tabulasi Rekap), Rekap Statistik QC Semua
+// Akun (Tabulasi QC Analisis).
+//   kunci global  : "kinerja_cols"                → nilai "show" | "hide"
+//   kunci per-akun: "kinerja_cols_user_<username>" (pola v9.45 Westgard)
+// Resolusi: override per-akun (bila ada) → setting global → "show"
+// (default — perilaku lama, kolom tetap tampil, aman kompatibilitas).
+// ============================================================
+export const KINERJA_COLS_KEY = "kinerja_cols";
+// v9.65 — kunci override per-akun: kinerja_cols_user_<username lowercase>
+export const KINERJA_COLS_USER_PREFIX = "kinerja_cols_user_";
+
+export function kinerjaUserSettingsKey(username: string): string {
+  return KINERJA_COLS_USER_PREFIX + String(username || "").trim().toLowerCase();
+}
+
+// Parse nilai setting kinerja_cols → "show" | "hide" | null (tidak valid).
+export function parseKinerjaColsSetting(
+  raw: string | null | undefined
+): "show" | "hide" | null {
+  const s = String(raw ?? "").trim().toLowerCase();
+  if (s === "hide") return "hide";
+  if (s === "show") return "show";
+  return null;
+}
+
+// Nilai tampilan kolom Kinerja & Kinerja Sigma untuk suatu akun —
+// resolusi berjenjang (pola getWestgardEnabledRules):
+//   1) override per-akun (kunci kinerja_cols_user_<username>, bila ada)
+//   2) setting global    (kunci kinerja_cols — berlaku semua akun)
+//   3) "show"            (default — kolom tampil, perilaku lama)
+export async function resolveKinerjaCols(
+  username?: string | null
+): Promise<"show" | "hide"> {
+  try {
+    const uname = String(username || "").trim().toLowerCase();
+    if (uname) {
+      const uRow = await db.settings.findUnique({
+        where: { key: kinerjaUserSettingsKey(uname) },
+      });
+      const parsed = parseKinerjaColsSetting(uRow?.value);
+      if (parsed) return parsed;
+    }
+    const row = await db.settings.findUnique({
+      where: { key: KINERJA_COLS_KEY },
+    });
+    return parseKinerjaColsSetting(row?.value) || "show";
+  } catch {
+    return "show";
+  }
+}
+
+// ============================================================
 // filterViolationsByEnabledRules — saring pelanggaran Westgard menurut
 // ceklis superadmin (pure).
 //

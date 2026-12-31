@@ -3110,6 +3110,29 @@ Simpan</button>
 </div>
 <small style="color:var(--text-secondary);display:block;margin-top:8px"><i class="fas fa-info-circle"></i> Rumus aktif saat ini: <strong id="sdIkActiveLabel">—</strong>. Berlaku otomatis untuk semua akun pada form TambahLot; kolom SDL tetap dapat diisi manual kapan pun — pengisian manual tidak ditimpa.</small>
 </div>
+<hr style="margin:24px 0">
+<!-- v9.65 — Tampilan kolom Kinerja & Kinerja Sigma (superadmin, cakupan
+     Semua Akun / akun tertentu): mengatur tampil kolom atau tidaknya kolom
+     "Kinerja" & "Kinerja Sigma" pada 4 tabel: Statistik QC (Grafik &
+     Analisis), Statistik (Laporan), Rekap Statistik (Tabulasi Rekap), dan
+     Rekap Statistik QC Semua Akun (Tabulasi QC Analisis). -->
+<h4><i class="fas fa-table-columns" style="color:var(--primary)"></i> Kolom Kinerja &amp; Kinerja Sigma (4 Tabel Statistik)</h4>
+<div class="form-group" style="max-width:900px">
+<label>Atur tampilan kolom &quot;Kinerja&quot; dan &quot;Kinerja Sigma&quot; pada tabel Statistik QC (Grafik &amp; Analisis), tabel Statistik (Laporan), tabel Rekap Statistik (Tabulasi Rekap), dan tabel Rekap Statistik QC Semua Akun (Tabulasi QC Analisis)</label>
+<div style="max-width:420px;margin-top:10px">
+<label style="font-weight:600"><i class="fas fa-users-cog"></i> Cakupan Akun</label>
+<select id="kinScopeSelect" style="width:100%" onchange="kinScopeChange()"></select>
+<small style="color:var(--text-secondary);display:block;margin-top:4px">Pilih <strong>Semua Akun</strong> agar pengaturan berlaku global, atau pilih <strong>satu akun</strong> untuk pengaturan khusus akun tersebut. Akun tanpa pengaturan khusus otomatis mengikuti pengaturan Semua Akun.</small>
+</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+<button type="button" class="btn btn-outline btn-sm kinerja-cols-btn" id="kinBtnShow" onclick="saveKinerjaColsAction('show')"><i class="fas fa-eye"></i> a. Ditampilkan (kolom Kinerja &amp; Kinerja Sigma tampil)</button>
+<button type="button" class="btn btn-outline btn-sm kinerja-cols-btn" id="kinBtnHide" onclick="saveKinerjaColsAction('hide')"><i class="fas fa-eye-slash"></i> b. Tidak ditampilkan (kolom disembunyikan)</button>
+</div>
+<small style="color:var(--text-secondary);display:block;margin-top:8px"><i class="fas fa-info-circle"></i> Pengaturan aktif saat ini: <strong id="kinActiveLabel">—</strong>. Kolom disembunyikan = interpretasi kinerja pada kolom tersebut tidak ditampilkan pada tabel sesuai cakupan akun yang dipilih.</small>
+<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+<button class="btn btn-warning btn-sm" id="kinFollowGlobalBtn" style="display:none" onclick="kinFollowGlobalAction()"><i class="fas fa-undo"></i> Ikuti Semua Akun (hapus khusus akun ini)</button>
+</div>
+</div>
 </div>
 <h4 style="margin:16px 0 8px"><i class="fas fa-palette"></i> Pengaturan Form Login (Kiri)</h4>
 <div class="form-row form-row-3">
@@ -7076,7 +7099,8 @@ function renderSigmaInfoBox(r){var sigma=r.smallestSigma;var html='<h4><i class=
 function sigmaNRDetail(sigma){var v,m;var maksud='N = jumlah pengukuran QC dalam satu run (semua level kontrol dijumlahkan); R = jumlah run berturut-turut tempat aturan Westgard dievaluasi (1 run = satu rangkaian analisis sekaligus sampel pasien).';if(sigma===null||sigma===undefined||sigma===''||isNaN(parseFloat(sigma))){v='N/A';m='Sigma tidak tersedia (semua aturan aktif) — tidak ada rekomendasi N/R standar; gunakan jumlah QC dan run sesuai pengaturan manual saat ini.';}else{var s=parseFloat(sigma);if(s>=6){v='N = 2, R = 1';m='Standar Westgard σ≥6 (World Class): 1-3s cukup dengan N=2, R=1 — QC paling efisien, error terdeteksi cepat.';}else if(s>=4){v='N = 2, R = 2';m='Standar Westgard σ4–6 (High Quality): N=2, R=2 (total 4 QC) — aturan 1-3s, 2-2s, R-4s dievaluasi lintas 2 run.';}else if(s>=3){v='N = 4, R = 2';m='Standar Westgard σ3–4 (Low Quality): N=4, R=2 (total 8 QC) — ditambah aturan 4-1s untuk deteksi dini error sistematis.';}else{v='N = 6, R = 2';m='Standar Westgard σ<3 (Unreliable): N=6, R=2 (total 12 QC) — multirule penuh (6x, 7x, 8x, 10x) menahan risiko error; perbaikan presisi/metode diperlukan.';}}return '<strong>'+v+'</strong><br><span style="font-size:.78rem;color:var(--text-secondary);line-height:1.5">'+maksud+'</span><br><span style="font-size:.78rem;color:var(--text-secondary);line-height:1.5">'+m+'</span>';}
 function renderInterpSigmaBased(r){var sigma=r.smallestSigma;var html='<table style="width:100%;font-size:.88rem"><thead style="background:var(--bg-soft)"><tr><th>Aspek</th><th>Detail</th></tr></thead><tbody>';html+='<tr><td><strong>Sumber</strong></td><td>'+escH(r.sigmaSource)+'</td></tr>';html+='<tr><td><strong>SigmaTerkecil</strong></td><td class="'+sigmaClass(sigma)+'" style="font-size:1.1rem;font-weight:800">'+(sigma!==null?sigma+'('+sigmaLabel(sigma)+')':'N/A')+'</td></tr>';html+='<tr><td><strong>Mode</strong></td><td>'+escH(r.activeRulesMode||'-')+'</td></tr>';html+='<tr><td><strong>AturanAktif</strong></td><td>';(r.activeRules||[]).forEach(function(rule){html+='<code style="background:var(--bg-soft);padding:3px 9px;border-radius:5px;margin-right:4px;color:var(--primary-dark);font-weight:600">'+rule+'</code>';});html+='</td></tr>';html+='<tr><td><strong>Jumlah QC (N) dan Rule (R)</strong></td><td>'+sigmaNRDetail(sigma)+'</td></tr></tbody></table>';G('interpSigmaBasedBody').innerHTML=html;}
 function drawSigmaMetricChart(stats){destroyChart('sigmaMetric');var labels=[],values=[],bgColors=[];['L1','L2','L3'].forEach(function(lv){if(!stats[lv])return;labels.push(lv);values.push(stats[lv].sigma);bgColors.push(sigmaColor(stats[lv].sigma));});if(!labels.length)return;chartInstances.sigmaMetric=new Chart(G('chartSigmaMetric').getContext('2d'),{type:'bar',data:{labels:labels,datasets:[{label:'Sigma',data:values,backgroundColor:bgColors,borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{annotation:{annotations:{line6:{type:'line',yMin:6,yMax:6,borderColor:'#047857',borderDash:[5,5],label:{display:true,content:'6σ',position:'end'}},line3:{type:'line',yMin:3,yMax:3,borderColor:'#f59e0b',borderDash:[5,5],label:{display:true,content:'3σ',position:'end'}}}}},scales:{y:{beginAtZero:true,title:{display:true,text:'Sigma'}}}}});}
-function renderGrafStats(stats){var html='<div class="table-wrap"><table><thead><tr><th>Lvl</th><th>N</th><th>Mean</th><th>SD</th><th>CV%</th><th>Bias%</th><th>TE%</th><th>TEa</th><th>Unc</th><th>σ</th><th>Kinerja</th></tr></thead><tbody>';['L1','L2','L3'].forEach(function(lv){var s=stats[lv];if(!s)return;html+='<tr><td>'+lv+'</td><td>'+s.n+'</td><td>'+round(s.mean,4)+'</td><td>'+round(s.sd,4)+'</td><td>'+round(s.cv)+'</td><td>'+round(s.bias)+'</td><td>'+round(s.te)+'</td><td>'+(s.tea!==null&&s.tea!==undefined?round(s.tea,2):'-')+'</td><td>'+round(s.unc,4)+'</td><td class="'+sigmaClass(s.sigma)+'">'+round(s.sigma)+'</td><td class="'+sigmaClass(s.sigma)+'">'+sigmaLabel(s.sigma)+'</td></tr>';});html+='</tbody></table></div>';G('grafStatsBody').innerHTML=html;}
+/* v9.65 — kolom "Kinerja" mengikuti pengaturan Pengaturan (kinerja_cols, default tampil) */
+function renderGrafStats(stats){var sk=kinerjaColsShow();var html='<div class="table-wrap"><table><thead><tr><th>Lvl</th><th>N</th><th>Mean</th><th>SD</th><th>CV%</th><th>Bias%</th><th>TE%</th><th>TEa</th><th>Unc</th><th>σ</th>'+(sk?'<th>Kinerja</th>':'')+'</tr></thead><tbody>';['L1','L2','L3'].forEach(function(lv){var s=stats[lv];if(!s)return;html+='<tr><td>'+lv+'</td><td>'+s.n+'</td><td>'+round(s.mean,4)+'</td><td>'+round(s.sd,4)+'</td><td>'+round(s.cv)+'</td><td>'+round(s.bias)+'</td><td>'+round(s.te)+'</td><td>'+(s.tea!==null&&s.tea!==undefined?round(s.tea,2):'-')+'</td><td>'+round(s.unc,4)+'</td><td class="'+sigmaClass(s.sigma)+'">'+round(s.sigma)+'</td>'+(sk?'<td class="'+sigmaClass(s.sigma)+'">'+sigmaLabel(s.sigma)+'</td>':'')+'</tr>';});html+='</tbody></table></div>';G('grafStatsBody').innerHTML=html;}
 // 🆕 Penjelasan & Interpretasi Detail Statistik QC — tabel yang menjelaskan
 // setiap parameter statistik (Mean, SD, CV%, Bias%, TE%, TEa, Unc, σ) beserta
 // rumus, kaitannya dengan presisi/akurasi, dan interpretasi detail untuk
@@ -7233,7 +7257,7 @@ setTimeout(function(){if(action==='print')doLaporanPrint();else if(action==='pdf
 }
 
 // 🆕 PERBAIKAN v9.6: renderLaporan dengan Data QC di atas Statistik + Catatan Dokter (Permintaan #9, #10)
-function renderLaporan(r){var kop=r.kop||{};
+function renderLaporan(r){var kop=r.kop||{};/* v9.65 — kolom "Kinerja" tabel Statistik mengikuti pengaturan Pengaturan (kinerja_cols, default tampil) */var skLap=kinerjaColsShow();
 var html='<div class="card lap-kop-block"><div class="card-body">'+buildKopHTML(kop,true)+'<h3 style="text-align:center;margin:14px 0;font-weight:800">LAPORAN QUALITY CONTROL</h3>';
 var filterStr='';
 if(r.filter.startDate||r.filter.endDate)filterStr+='Periode: '+fmtDateIndo(r.filter.startDate||'-')+' s/d'+fmtDateIndo(r.filter.endDate||'-')+' | ';
@@ -7247,8 +7271,8 @@ html+='<div class="lap-qcdata-section"><h5 style="margin-top:14px;color:var(--pr
 (item.qcData||[]).forEach(function(q,qi){var flagsHtml='';if(item.wgFlags&&item.wgFlags[q.qcID]){var flagsObj=item.wgFlags[q.qcID];var _dk=fmtDate(q.tanggal);if(!_lapWgSeen[_dk])_lapWgSeen[_dk]={};var _parts=[];['L1','L2','L3'].forEach(function(lv){if(flagsObj[lv])flagsObj[lv].forEach(function(f){var _txt=lv+':'+f.rule;if(_lapWgSeen[_dk][_txt])return;_lapWgSeen[_dk][_txt]=1;var cn=f.category==='Random Error'?'random':f.category==='Systematic Error'?'systematic':'warning-flag';_parts.push('<span class="wg-cell-flag '+cn+'">'+escH(_txt)+'</span>');});});if(_parts.length)flagsHtml='<span class="wg-cell-flags"><br>'+_parts.join(' ')+'</span>';}var sb=q.validated?'<span class="badge badge-success">Valid</span>':'<span class="badge badge-warning">Pending</span>';html+='<tr><td>'+(qi+1)+'</td><td>'+fmtDate(q.tanggal)+flagsHtml+'</td><td>'+(q.level1||'-')+'</td><td>'+(q.level2||'-')+'</td><td>'+(q.level3||'-')+'</td><td>'+sb+'</td><td><small>'+escH(q.validatedBy||'-')+'</small></td><td><small>'+escH(q.catatanValidasi||'-')+'</small></td></tr>';});
 html+='</tbody></table></div></div>';
 // 🆕 STATISTIK DI BAWAH (Perbaikan #10)
-html+='<div class="lap-stats-section"><h5 style="margin-top:14px;color:var(--primary)"><i class="fas fa-chart-bar"></i> Statistik</h5><table style="width:100%;margin-top:6px;font-size:.84rem"><thead style="background:var(--bg-soft)"><tr><th>Lvl</th><th>N</th><th>Mean</th><th>SD</th><th>CV%</th><th>Bias%</th><th>TE%</th><th>σ</th><th>Kinerja</th></tr></thead><tbody>';
-['L1','L2','L3'].forEach(function(lv){var s=item.stats[lv];if(!s)return;html+='<tr><td>'+lv+'</td><td>'+s.n+'</td><td>'+round(s.mean,4)+'</td><td>'+round(s.sd,4)+'</td><td>'+round(s.cv)+'</td><td>'+round(s.bias)+'</td><td>'+round(s.te)+'</td><td class="'+sigmaClass(s.sigma)+'">'+round(s.sigma)+'</td><td class="'+sigmaClass(s.sigma)+'">'+sigmaLabel(s.sigma)+'</td></tr>';});
+html+='<div class="lap-stats-section"><h5 style="margin-top:14px;color:var(--primary)"><i class="fas fa-chart-bar"></i> Statistik</h5><table style="width:100%;margin-top:6px;font-size:.84rem"><thead style="background:var(--bg-soft)"><tr><th>Lvl</th><th>N</th><th>Mean</th><th>SD</th><th>CV%</th><th>Bias%</th><th>TE%</th><th>σ</th>'+(skLap?'<th>Kinerja</th>':'')+'</tr></thead><tbody>';
+['L1','L2','L3'].forEach(function(lv){var s=item.stats[lv];if(!s)return;html+='<tr><td>'+lv+'</td><td>'+s.n+'</td><td>'+round(s.mean,4)+'</td><td>'+round(s.sd,4)+'</td><td>'+round(s.cv)+'</td><td>'+round(s.bias)+'</td><td>'+round(s.te)+'</td><td class="'+sigmaClass(s.sigma)+'">'+round(s.sigma)+'</td>'+(skLap?'<td class="'+sigmaClass(s.sigma)+'">'+sigmaLabel(s.sigma)+'</td>':'')+'</tr>';});
 html+='</tbody></table>';
 ['L1','L2','L3'].forEach(function(lv){var ip=item.interpretasi?item.interpretasi[lv]:null;if(!ip)return;var cls=ip.statusColor;html+='<div class="laporan-interp '+cls+'"><h5>'+lv+' —'+ip.status.toUpperCase()+'</h5><ul>';ip.notes.forEach(function(n){html+='<li>'+escH(n)+'</li>';});html+='</ul></div>';});
 html+='</div></div></div>';});}
@@ -7413,7 +7437,7 @@ function opsCheckAll(c){QA('.ops-param-chk').forEach(function(cb){cb.checked=c;}
 function loadTabulasi(){if(!CU||!CU.username){toast('Sesi belum aktif','warning');return;}/* v9.56 — filter rentang tanggal: startDate/endDate langsung dari "Dari/Sampai Tanggal" */var sd=G('tabDariTanggal').value||null,ed=G('tabSampaiTanggal').value||null;var pids=[];QA('.tab-param-chk:checked').forEach(function(cb){pids.push(cb.value);});if(!pids.length){toast('Pilih min 1parameter','warning');return;}if(!sd||!ed){toast('Pilih Dari Tanggal & Sampai Tanggal','warning');return;}sl('Memuat...');google.script.run.withSuccessHandler(function(r){hl()
 ;if(!r||!r.ok){toast(r?r.msg:'Gagal','error');return;}G('tabulasiResult').style.display='';showExportBtns('tabulasi');G('tabulasiKopContainer').innerHTML=buildKopHTML(r.kop,true)+'<h3 style="text-align:center;margin:14px 0;font-weight:800">TABULASI REKAP QC</h3><p style="text-align:center;font-size:.85rem;color:var(--text-secondary)">Periode: '+fmtDateIndo(sd)+' s/d'+fmtDateIndo(ed)+'</p>';renderTabulasiTable(r.data);renderTabulasiPME(r.pmeRekapDetail||[]);renderTabulasiInterpretasi(r.data);
 if(r.catatan)G('tabCatatan').value=r.catatan.catatan||'';G('tabCatatan').dataset.periodKey=r.periodKey||'';}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadikesalahan'),'error');}).getTabulasiData(getActiveUsername(),getActiveRole(),{paramIDs:pids,startDate:sd,endDate:ed,bidang:G('tabBidangFilter').value||null});}
-function renderTabulasiTable(data){var html='<table><thead><tr><th>Parameter</th><th>Bidang</th><th>Alat</th><th>N</th><th>Lvl</th><th>Mean</th><th>SD</th><th>CV%</th><th>Bias%</th><th>TE%</th><th>σ</th><th>TEa</th><th>Kinerja</th></tr></thead><tbody>';(data||[]).forEach(function(d){var first=true;['L1','L2','L3'].forEach(function(lv){var s=d.stats?d.stats[lv]:null;if(!s)return;html+='<tr>';if(first){var rs=['L1','L2','L3'].filter(function(l){return d.stats&&d.stats[l];}).length;html+='<td rowspan="'+rs+'">'+escH(d.parameter)+'</td><td rowspan="'+rs+'"><span class="badge badge-info">'+escH(d.bidang)+'</span></td><td rowspan="'+rs+'">'+escH(d.namaAlat)+'</td><td rowspan="'+rs+'">'+d.nQC+'</td>';first=false;}html+='<td>'+lv+'</td><td>'+round(s.mean,4)+'</td><td>'+round(s.sd,4)+'</td><td>'+round(s.cv)+'</td><td>'+round(s.bias)+'</td><td>'+round(s.te)+'</td><td class="'+sigmaClass(s.sigma)+'">'+round(s.sigma)+'</td><td>'+(s.tea||d.tea||'-')+'</td><td class="'+sigmaClass(s.sigma)+'">'+sigmaLabel(s.sigma)+'</td></tr>';});});if(!data||!data.length)html+='<tr><td colspan="13" style="text-align:center">Tidak adadata</td></tr>';html+='</tbody></table>';G('tabRekapTable').innerHTML=html;}
+function renderTabulasiTable(data){/* v9.65 — kolom "Kinerja" mengikuti pengaturan Pengaturan (kinerja_cols, default tampil) */var sk=kinerjaColsShow();var html='<table><thead><tr><th>Parameter</th><th>Bidang</th><th>Alat</th><th>N</th><th>Lvl</th><th>Mean</th><th>SD</th><th>CV%</th><th>Bias%</th><th>TE%</th><th>σ</th><th>TEa</th>'+(sk?'\f<th>Kinerja</th>':'')+'</tr></thead><tbody>';(data||[]).forEach(function(d){var first=true;['L1','L2','L3'].forEach(function(lv){var s=d.stats?d.stats[lv]:null;if(!s)return;html+='<tr>';if(first){var rs=['L1','L2','L3'].filter(function(l){return d.stats&&d.stats[l];}).length;html+='<td rowspan="'+rs+'">'+escH(d.parameter)+'</td><td rowspan="'+rs+'"><span class="badge badge-info">'+escH(d.bidang)+'</span></td><td rowspan="'+rs+'">'+escH(d.namaAlat)+'</td><td rowspan="'+rs+'">'+d.nQC+'</td>';first=false;}html+='<td>'+lv+'</td><td>'+round(s.mean,4)+'</td><td>'+round(s.sd,4)+'</td><td>'+round(s.cv)+'</td><td>'+round(s.bias)+'</td><td>'+round(s.te)+'</td><td class="'+sigmaClass(s.sigma)+'">'+round(s.sigma)+'</td><td>'+(s.tea||d.tea||'-')+'</td>'+(sk?'<td class="'+sigmaClass(s.sigma)+'">'+sigmaLabel(s.sigma)+'</td>':'')+'</tr>';});});if(!data||!data.length)html+='<tr><td colspan="'+(sk?13:12)+'" style="text-align:center">Tidak adadata</td></tr>';html+='</tbody></table>';G('tabRekapTable').innerHTML=html;}
 function renderTabulasiPME(pmeData){if(!pmeData||!pmeData.length){G('tabPMECard').style.display='none'
 ;return;}G('tabPMECard').style.display='';var html='<div style="overflow-x:auto"><table><thead><tr><th>Parameter</th><th>TEa%</th><th>Siklus</th><th>TahunSiklus</th><th>Alat</th><th>Hasil L1</th><th>Hasil L2</th><th>Hasil L3</th><th>Hasil PL1</th><th>Hasil P L2</th><th>Hasil P L3</th><th>Bias L1%</th><th>Bias L2%</th><th>BiasL3%</th><th>Sigma L1</th><th>Sigma L2</th><th>SigmaL3</th></tr></thead><tbody>';pmeData.forEach(function(d){html+='<tr>';html+='<td>'+escH(d.Parameter||'-')+'</td>';html+='<td>'+(d.TEa||'-')+'</td>';html+='<td>'+escH(d.Siklus||'-')+'</td>';html+='<td>'+escH(d.TahunSiklus||'-')+'</td>';html+='<td>'+escH(d.NamaAlat||'-')+'</td>';html+='<td>'+(d.HasilL1!==null?d.HasilL1:'-')+'</td>';html+='<td>'+(d.HasilL2!==null?d.HasilL2:'-')+'</td>';html+='<td>'+(d.HasilL3!==null?d.HasilL3:'-')+'</td>';html+='<td>'+(d.HasilPL1!==null?d.HasilPL1:'-')+'</td>';html+='<td>'+(d.HasilPL2!==null?d.HasilPL2:'-')+'</td>';html+='<td>'+(d.HasilPL3!==null?d.HasilPL3:'-')+'</td>';html+='<td>'+(d.BiasL1!==null?d.BiasL1+'%':'-')+'</td>';html+='<td>'+(d.BiasL2!==null?d.BiasL2+'%':'-')+'</td>';html+='<td>'+(d.BiasL3!==null?d.BiasL3+'%':'-')+'</td>';html+='<td class="'+sigmaClass(d.SigmaL1)+'">'+(d.SigmaL1!==null?d.SigmaL1:'-')+'</td>';html+='<td class="'+sigmaClass(d.SigmaL2)+'">'+(d.SigmaL2!==null?d.SigmaL2:'-')+'</td>';html+='<td class="'+sigmaClass(d.SigmaL3)+'">'+(d.SigmaL3!==null?d.SigmaL3:'-')+'</td>';html+='</tr>';});if(!pmeData.length)html+='<tr><td colspan="18" style="text-align:center">Tidak ada dataPME</td></tr>';html+='</tbody></table></div>';G('tabPMETable').innerHTML=html;}
 function renderTabulasiInterpretasi(data){var html='',good=0,marginal=0,poor=0;(data||[]).forEach(function(d){['L1','L2','L3'].forEach(function(lv){var s=d.stats?d.stats[lv]:null;if(!s||s.sigma===null)return;if(s.sigma>=4)good++;else if(s.sigma>=3)marginal++;else poor++;});});var total=good+marginal+poor;html+='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:16px"><div style="text-align:center;padding:14px;background:var(--success-light);border-radius:10px"><div style="font-size:1.6rem;font-weight:800;color:#047857">'+good+'</div><small>Good</small></div><div style="text-align:center;padding:14px;background:var(--warning-light);border-radius:10px"><div style="font-size:1.6rem;font-weight:800;color:#b45309">'+marginal+'</div><small>Marginal</small></div><div style="text-align:center;padding:14px;background:var(--danger-light);border-radius:10px"><div style="font-size:1.6rem;font-weight:800;color:#b91c1c">'+poor+'</div><small>Poor</small></div></div>';if(total>0)html+='<p>Dari '+total+' pengukuran, <strong>'+((good/total*100).toFixed(0))+'%</strong> memenuhiσ≥4.</p>';G('tabInterpretasi').innerHTML=html;}
@@ -7638,6 +7662,8 @@ if(sc){var prev=sc.value||'__all__';var opt='<option value="__all__">Semua Akun 
 (CD.allUsers||[]).forEach(function(u){if(!u||!u.username)return;opt+='<option value="'+escH(u.username)+'">'+escH(u.fullName||u.username)+' ('+escH(u.username)+')</option>';});
 sc.innerHTML=opt;var has=[].some.call(sc.options,function(o){return o.value===prev;});sc.value=has?prev:'__all__';}
 syncWgRulesUI();
+/* v9.65 — isi dropdown cakupan + status tombol kolom Kinerja & Kinerja Sigma */
+renderKinerjaColsSettings();
 }
 // ============================================================
 // v9.45 — Cakupan ceklis Westgard: global (Semua Akun) atau per-akun.
@@ -7734,6 +7760,85 @@ if(!y)return;sl('Menghapus pengaturan akun...');
 google.script.run.withSuccessHandler(function(r){hl();
 if(r&&r.ok){if(CD.settings)delete CD.settings[wgScopeKey(sc)];syncWgRulesUI();toast('Pengaturan khusus akun '+uName+' dihapus — kembali mengikuti Semua Akun','success');}
 else toast((r&&r.msg)||'Gagal menghapus pengaturan akun','error');}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadi kesalahan'),'error');}).deleteWestgardUserRules({username:sc});});
+}
+// ============================================================
+// v9.65 — Tampilan kolom "Kinerja" & "Kinerja Sigma" (superadmin, menu
+// Pengaturan): kunci global "kinerja_cols" + override per-akun
+// "kinerja_cols_user_<username lowercase>" (pola v9.45 ceklis Westgard).
+// Nilai: "show" (default — kolom tampil, perilaku lama) | "hide" (kolom
+// disembunyikan) pada 4 tabel: Statistik QC (Grafik & Analisis), Statistik
+// (Laporan), Rekap Statistik (Tabulasi Rekap), Rekap Statistik QC Semua
+// Akun (Tabulasi QC Analisis). Resolusi per akun: override akun →
+// Semua Akun → "show". Dipakai saat tabel dirender (getActiveUsername()
+// sehingga mode Lihat Sebagai mengikuti akun yang dilihat).
+// ============================================================
+function kinScopeKey(u){return 'kinerja_cols_user_'+String(u||'').trim().toLowerCase();}
+function kinCurrentScope(){var s=G('kinScopeSelect');return (s&&s.value&&s.value!=='__all__')?s.value:'__all__';}
+function kinHasOverride(u){return !!(CD.settings&&CD.settings[kinScopeKey(u)]!==undefined);}
+function kinerjaColsFor(u){
+  var s=CD.settings||{};
+  var own=s[kinScopeKey(u)];
+  if(own!==undefined&&own!=='')return String(own)==='hide'?'hide':'show';
+  return String(s.kinerja_cols||'')==='hide'?'hide':'show';
+}
+function kinerjaColsShow(){return kinerjaColsFor(getActiveUsername())!=='hide';}
+function renderKinerjaColsSettings(){
+  var sc=G('kinScopeSelect');if(!sc)return;
+  var prev=sc.value||'__all__';var opt='<option value="__all__">Semua Akun (berlaku global)</option>';
+  (CD.allUsers||[]).forEach(function(u){if(!u||!u.username)return;opt+='<option value="'+escH(u.username)+'">'+escH(u.fullName||u.username)+' ('+escH(u.username)+')</option>';});
+  sc.innerHTML=opt;var has=[].some.call(sc.options,function(o){return o.value===prev;});sc.value=has?prev:'__all__';
+  syncKinerjaColsUI();
+}
+function syncKinerjaColsUI(){
+  var sc=kinCurrentScope();
+  var own=(CD.settings&&sc!=='__all__')?CD.settings[kinScopeKey(sc)]:undefined;
+  var val=kinerjaColsFor(sc==='__all__'?'':sc);
+  var bShow=G('kinBtnShow'),bHide=G('kinBtnHide');
+  if(bShow)bShow.className='btn btn-sm kinerja-cols-btn '+(val==='show'?'btn-primary':'btn-outline');
+  if(bHide)bHide.className='btn btn-sm kinerja-cols-btn '+(val==='hide'?'btn-primary':'btn-outline');
+  var lbl=G('kinActiveLabel');
+  if(lbl){
+    var txt=val==='hide'?'Tidak ditampilkan (kolom disembunyikan)':'Ditampilkan (default)';
+    if(sc==='__all__')lbl.textContent=txt+' — berlaku semua akun';
+    else{
+      var uRow=(CD.allUsers||[]).filter(function(u){return u&&u.username===sc;})[0];
+      var uName=uRow?(uRow.fullName||uRow.username):sc;
+      lbl.textContent=(own!==undefined&&own!=='')?('Akun '+uName+': '+txt):('Akun '+uName+': '+txt+' (mengikuti Semua Akun — belum ada pengaturan khusus)');
+    }
+  }
+  var fg=G('kinFollowGlobalBtn');
+  if(fg)fg.style.display=(sc!=='__all__'&&kinHasOverride(sc))?'':'none';
+}
+function kinScopeChange(){if(!isRealSuperadminUI())return;syncKinerjaColsUI();}
+function saveKinerjaColsAction(v){
+  if(!isRealSuperadminUI()){toast('Pengaturan ini hanya untuk superadmin','warning');return;}
+  v=(v==='hide')?'hide':'show';
+  var sc=kinCurrentScope();
+  var isUser=sc!=='__all__';
+  var uRow=isUser?(CD.allUsers||[]).filter(function(u){return u&&u.username===sc;})[0]:null;
+  var uName=uRow?(uRow.fullName||uRow.username):sc;
+  var scopeTxt=isUser?('khusus AKUN '+uName+' ('+sc+') — akun lain tetap mengikuti pengaturan Semua Akun'):'untuk SEMUA akun (global)';
+  var msg=(v==='hide'?'Sembunyikan kolom "Kinerja" & "Kinerja Sigma" pada 4 tabel Statistik ':'Tampilkan kembali kolom "Kinerja" & "Kinerja Sigma" pada 4 tabel Statistik ')+scopeTxt+'?';
+  cfm('Kolom Kinerja & Kinerja Sigma',msg,'📋','Simpan',function(y){
+    if(!y)return;sl('Menyimpan pengaturan kolom Kinerja...');
+    var payload=isUser?{value:v,target:'user',username:sc}:{value:v,target:'all'};
+    google.script.run.withSuccessHandler(function(r){hl();
+      if(r&&r.ok){
+        if(CD.settings){if(isUser)CD.settings[kinScopeKey(sc)]=r.kinerja_cols||v;else CD.settings.kinerja_cols=r.kinerja_cols||v;}
+        syncKinerjaColsUI();toast((v==='hide'?'Kolom Kinerja & Kinerja Sigma disembunyikan':'Kolom Kinerja & Kinerja Sigma ditampilkan')+' ('+(isUser?'akun '+uName:'semua akun')+')','success');}
+      else toast((r&&r.msg)||'Gagal menyimpan pengaturan kolom Kinerja','error');}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadi kesalahan'),'error');}).saveKinerjaCols(payload);});
+}
+function kinFollowGlobalAction(){
+  if(!isRealSuperadminUI()){toast('Pengaturan ini hanya untuk superadmin','warning');return;}
+  var sc=kinCurrentScope();
+  if(sc==='__all__'){toast('Pilih akun tertentu terlebih dahulu','warning');return;}
+  var uRow=(CD.allUsers||[]).filter(function(u){return u&&u.username===sc;})[0];
+  var uName=uRow?(uRow.fullName||uRow.username):sc;
+  cfm('Ikuti Semua Akun','Hapus pengaturan kolom Kinerja khusus akun '+uName+' ('+sc+')? Akun ini akan kembali mengikuti pengaturan "Semua Akun".','↩️','Hapus',function(y){
+    if(!y)return;sl('Menghapus pengaturan akun...');
+    google.script.run.withSuccessHandler(function(r){hl();
+      if(r&&r.ok){if(CD.settings)delete CD.settings[kinScopeKey(sc)];syncKinerjaColsUI();toast('Pengaturan khusus akun '+uName+' dihapus — kembali mengikuti Semua Akun','success');}
+      else toast((r&&r.msg)||'Gagal menghapus pengaturan akun','error');}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadi kesalahan'),'error');}).deleteKinerjaUserCols({username:sc});});
 }
 function initSheetsManual(){sl('Init...');google.script.run.withSuccessHandler(function(r){hl();toast(r.msg||'OK','success');}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadikesalahan'),'error');}).initializeSheets();}
 function confirmResetDB(){cfm('RESET DATABASE','Semua data akandihapus!','💀','Reset!',function(y){if(!y)return;sl('Mereset...');google.script.run.withSuccessHandler(function(r){hl();toast(r.msg,'success');loadInitData();}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadi kesalahan'),'error');}).resetDatabase(CU.username,CU.role,'RESETCONFIRM');});}
@@ -9135,7 +9240,8 @@ function pgLoadTabulasi(){
       return;
     }
     G('pgKopContainer').innerHTML=buildKopHTML(CD.kop,true)+'<h3 style="text-align:center;margin:14px 0 4px;font-weight:800">TABULASI QC ANALISIS (PEER GROUP)</h3><p style="text-align:center;font-size:.85rem;color:var(--text-secondary)">'+escH(pgFilterText(PG.filter))+'</p>';
-    G('pgTabWrap').innerHTML=pgTableScreenHTML(PG.rows);
+    /* v9.65 — kolom "Kinerja Sigma" mengikuti pengaturan Pengaturan (kinerja_cols) utk akun yang dilihat */
+    G('pgTabWrap').innerHTML=pgTableScreenHTML(PG.rows,{kinerjaCols:kinerjaColsShow()});
     G('pgTabulasiResult').style.display='';
     ['pgPrintBtn','pgPdfBtn','pgExcelBtn','pgAnalisaBtn','pgKirimBtn'].forEach(function(id){if(G(id))G(id).style.display='';});
   }).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e),'error');}).pgTabulasi(f);
@@ -9156,13 +9262,17 @@ function pgFilterText(f,hideAcc){
   return 'Filter: '+p.join(' | ');
 }
 
-/* Tabel rekap — batas antar akun jelas (header baris per akun) */
-function pgTableScreenHTML(rows){
-  var html='<table style="min-width:1060px"><thead><tr><th>Parameter</th><th>Alat</th><th>Lot</th><th>Lvl</th><th>N</th><th>Mean</th><th>SD</th><th>CV %</th><th>TE %</th><th>TEa %</th><th>Bias %</th><th>σ (Sigma)</th><th>Kinerja Sigma</th></tr></thead><tbody>';
+/* Tabel rekap — batas antar akun jelas (header baris per akun)
+   v9.65 — opts.kinerjaCols=false menyembunyikan kolom "Kinerja Sigma"
+   (pengaturan menu Pengaturan); default (tanpa opts) kolom tetap tampil
+   supaya pemanggil lain (preview/unduh laporan PG) tidak berubah. */
+function pgTableScreenHTML(rows,opts){
+  var sk=!(opts&&opts.kinerjaCols===false);
+  var html='<table style="min-width:1060px"><thead><tr><th>Parameter</th><th>Alat</th><th>Lot</th><th>Lvl</th><th>N</th><th>Mean</th><th>SD</th><th>CV %</th><th>TE %</th><th>TEa %</th><th>Bias %</th><th>σ (Sigma)</th>'+(sk?'<th>Kinerja Sigma</th>':'')+'</tr></thead><tbody>';
   var cur=null;
   (rows||[]).forEach(function(r){
     if(r.account!==cur){cur=r.account;
-      html+='<tr class="pg-acc-row"><td colspan="13"><i class="fas '+(r.isOwn?'fa-user-shield':'fa-hospital-user')+'"></i> '+escH(r.account)+(r.fullName?' — '+escH(r.fullName):'')+'</td></tr>';
+      html+='<tr class="pg-acc-row"><td colspan="'+(sk?13:12)+'"><i class="fas '+(r.isOwn?'fa-user-shield':'fa-hospital-user')+'"></i> '+escH(r.account)+(r.fullName?' — '+escH(r.fullName):'')+'</td></tr>';
     }
     var lvls=['L1','L2','L3'].filter(function(l){return r.stats&&r.stats[l];});
     if(!lvls.length)return;
@@ -9170,10 +9280,10 @@ function pgTableScreenHTML(rows){
     lvls.forEach(function(lv){var s=r.stats[lv];
       html+='<tr'+(r.isOwn?' class="pg-own-row"':'')+'>';
       if(first){html+='<td rowspan="'+lvls.length+'">'+escH(r.parameter)+'</td><td rowspan="'+lvls.length+'">'+escH(r.namaAlat||'-')+'</td><td rowspan="'+lvls.length+'">'+escH(r.noLot||'-')+'</td>';first=false;}
-      html+='<td>'+lv+'</td><td>'+(s.n!=null?s.n:'-')+'</td><td>'+round(s.mean,4)+'</td><td>'+round(s.sd,4)+'</td><td>'+round(s.cv)+'</td><td>'+round(s.te)+'</td><td>'+(s.tea!=null?round(s.tea):'-')+'</td><td>'+round(s.bias)+'</td><td class="'+sigmaClass(s.sigma)+'">'+round(s.sigma)+'</td><td class="'+sigmaClass(s.sigma)+'">'+sigmaLabel(s.sigma)+'</td></tr>';
+      html+='<td>'+lv+'</td><td>'+(s.n!=null?s.n:'-')+'</td><td>'+round(s.mean,4)+'</td><td>'+round(s.sd,4)+'</td><td>'+round(s.cv)+'</td><td>'+round(s.te)+'</td><td>'+(s.tea!=null?round(s.tea):'-')+'</td><td>'+round(s.bias)+'</td><td class="'+sigmaClass(s.sigma)+'">'+round(s.sigma)+'</td>'+(sk?'<td class="'+sigmaClass(s.sigma)+'">'+sigmaLabel(s.sigma)+'</td>':'')+'</tr>';
     });
   });
-  if(!rows||!rows.length)html+='<tr><td colspan="13" style="text-align:center;padding:18px">Tidak ada data</td></tr>';
+  if(!rows||!rows.length)html+='<tr><td colspan="'+(sk?13:12)+'" style="text-align:center;padding:18px">Tidak ada data</td></tr>';
   html+='</tbody></table>';
   return html;
 }

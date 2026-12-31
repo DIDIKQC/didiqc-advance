@@ -31,6 +31,9 @@ import {
   WESTGARD_RULES_USER_PREFIX,
   westgardUserSettingsKey,
   ALL_WESTGARD_RULE_CODES,
+  KINERJA_COLS_KEY,
+  kinerjaUserSettingsKey,
+  parseKinerjaColsSetting,
 } from "@/lib/backend/qc-settings";
 
 // ============================================================
@@ -1154,6 +1157,96 @@ export async function deleteWestgardUserRules(args: any[], session: SessionData 
     session.username,
     "DELETE_WESTGARD_USER_RULES",
     "Override ceklis Westgard akun " + u.username + " dihapus — kembali mengikuti setting Semua Akun",
+    session.username
+  );
+  return { ok: true, deleted: key };
+}
+
+// ============================================================
+// v9.65 — Tampilan kolom "Kinerja" & "Kinerja Sigma" (superadmin only,
+// menu Pengaturan) pada 4 tabel: Statistik QC (Grafik & Analisis),
+// Statistik (Laporan), Rekap Statistik (Tabulasi Rekap), Rekap Statistik
+// QC Semua Akun (Tabulasi QC Analisis).
+//   saveKinerjaCols({value:"show"|"hide", target:"all"|"user", username})
+//     • target "all" (default) → kunci global "kinerja_cols" (semua akun)
+//     • target "user"+username → kunci per-akun
+//       "kinerja_cols_user_<username>" (hanya akun tersebut; akun tanpa
+//       override mengikuti setting global). Resolusi: override akun →
+//       global → "show" (default — kolom tampil, perilaku lama).
+//   deleteKinerjaUserCols({username}) — hapus override per-akun sehingga
+//     akun kembali mengikuti setting "Semua Akun".
+// Pola & guard persis saveWestgardRules / deleteWestgardUserRules.
+// ============================================================
+export async function saveKinerjaCols(args: any[], session: SessionData | null) {
+  if (!isRealSuperadminSession(session))
+    return { ok: false, msg: "Akses ditolak — pengaturan ini hanya untuk superadmin" };
+  const payload = args[0] || {};
+  const valStr = parseKinerjaColsSetting(payload.value);
+  if (!valStr)
+    return { ok: false, msg: "Nilai tidak valid (pilihan: show atau hide)" };
+
+  // v9.65 — tentukan kunci cakupan: global (semua akun) atau per-akun
+  const target = String(payload.target || "all").trim().toLowerCase();
+  let key = KINERJA_COLS_KEY;
+  let scopeLabel = "semua akun";
+  if (target === "user") {
+    const uname = String(payload.username || "").trim();
+    if (!uname)
+      return { ok: false, msg: "Username akun tujuan wajib diisi untuk cakupan akun tertentu" };
+    // v9.65 — cari akun (persis dulu, lalu fallback case-insensitive via scan
+    // agar portabel SQLite/PostgreSQL — semantik sama dengan mode insensitive)
+    let u = await db.users.findFirst({ where: { username: uname }, select: { username: true } });
+    if (!u) {
+      const all = await db.users.findMany({ select: { username: true } });
+      const hit = all.find((x) => x.username && x.username.toLowerCase() === uname.toLowerCase());
+      u = hit ? { username: hit.username } : null;
+    }
+    if (!u)
+      return { ok: false, msg: "Akun '" + uname + "' tidak ditemukan" };
+    key = kinerjaUserSettingsKey(u.username);
+    scopeLabel = "akun " + u.username;
+  }
+
+  await db.settings.upsert({
+    where: { key },
+    update: { value: valStr },
+    create: { key, value: valStr },
+  });
+  await logA(
+    session.username,
+    "SAVE_KINERJA_COLS",
+    (valStr === "hide"
+      ? "Kolom Kinerja & Kinerja Sigma disembunyikan (4 tabel Statistik, "
+      : "Kolom Kinerja & Kinerja Sigma ditampilkan (4 tabel Statistik, ") +
+      scopeLabel + "): " + valStr,
+    session.username
+  );
+  return { ok: true, kinerja_cols: valStr, key, target, username: target === "user" ? key.replace("kinerja_cols_user_", "") : null };
+}
+
+// deleteKinerjaUserCols({username}) — v9.65: hapus override tampilan kolom
+// Kinerja & Kinerja Sigma per-akun sehingga akun kembali mengikuti
+// setting "Semua Akun".
+export async function deleteKinerjaUserCols(args: any[], session: SessionData | null) {
+  if (!isRealSuperadminSession(session))
+    return { ok: false, msg: "Akses ditolak — pengaturan ini hanya untuk superadmin" };
+  const payload = args[0] || {};
+  const uname = String(payload.username || "").trim();
+  if (!uname) return { ok: false, msg: "Username akun wajib diisi" };
+  // v9.65 — portabel SQLite/PostgreSQL: persis dulu, lalu fallback scan
+  let u = await db.users.findFirst({ where: { username: uname }, select: { username: true } });
+  if (!u) {
+    const all = await db.users.findMany({ select: { username: true } });
+    const hit = all.find((x) => x.username && x.username.toLowerCase() === uname.toLowerCase());
+    u = hit ? { username: hit.username } : null;
+  }
+  if (!u) return { ok: false, msg: "Akun '" + uname + "' tidak ditemukan" };
+  const key = kinerjaUserSettingsKey(u.username);
+  await db.settings.deleteMany({ where: { key } });
+  await logA(
+    session.username,
+    "DELETE_KINERJA_USER_COLS",
+    "Override tampilan kolom Kinerja & Kinerja Sigma akun " + u.username + " dihapus — kembali mengikuti setting Semua Akun",
     session.username
   );
   return { ok: true, deleted: key };

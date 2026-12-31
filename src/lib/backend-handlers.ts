@@ -88,6 +88,11 @@ export const handlers: Record<string, HandlerFn> = {
   deleteWestgardUserRules: masterData.deleteWestgardUserRules,
   // v9.58 — Rumus SD Insert Kit (Tambah Lot): (Maks − Min) ÷ 6 atau ÷ 4
   saveSdInsertKitFormula: masterData.saveSdInsertKitFormula,
+  // v9.65 — tampilan kolom "Kinerja" & "Kinerja Sigma" (4 tabel Statistik):
+  // saveKinerjaCols({target}) + deleteKinerjaUserCols (hapus override akun
+  // → ikuti Semua Akun) — pola saveWestgardRules/deleteWestgardUserRules
+  saveKinerjaCols: masterData.saveKinerjaCols,
+  deleteKinerjaUserCols: masterData.deleteKinerjaUserCols,
 
   // ===== Master Data: Patologi Dokter Pengirim, Asal Ruangan & Asal Rujukan =====
   getPatologiDokter: masterData.getPatologiDokter,
