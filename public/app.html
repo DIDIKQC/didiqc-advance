@@ -2672,13 +2672,22 @@ Kesimpulan</h3></div><div class="card-body" id="opsKesimpulan"></div></div>
 <button class="btn btn-outline btn-sm" onclick="pgDocPrint()"><i class="fas fa-print"></i> Cetak</button>
 <button class="btn btn-danger btn-sm" onclick="pgDocPdf()"><i class="fas fa-file-pdf"></i> PDF</button>
 <button class="btn btn-success btn-sm" onclick="pgDocExcel()"><i class="fas fa-file-excel"></i> Export Excel</button>
-<!-- v9.66 — Analisa IQC PG: analisa detail & problem solving skema tulang ikan
-     (Ishikawa) atas tabel "Rekap Z-score & Bias% IQC — Konsensus PME" pada
-     laporan PG Z-score IQC yang dikirim superadmin; tombol tampil hanya bila
+<!-- v9.67 — Analisa IQC PG: analisa detail & problem solving skema tulang ikan
+     (Ishikawa) atas hasil Z-score & Bias% SEMUA parameter pada TIGA kelompok
+     (Seluruh Peserta / Kelompok Metode / Kelompok Alat) tabel "Rekap Z-score &
+     Bias% IQC — Konsensus PME" laporan PG Z-score IQC yang dikirim superadmin.
+     v9.67: hasil analisa BUKAN form/modal, melainkan TABEL sistematis &
+     terstruktur yang tampil DI BAWAH tabel Rekap (container pgInboxFishbone)
+     sehingga ikut tercetak & ter-PDF; tombol toggle & tampil hanya bila
      laporan berisi rekap Z-score (zrows) -->
-<button class="btn btn-primary btn-sm" id="pgInboxFishboneBtn" style="display:none" onclick="pgOpenIqcFishbone()"><i class="fas fa-diagram-project"></i> Analisa IQC PG</button>
+<button class="btn btn-primary btn-sm" id="pgInboxFishboneBtn" style="display:none" onclick="pgToggleIqcFishbone()"><i class="fas fa-diagram-project"></i> Analisa IQC PG</button>
 </div>
 <div class="table-wrap" id="pgInboxTable"></div>
+<!-- v9.67 — hasil Analisa IQC PG (tabel sistematis & terstruktur skema tulang
+     ikan) tampil DI BAWAH tabel "Rekap Z-score & Bias% IQC — Konsensus PME" →
+     ikut tercetak (Cetak) & ter-PDF (pgDocHTML menyertakan versi formal bila
+     analisa aktif: PG.doc.fishbone) -->
+<div id="pgInboxFishbone" style="display:none;margin-top:14px"></div>
 <div id="pgInboxAnalisa" style="margin-top:14px"></div>
 </div></div>
 </div>
@@ -3371,11 +3380,6 @@ onclick="saveEditInsertKit()"><i class="fas fa-save"></i> Simpan</button></div><
 
 <div class="modal-overlay" id="modalWgSkema"><div class="modal modal-xl"><div class="modal-header"><h3 id="wgSkemaTitle">Skema</h3><button class="modal-close"
 onclick="clM('modalWgSkema')">&times;</button></div><div class="modal-body" id="wgSkemaBody"></div><div class="modal-footer"><button class="btn btn-secondary" onclick="clM('modalWgSkema')">Tutup</button></div></div></div>
-
-<!-- v9.66 — Analisa IQC PG: analisa detail & problem solving skema tulang ikan
-     (Ishikawa) atas hasil semua parameter pada tabel "Rekap Z-score & Bias% IQC
-     — Konsensus PME" laporan PG Z-score IQC (dibuka dari tombol "Buka Laporan") -->
-<div class="modal-overlay" id="modalIqcFishbone"><div class="modal modal-xl" style="width:1180px"><div class="modal-header" style="background:linear-gradient(135deg,#1d4ed8,#0e7490)"><h3 id="iqcFishboneTitle"><i class="fas fa-diagram-project"></i> Analisa IQC PG — Skema Tulang Ikan (Ishikawa)</h3><button class="modal-close" onclick="clM('modalIqcFishbone')">&times;</button></div><div class="modal-body" id="iqcFishboneBody"></div><div class="modal-footer"><button class="btn btn-secondary" onclick="clM('modalIqcFishbone')">Tutup</button></div></div></div>
 
 <div id="wgHoverPopup"></div>
 
@@ -9526,6 +9530,14 @@ function pgDocHTML(){
   if(d.zrows&&d.zrows.length){
     html+='<h4 style="margin:14px 0 6px">Rekap Z-score &amp; Bias% IQC — Konsensus PME (Data Ekstrem Diisolasi)</h4>';
     html+=pg3FormalTableHTML(d.zrows);
+    /* v9.67 — hasil Analisa IQC PG (skema tulang ikan) ikut tercetak & ter-PDF
+       bila ditampilkan pada layar (tombol Analisa IQC PG → PG.doc.fishbone):
+       tabel sistematis & terstruktur di bawah tabel Rekap, mencakup Z-score &
+       Bias% semua parameter pada kelompok Seluruh Peserta / Metode / Alat */
+    if(d.fishbone){
+      html+='<h4 style="margin:14px 0 6px">Analisa IQC PG — Skema Tulang Ikan (Ishikawa) &amp; Problem Solving</h4>';
+      html+=pgFishboneFormalHTML(d.zrows);
+    }
   }
   if(d.analisa)html+=(d.analisa.analisaKind==='zscore')?pg3AnalisaHTML(d.analisa,true):pgAnalisaHTML(d.analisa,true);
   var tglCetak=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -9856,6 +9868,8 @@ function pgOpenInboxReport(id){
     /* v9.66 — tombol "Analisa IQC PG" tampil hanya bila laporan berisi rekap
        Z-score & Bias% IQC (tabel Konsensus PME) yang dianalisa tulang ikan */
     var _fbBtn=G('pgInboxFishboneBtn');if(_fbBtn)_fbBtn.style.display=(r.zrows&&r.zrows.length)?'':'none';
+    /* v9.67 — reset hasil Analisa IQC PG saat membuka laporan lain */
+    var _fbBox=G('pgInboxFishbone');if(_fbBox){_fbBox.style.display='none';_fbBox.innerHTML='';}
     G('pgInboxDetail').style.display='';
     try{G('pgInboxDetail').scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}
     /* v9.47 — sinkron sticky kolom No/Parameter tabel rekap Z-score di inbox
@@ -9864,20 +9878,26 @@ function pgOpenInboxReport(id){
     pgRefreshMenu(true);
   }).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e),'error');}).pgInboxReport(id);
 }
-function pgInboxBack(){G('pgInboxDetail').style.display='none';var _fbBtn=G('pgInboxFishboneBtn');if(_fbBtn)_fbBtn.style.display='none';clM('modalIqcFishbone');}
+function pgInboxBack(){G('pgInboxDetail').style.display='none';var _fbBtn=G('pgInboxFishboneBtn');if(_fbBtn)_fbBtn.style.display='none';var _fbBox=G('pgInboxFishbone');if(_fbBox){_fbBox.style.display='none';_fbBox.innerHTML='';}if(PG.doc)PG.doc.fishbone=false;}
 
 /* ============================================================
-   v9.66 — ANALISA IQC PG (SKEMA TULANG IKAN / ISHIKAWA)
-   Analisa detail & problem solving atas hasil SEMUA parameter pada
-   tabel "Rekap Z-score & Bias% IQC — Konsensus PME (data ekstrem
-   diisolasi, Mean & SD dari data valid)" yang ditampilkan pada
-   laporan PG Z-score IQC yang dikirim superadmin (dibuka lewat
-   tombol "Buka Laporan"). Masalah performa tiap baris parameter
-   (kepala ikan) dianalisa ke 6 kategori penyebab utama (6M:
-   Manusia, Mesin/Alat, Metode, Material/Reagen, Pengukuran,
-   Lingkungan) lengkap dengan tindakan problem solving per baris,
-   ditampilkan sebagai tabel yang rapi, sistematis & terstruktur.
-   Sumber data: PG.doc.zrows (identik dgn tabel yang tampil).
+   v9.67 — ANALISA IQC PG (SKEMA TULANG IKAN / ISHIKAWA) — TABEL
+   Perbaikan dari v9.66 (sebelumnya form/modal): hasil analisa TIDAK
+   lagi berupa form, melainkan TABEL sistematis & terstruktur yang
+   ditampilkan DI BAWAH tabel "Rekap Z-score & Bias% IQC — Konsensus
+   PME (data ekstrem diisolasi, Mean & SD dari data valid)" pada
+   laporan PG Z-score IQC yang dikirim superadmin (dibuka lewat tombol
+   "Buka Laporan"), sehingga hasil analisa ikut tercetak (Cetak) &
+   ter-ekspor PDF (pgDocHTML menyertakan versi formal bila analisa
+   aktif). Yang dianalisa & diberi problem solving: hasil Z-score &
+   Bias% SEMUA parameter pada TIGA kelompok tabel rekap — Seluruh
+   Peserta, Kelompok Metode, Kelompok Alat — satu baris analisa per
+   kelompok (header parameter → 3 baris kelompok), berbentuk tabel
+   rapi & deskriptif: kategori ISO 13528 + status penerimaan Bias% PME,
+   kemungkinan penyebab per kategori tulang ikan 6M (Manusia,
+   Mesin/Alat, Metode, Material/Reagen, Pengukuran, Lingkungan) &
+   tindakan perbaikan/CAPA. Sumber data: PG.doc.zrows (identik dgn
+   tabel yang tampil).
    ============================================================ */
 var IQC_FB_6M=[
   {k:'man',label:'Manusia',en:'(Man)',ico:'fa-user',c:'#2563eb'},
@@ -9905,6 +9925,14 @@ function iqcFbCauses(cls){
     ukur:['Periksa ulang pipetting & pencatatan pada run yang menyimpang'],
     ling:['Pantau suhu ruang/inkubator & stabilitas daya listrik']
   };
+  if(cls==='bias')return{
+    man:['Verifikasi teknik & konsistensi operator (volume, timing, mixing) yang memengaruhi kebenaran (trueness) hasil'],
+    alat:['Kalibrasi ulang alat dengan kalibrator lot sama & verifikasi trueness dengan kontrol — periksa drift sistem alat'],
+    metode:['Tinjau kurva & titik kalibrasi (faktor koreksi) serta kesesuaian metode dengan kelompok peer'],
+    material:['Periksa lot reagen/kalibrator: kedaluwarsa, penyimpanan, kontaminasi — bandingkan lot baru vs lama'],
+    ukur:['Verifikasi kalibrasi pipet & kesalahan unit/konversi pada pencatatan hasil'],
+    ling:['Periksa suhu/kelembapan ruang & stabilitas daya yang memengaruhi reaksi kimia']
+  };
   if(cls==='na')return{
     man:['—'],alat:['—'],metode:['—'],material:['—'],ukur:['—'],ling:['—']
   };
@@ -9913,32 +9941,22 @@ function iqcFbCauses(cls){
 function iqcFbSolving(cls){
   if(cls==='action')return ['<b>Hentikan &amp; investigasi segera:</b> ulangi pengukuran kontrol QC (minimal 2 kali) untuk konfirmasi pelanggaran.','<b>Kalibrasi ulang</b> alat &amp; verifikasi ulang dengan kontrol level yang sama.','<b>Evaluasi reagen/kalibrator/kontrol</b> — ganti lot bila dicurigai (kedaluwarsa/penyimpanan).','<b>Analisa akar masalah tim (5-Why)</b> &amp; dokumentasikan <b>CAPA</b> pada log laboratorium.','Analisis sampel pasien dilanjutkan hanya setelah QC kembali <b>in-control (|Z| &le; 2)</b>.'];
   if(cls==='warning')return ['<b>Ulangi QC</b> &amp; pantau pada 2–3 run berikutnya (sisi keselamatan).','<b>Evaluasi awal</b> kondisi kalibrasi/reagen (usia lot, penyimpanan).','Catat temuan pada <b>log QC</b> untuk pemantauan tren.','<b>Eskalasi ke tindakan kalibrasi ulang</b> bila |Z| mencapai &ge; 3 pada run berikutnya.'];
+  if(cls==='bias')return ['<b>Investigasi sumber bias:</b> bandingkan lot reagen/kalibrator & verifikasi dengan kontrol independen (trueness).','<b>Kalibrasi ulang</b> alat lalu ulangi QC level sama — targetkan |Bias%| kembali &le; ½ TEa.','Bila bias bertahan: <b>koordinasi dengan koordinator peer group (PME)</b> & tinjau kesesuaian metode/alat terhadap kelompok.','Dokumentasikan temuan &amp; <b>CAPA</b> pada log laboratorium.','Pertimbangkan penundaan rilis hasil pasien parameternya sampai trueness terkonfirmasi.'];
   if(cls==='na')return ['Lengkapi &amp; verifikasi kelengkapan data lot/peserta untuk siklus berikutnya.','Pastikan parameter terdaftar pada tabel Lot QC &amp; TEa terisi agar dapat dianalisa.'];
   return ['<b>Pertahankan</b> SOP &amp; jadwal monitoring yang berjalan.','Lanjutkan pencatatan QC rutin — data ini menjadi <b>baseline performa</b> laboratorium.'];
 }
-/* Klasifikasi kelas masalah baris: action | warning | ok | na (+bias ditolak) */
-function iqcFbClassOf(z){
-  var gs=[z.gPeserta,z.gMetode,z.gAlat];
-  var bad=null;gs.forEach(function(g){if(g&&g.kategori==='Action')bad=bad||g;});
-  if(bad)return 'action';
-  var warn=null;gs.forEach(function(g){if(g&&g.kategori==='Warning')warn=warn||g;});
-  if(warn)return 'warning';
-  if(!z.gPeserta||z.gPeserta.kategori==='-'||z.gPeserta.kategori==='OK'&&!z.gPeserta.n)return 'na';
+/* v9.67 — klasifikasi kelas masalah PER KELOMPOK (Seluruh Peserta / Metode /
+   Alat): action (kategori ISO 13528 Action, |Z| ≥ 3) > bias (Bias% ditolak
+   > ½ TEa per kriteria PME) > warning (2 < |Z| < 3) > ok; na = kelompok
+   tidak dianalisa (n < 3 peserta / SDPA = 0). Setiap kelompok dianalisa
+   & diberi problem solving sendiri-sendiri pada tabel hasil analisa. */
+function iqcFbGroupClass(z,g){
+  if(!g||g.n===0||!g.kategori||g.kategori==='-')return 'na';
+  var bs=pg3BiasStatus(g.biasPct,z&&z.tea);
+  if(g.kategori==='Action')return 'action';
+  if(bs&&bs.s==='no')return 'bias';
+  if(g.kategori==='Warning')return 'warning';
   return 'ok';
-}
-/* Kelompok terburuk (sumber status): prioritas Action → Warning → Peserta */
-function iqcFbWorstGroup(z){
-  var gs=[['Seluruh Peserta',z.gPeserta],['Kelompok Metode',z.gMetode],['Kelompok Alat',z.gAlat]];
-  for(var i=0;i<gs.length;i++)if(gs[i][1]&&gs[i][1].kategori==='Action')return gs[i];
-  for(var j=0;j<gs.length;j++)if(gs[j][1]&&gs[j][1].kategori==='Warning')return gs[j];
-  return gs[0];
-}
-function iqcFbBiasTolak(z){
-  var gs=[z.gPeserta,z.gMetode,z.gAlat];
-  for(var i=0;i<gs.length;i++){var g=gs[i];
-    if(g&&g.biasPct!==null&&g.biasPct!==undefined&&z.tea!==null&&z.tea!==undefined&&!isNaN(z.tea)&&z.tea>0&&Math.abs(g.biasPct)>z.tea/2)return g;
-  }
-  return null;
 }
 function iqcFbKatBadge(kat){
   if(kat==='OK')return '<span style="background:rgba(16,185,129,.14);color:#047857;font-weight:800;font-size:.66rem;border-radius:999px;padding:2px 8px;white-space:nowrap">OK (Memuaskan)</span>';
@@ -9946,76 +9964,160 @@ function iqcFbKatBadge(kat){
   if(kat==='Action')return '<span style="background:rgba(239,68,68,.14);color:#b91c1c;font-weight:800;font-size:.66rem;border-radius:999px;padding:2px 8px;white-space:nowrap">Action (Tidak memuaskan)</span>';
   return '<span style="background:var(--bg-soft);color:var(--text-secondary);font-weight:700;font-size:.66rem;border-radius:999px;padding:2px 8px;white-space:nowrap">Tidak dianalisa</span>';
 }
-function pgOpenIqcFishbone(){
+/* v9.67 — toggle hasil analisa: tampil/sembunyi DI BAWAH tabel Rekap Z-score
+   & Bias% IQC (bukan modal/form). Bila aktif → PG.doc.fishbone=true sehingga
+   Cetak (pgDocPrint) & PDF (pgDocPdf) menyertakan tabel analisa versi formal
+   lewat pgDocHTML. */
+function pgToggleIqcFishbone(){
+  var box=G('pgInboxFishbone');if(!box)return;
+  if(box.style.display!=='none'){box.style.display='none';if(PG.doc)PG.doc.fishbone=false;return;}
   var zrows=(PG.doc&&PG.doc.zrows)||[];
   if(!zrows.length){toast('Tidak ada tabel "Rekap Z-score & Bias% IQC" pada laporan ini','warning');return;}
-  var multiAcc=false,cur=null;
-  zrows.forEach(function(z){if(z.account!==cur){if(cur!==null)multiAcc=true;cur=z.account;}});
-  var priv=PG.doc.sub&&String(PG.doc.sub).indexOf('Privat')>=0;
-  /* ---- ringkasan ---- */
-  var nOk=0,nWarn=0,nAct=0,nNa=0,nTolak=0,nOutlier=0;
+  box.innerHTML=pgFishboneScreenHTML(zrows);
+  box.style.display='';
+  if(PG.doc)PG.doc.fishbone=true;
+  try{box.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}
+}
+/* Agregat ringkasan (dipakai versi layar & formal) */
+function pgFishboneData(zrows){
+  var multiAcc=false,cur=null,out=0;
+  var accs={},params={},cnt={ok:0,warning:0,action:0,bias:0,na:0};
   zrows.forEach(function(z){
-    var cls=iqcFbClassOf(z);
-    if(cls==='action')nAct++;else if(cls==='warning')nWarn++;else if(cls==='ok')nOk++;else nNa++;
-    if(iqcFbBiasTolak(z))nTolak++;
-    [z.gPeserta,z.gMetode,z.gAlat].forEach(function(g){if(g&&g.nExcluded>0)nOutlier+=g.nExcluded;});
+    if(z.account!==cur){if(cur!==null)multiAcc=true;cur=z.account;}
+    accs[z.account]=1;params[z.parameter]=1;
+    [z.gPeserta,z.gMetode,z.gAlat].forEach(function(g){
+      cnt[iqcFbGroupClass(z,g)]++;
+      if(g&&g.nExcluded>0)out+=g.nExcluded;
+    });
   });
-  var accs={},params={};zrows.forEach(function(z){accs[z.account]=1;params[z.parameter]=1;});
+  return {multiAcc:multiAcc,nAcc:Object.keys(accs).length,nPar:Object.keys(params).length,cnt:cnt,out:out,
+    priv:PG.doc&&PG.doc.sub&&String(PG.doc.sub).indexOf('Privat')>=0};
+}
+/* --- konten sel (dipakai bersama versi layar & formal) --- */
+function iqcFbHasilHTML(z,g,cls){
+  if(cls==='na')return '<strong>Tidak dianalisa</strong><br><span style="font-size:.68rem;color:var(--text-secondary)">'+(g&&g.ket?escH(g.ket):'n peserta &lt; 3 / SDPA = 0 — target konsensus belum terbentuk')+'</span>';
+  var bs=pg3BiasStatus(g.biasPct,z&&z.tea);
+  return '<div style="margin-bottom:4px"><strong>Z '+round(g.z,2)+'</strong> <span style="font-size:.68rem;color:var(--text-secondary)">· Bias% <strong style="color:'+(bs?bs.color:'#111827')+'">'+(g.biasPct!=null?round(g.biasPct,2)+'%':'-')+'</strong>'+(bs?' ('+escH(bs.short)+')':'')+'</span></div>'
+    +'<div style="margin-bottom:4px">'+iqcFbKatBadge(g.kategori)+'</div>'
+    +'<span style="font-size:.68rem;color:var(--text-secondary)">n = '+g.n+' peserta · Target '+(g.target!=null?round(g.target,4):'-')+' / SDPA '+(g.sdpa!=null?round(g.sdpa,4):'-')+(g.nExcluded>0?' · <em>'+g.nExcluded+' outlier diisolasi</em>':'')+'</span>';
+}
+function iqcFbHeadHTML(z,g,cls){
+  if(cls==='na')return 'Kelompok <strong>belum dapat dianalisa</strong>'+(g&&g.ket?' ('+escH(g.ket)+')':' (jumlah peserta kelompok &lt; 3 / SDPA tidak dapat dihitung)')+' — target konsensus &amp; Z-score kelompok belum terbentuk.';
+  var bits=[],zt='|Z| = '+round(g.z,2);
+  if(g.kategori==='OK')bits.push('Z-score <strong style="color:#047857">'+round(g.z,2)+'</strong> — kategori ISO 13528 <strong>OK</strong> ('+zt+' &le; 2, memuaskan)');
+  else if(g.kategori==='Warning')bits.push('Z-score <strong style="color:#b45309">'+round(g.z,2)+'</strong> — kategori ISO 13528 <strong>Warning</strong> (2 &lt; '+zt+' &lt; 3, perlu perhatian)');
+  else bits.push('Z-score <strong style="color:#b91c1c">'+round(g.z,2)+'</strong> — kategori ISO 13528 <strong>Action</strong> ('+zt+' &ge; 3, tidak memuaskan)');
+  var bs=pg3BiasStatus(g.biasPct,z&&z.tea);
+  if(bs)bits.push(bs.s==='no'?'Bias% <strong style="color:#b91c1c">'+round(g.biasPct,2)+'%</strong> — <strong style="color:#b91c1c">DITOLAK (&gt; ½ TEa'+(z&&z.tea!=null&&!isNaN(z.tea)?' = '+round(z.tea,2)+'%':'')+', kriteria PME)</strong>':'Bias% <strong>'+round(g.biasPct,2)+'%</strong> — '+escH(bs.label)+' (kriteria PME)');
+  else bits.push('Bias% '+(g.biasPct!=null?round(g.biasPct,2)+'%':'-')+' — nilai TEa lot tidak tersedia (tidak dinilai)');
+  var concl=cls==='action'?'<strong style="color:#b91c1c">Kesimpulan: kesalahan sistematik serius — prioritas investigasi &amp; tindakan korektif segera.</strong>':cls==='bias'?'<strong style="color:#b91c1c">Kesimpulan: masalah akurasi (trueness) — bias melebihi batas penerimaan PME; perlu kalibrasi ulang &amp; investigasi sumber bias.</strong>':cls==='warning'?'<strong style="color:#b45309">Kesimpulan: zona perhatian — pantau ketat pada run berikutnya; eskalasi bila mencapai Action.</strong>':'<strong style="color:#047857">Kesimpulan: performa memuaskan &amp; terkontrol — tidak ada masalah teridentifikasi.</strong>';
+  return bits.join(' · ')+'. '+concl;
+}
+function iqcFb6MRows(cls){
+  if(cls==='ok'||cls==='na')return null;
+  var causes=iqcFbCauses(cls);if(!causes)return null;
+  return IQC_FB_6M.map(function(m){return {label:m.label+' '+m.en,c:m.c,txt:(causes[m.k]||['—']).join(' ')};});
+}
+function iqcFbAnalisaHTML(z,g,cls){
+  if(cls==='na')return '<span style="font-size:.7rem;line-height:1.5">'+iqcFbHeadHTML(z,g,cls)+'</span>';
+  var h='<div style="font-size:.72rem;line-height:1.55;margin-bottom:6px">'+iqcFbHeadHTML(z,g,cls)+'</div>';
+  var rows=iqcFb6MRows(cls);
+  if(!rows)h+='<div style="font-size:.7rem;color:#047857;line-height:1.5"><strong>Skema tulang ikan (6M):</strong> <em>seluruh kategori penyebab normal</em> — tidak ada masalah teridentifikasi pada Manusia, Mesin/Alat, Metode, Material/Reagen, Pengukuran &amp; Lingkungan.</div>';
+  else{
+    h+='<div style="font-size:.7rem;font-weight:800;color:#1d4ed8;margin-bottom:4px">Kemungkinan penyebab (tulang ikan 6M):</div>';
+    h+='<ul style="margin:0;padding-left:16px;font-size:.7rem;line-height:1.5">'+rows.map(function(r){return '<li><strong style="color:'+r.c+'">'+r.label+':</strong> '+r.txt+'</li>';}).join('')+'</ul>';
+  }
+  return h;
+}
+function iqcFbSolvingHTML(cls){
+  var items=iqcFbSolving(cls)||[];
+  return '<ol style="margin:0;padding-left:16px;font-size:.7rem;line-height:1.55">'+items.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol>';
+}
+/* Tabel analisa versi LAYAR — ditampilkan DI BAWAH tabel Rekap (bukan form).
+   Struktur sistematis: header kelompok akun (bila multi-akun) → header
+   parameter (nomor/level/lot/metode/alat/hasil saudara/TEa) → 3 baris
+   kelompok analisa (Seluruh Peserta / Kelompok Metode / Kelompok Alat). */
+function pgFishboneScreenHTML(zrows){
+  var F=pgFishboneData(zrows);
   var chip=function(v,lbl,col){return '<div style="flex:1;min-width:86px;padding:8px 4px;background:'+col+';border-radius:9px;text-align:center"><div style="font-size:1.15rem;font-weight:900;color:#0f172a">'+v+'</div><small style="font-size:.62rem;color:#334155;font-weight:600">'+lbl+'</small></div>';};
-  var h='<div style="padding:10px 12px;background:#eff6ff;border-left:4px solid #1d4ed8;border-radius:8px;font-size:.8rem;line-height:1.6;margin-bottom:12px"><strong><i class="fas fa-diagram-project"></i> Metode skema tulang ikan (Ishikawa / fishbone):</strong> masalah performa setiap parameter (kepala ikan) diuraikan ke <strong>6 kategori penyebab utama (6M)</strong> — Manusia, Mesin/Alat, Metode, Material/Reagen, Pengukuran, Lingkungan — lalu ditindaklanjuti dengan <strong>problem solving</strong> (tindakan korektif &amp; CAPA). Analisa di bawah mengacu langsung pada hasil semua parameter pada tabel <em>Rekap Z-score &amp; Bias% IQC — Konsensus PME</em> (data ekstrem diisolasi, Mean &amp; SD dari data valid) yang ditampilkan pada laporan ini.</div>';
-  h+='<div style="background:var(--card-bg,#fff);border:1px solid var(--border);border-top:4px solid #1d4ed8;border-radius:12px;padding:12px 14px;box-shadow:var(--shadow-sm);margin-bottom:12px"><div style="font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--text-secondary);margin-bottom:8px;text-align:center">Ringkasan Hasil Analisa</div><div style="display:flex;gap:8px;flex-wrap:wrap">'
-    +chip(zrows.length,'Kombinasi akun/parameter/lot','#e0e7ff')+chip(Object.keys(accs).length,'Akun','#e0e7ff')+chip(Object.keys(params).length,'Parameter','#e0e7ff')
-    +chip(nOk,'Memuaskan (OK)','rgba(16,185,129,.14)')+chip(nWarn,'Perlu perhatian (Warning)','rgba(245,158,11,.16)')+chip(nAct,'Tidak memuaskan (Action)','rgba(239,68,68,.14)')
-    +chip(nTolak,'Bias% ditolak (&gt; ½ TEa)','rgba(239,68,68,.14)')+chip(nOutlier,'Data ekstrem diisolasi','rgba(148,163,184,.2)')+chip(nNa,'Tidak dianalisa','rgba(148,163,184,.2)')
+  var h='<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">'
+    +'<h4 style="margin:0"><i class="fas fa-diagram-project" style="color:#1d4ed8;margin-right:6px"></i>Analisa IQC PG — Skema Tulang Ikan (Ishikawa) &amp; Problem Solving</h4>'
+    +'<span class="badge badge-info" style="font-size:.7rem">'+zrows.length+' kombinasi · '+F.nPar+' parameter · '+(F.cnt.action+F.cnt.bias)+' kelompok perlu tindakan</span>'
+    +'<button class="btn btn-xs btn-outline" style="margin-left:auto" onclick="pgToggleIqcFishbone()"><i class="fas fa-xmark"></i> Tutup analisa</button></div>';
+  h+='<div style="padding:9px 12px;background:#eff6ff;border-left:4px solid #1d4ed8;border-radius:8px;font-size:.78rem;line-height:1.6;margin-bottom:10px"><strong>Metode skema tulang ikan (Ishikawa / fishbone):</strong> masalah performa setiap parameter (kepala ikan) diuraikan ke <strong>6 kategori penyebab utama (6M)</strong> — Manusia, Mesin/Alat, Metode, Material/Reagen, Pengukuran, Lingkungan — lalu ditindaklanjuti dengan <strong>problem solving</strong> (tindakan korektif &amp; CAPA). Yang dianalisa: hasil <strong>Z-score &amp; Bias% semua parameter pada tiga kelompok</strong> tabel <em>Rekap Z-score &amp; Bias% IQC — Konsensus PME</em> (Seluruh Peserta · Kelompok Metode · Kelompok Alat) di atas — satu baris analisa per kelompok.</div>';
+  h+='<div style="background:var(--card-bg,#fff);border:1px solid var(--border);border-top:4px solid #1d4ed8;border-radius:12px;padding:10px 14px;box-shadow:var(--shadow-sm);margin-bottom:10px"><div style="font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--text-secondary);margin-bottom:8px;text-align:center">Ringkasan Hasil Analisa — '+(zrows.length*3)+' kelompok (setiap parameter × 3 kelompok)</div><div style="display:flex;gap:8px;flex-wrap:wrap">'
+    +chip(zrows.length,'Kombinasi akun/parameter/lot','#e0e7ff')+chip(F.nAcc,'Akun','#e0e7ff')+chip(F.nPar,'Parameter','#e0e7ff')
+    +chip(F.cnt.ok,'Kelompok OK — memuaskan','rgba(16,185,129,.14)')+chip(F.cnt.warning,'Kelompok Warning','rgba(245,158,11,.16)')
+    +chip(F.cnt.action,'Kelompok Action','rgba(239,68,68,.14)')+chip(F.cnt.bias,'Kelompok Bias% ditolak','rgba(239,68,68,.14)')
+    +chip(F.cnt.na,'Tidak dianalisa','rgba(148,163,184,.2)')+chip(F.out,'Data ekstrem diisolasi','rgba(148,163,184,.2)')
     +'</div></div>';
-  /* ---- legenda 6M (tulang ikan) ---- */
   h+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">'+IQC_FB_6M.map(function(m){return '<span style="display:inline-flex;align-items:center;gap:5px;background:'+m.c+'14;color:'+m.c+';font-weight:700;font-size:.7rem;border:1px solid '+m.c+'44;border-radius:999px;padding:3px 10px"><i class="fas '+m.ico+'"></i> '+m.label+' '+m.en+'</span>';}).join('')+'</div>';
-  /* ---- tabel utama ---- */
-  var th='padding:7px 8px;text-align:left;white-space:nowrap;font-size:.7rem;text-transform:uppercase;letter-spacing:.4px;color:#ffffff;font-weight:800;background:linear-gradient(135deg,#0f172a,#1e293b);border:none';
-  var th2='padding:6px 6px;text-align:left;white-space:nowrap;font-size:.62rem;font-weight:700;border:none;color:#ffffff';
-  var td='padding:7px 7px;border-bottom:1px solid var(--border-soft);font-size:.72rem;vertical-align:top';
-  var html='<div class="table-wrap" style="border:1px solid var(--border);border-radius:10px"><table style="min-width:1560px"><thead>';
-  html+='<tr><th rowspan="2" style="'+th+';width:34px;min-width:34px">Nomor</th><th rowspan="2" style="'+th+';min-width:130px">Parameter</th>'+(multiAcc?'<th rowspan="2" style="'+th+';min-width:120px">Akun</th>':'')+'<th rowspan="2" style="'+th+';min-width:150px">Lot / Metode / Alat</th><th rowspan="2" style="'+th+';min-width:170px">Hasil &amp; Status</th>'
-    +'<th colspan="6" style="'+th+';text-align:center;background:linear-gradient(135deg,#1d4ed8,#0e7490)">Analisa Penyebab — Skema Tulang Ikan (Ishikawa 6M)</th>'
-    +'<th rowspan="2" style="'+th+';min-width:250px;background:linear-gradient(135deg,#047857,#065f46)">Problem Solving (Tindakan Perbaikan &amp; CAPA)</th></tr>';
-  html+='<tr>'+IQC_FB_6M.map(function(m){return '<th style="'+th2+';background:'+m.c+'">'+m.label+' '+m.en+'</th>';}).join('')+'</tr><tbody>';
+  var th='padding:7px 9px;text-align:left;white-space:nowrap;font-size:.7rem;text-transform:uppercase;letter-spacing:.4px;color:#ffffff;font-weight:800;background:linear-gradient(135deg,#0f172a,#1e293b);border:none';
+  var td='padding:7px 8px;border-bottom:1px solid var(--border-soft);font-size:.74rem;vertical-align:top';
+  var html='<div class="table-wrap" style="border:1px solid var(--border);border-radius:10px"><table style="min-width:1080px"><thead><tr>'
+    +'<th style="'+th+';width:150px;min-width:150px">Kelompok Analisa</th>'
+    +'<th style="'+th+';width:240px;min-width:240px">Hasil Z-score &amp; Bias%</th>'
+    +'<th style="'+th+';min-width:340px">Analisa Penyebab — Skema Tulang Ikan (Ishikawa 6M)</th>'
+    +'<th style="'+th+';min-width:300px">Problem Solving (Tindakan Perbaikan &amp; CAPA)</th></tr></thead><tbody>';
+  var GSET=[['Seluruh Peserta','gPeserta','#0f766e'],['Kelompok Metode','gMetode','#6d28d9'],['Kelompok Alat','gAlat','#b45309']];
   var curA=null,no=0;
   zrows.forEach(function(z){
-    if(multiAcc&&z.account!==curA){curA=z.account;no=0;
-      html+='<tr class="pg-acc-row"><td colspan="'+(12+(multiAcc?1:0))+'"><span class="pg3-acc-label"><i class="fas '+(z.isOwn?'fa-user-shield':'fa-hospital-user')+'"></i> '+escH(z.account)+(z.fullName&&!priv?' — '+escH(z.fullName):'')+'</span></td></tr>';
+    if(F.multiAcc&&z.account!==curA){curA=z.account;no=0;
+      html+='<tr class="pg-acc-row"><td colspan="4"><span class="pg3-acc-label"><i class="fas '+(z.isOwn?'fa-user-shield':'fa-hospital-user')+'"></i> '+escH(z.account)+(z.fullName&&!F.priv?' — '+escH(z.fullName):'')+'</span></td></tr>';
     }
     no++;
-    var cls=iqcFbClassOf(z);
-    var wg=iqcFbWorstGroup(z);
-    var tolakG=iqcFbBiasTolak(z);
-    var causes=iqcFbCauses(cls);
-    var solving=iqcFbSolving(cls);
-    var clsLabel=cls==='action'?'Kelas masalah: kesalahan SISTEMATIK (|Z| ≥ 3) — prioritas investigasi':cls==='warning'?'Kelas masalah: zona WARNING (2 &lt; |Z| &lt; 3) — pantau ketat':cls==='na'?'Belum dianalisa (n &lt; 3 peserta / SDPA = 0)':'Performa memuaskan — tanpa masalah teridentifikasi';
-    html+='<tr'+(cls==='action'?' style="background:rgba(239,68,68,.05)"':cls==='warning'?' style="background:rgba(245,158,11,.05)"':'')+'>'
-      +'<td style="'+td+';text-align:center;color:var(--text-secondary)">'+no+'</td>'
-      +'<td style="'+td+'"><strong>'+escH(z.parameter)+'</strong><br><span class="badge badge-secondary" style="font-size:.62rem">'+escH(z.level||'-')+'</span></td>'
-      +(multiAcc?'<td style="'+td+'">'+escH(z.account)+'</td>':'')
-      +'<td style="'+td+';font-size:.68rem">Lot '+escH(z.noLot||'-')+'<br>'+escH(z.metode||'-')+'<br>'+escH(z.namaAlat||'-')+'</td>'
-      +'<td style="'+td+'"><strong>'+round(z.x,4)+'</strong> <small style="color:var(--text-secondary)">(n='+z.nOwn+')</small><br>'+iqcFbKatBadge(wg[1]?wg[1].kategori:'-')+'<br><small style="color:var(--text-secondary);font-size:.64rem">'+escH(wg[0])+': Z '+(wg[1]&&wg[1].z!=null?round(wg[1].z,2):'-')+' · Bias% '+(wg[1]&&wg[1].biasPct!=null?round(wg[1].biasPct,2)+'%':'-')+(tolakG?' <strong style="color:#b91c1c">· DITOLAK &gt; ½ TEa</strong>':'')+'</small></td>';
-    if(cls==='ok'){
-      html+=IQC_FB_6M.map(function(){return '<td style="'+td+';text-align:center;color:#047857"><i class="fas fa-check-circle" style="margin-right:4px"></i>Normal</td>';}).join('');
-    }else{
-      html+=IQC_FB_6M.map(function(m){
-        var items=(causes&&causes[m.k])||['—'];
-        return '<td style="'+td+'"><ul style="margin:0;padding-left:14px;font-size:.68rem;line-height:1.45">'+items.map(function(x){return '<li>'+escH(x)+'</li>';}).join('')+'</ul></td>';
-      }).join('');
-    }
-    html+='<td style="'+td+'"><ol style="margin:0;padding-left:16px;font-size:.68rem;line-height:1.5">'+solving.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol>'+(cls==='action'||cls==='warning'?'<div style="margin-top:5px;font-size:.62rem;color:#b45309;font-weight:700"><i class="fas fa-triangle-exclamation"></i> '+clsLabel+'</div>':'')+'</td></tr>';
+    html+='<tr><td colspan="4" style="padding:6px 8px;background:var(--bg-soft);border-bottom:1px solid var(--border-soft);font-size:.76rem"><strong>'+no+'. '+escH(z.parameter)+'</strong> <span class="badge badge-secondary" style="font-size:.62rem">'+escH(z.level||'-')+'</span> <span style="font-size:.7rem;color:var(--text-secondary)">· Lot '+escH(z.noLot||'-')+' · Metode '+escH(z.metode||'-')+' · Alat '+escH(z.namaAlat||'-')+' · Hasil saudara <strong>'+round(z.x,4)+'</strong> (n='+z.nOwn+') · TEa '+(z.tea!=null&&!isNaN(z.tea)?round(z.tea,2)+'%':'-')+'</span></td></tr>';
+    GSET.forEach(function(GI){
+      var g=z[GI[1]];
+      var cls=iqcFbGroupClass(z,g);
+      var bg=cls==='action'||cls==='bias'?' style="background:rgba(239,68,68,.05)"':cls==='warning'?' style="background:rgba(245,158,11,.05)"':'';
+      html+='<tr'+bg+'><td style="'+td+'"><span style="display:inline-block;background:'+GI[2]+'18;color:'+GI[2]+';font-weight:800;font-size:.7rem;border-radius:7px;padding:3px 9px;white-space:nowrap">'+GI[0]+'</span></td>'
+        +'<td style="'+td+'">'+iqcFbHasilHTML(z,g,cls)+'</td>'
+        +'<td style="'+td+'">'+iqcFbAnalisaHTML(z,g,cls)+'</td>'
+        +'<td style="'+td+'">'+iqcFbSolvingHTML(cls)+'</td></tr>';
+    });
   });
-  if(!zrows.length)html+='<tr><td colspan="'+(12+(multiAcc?1:0))+'" style="text-align:center;padding:18px;color:var(--text-secondary)">Tidak ada data</td></tr>';
+  if(!zrows.length)html+='<tr><td colspan="4" style="text-align:center;padding:18px;color:var(--text-secondary)">Tidak ada data</td></tr>';
   html+='</tbody></table></div>';
-  h+='<p class="pg3-scroll-hint" style="margin:8px 0 10px"><i class="fas fa-arrows-left-right"></i> Geser tabel ke samping untuk melihat semua kolom analisa tulang ikan (12 kolom)</p>';
   h+=html;
-  h+='<div style="margin-top:10px;padding:10px 12px;background:var(--bg-soft);border-radius:8px;font-size:.74rem;line-height:1.6"><strong><i class="fas fa-info-circle"></i> Cara membaca:</strong> kolom <em>Hasil &amp; Status</em> mengikuti tabel Rekap Z-score &amp; Bias% IQC (badge kategori ISO 13528 kelompok terburuk: Seluruh Peserta / Metode / Alat). Kolom 6M memuat kemungkinan penyebab yang layak diperiksa pada kategori tersebut; kolom <em>Problem Solving</em> memuat urutan tindakan perbaikan yang disarankan. Baris berlatar merah = Action (prioritas investigasi), kuning = Warning (pantau ketat), tanpa latar = memuaskan.</div>';
-  var _tot=zrows.length,_act=nAct;
-  G('iqcFishboneTitle').innerHTML='<i class="fas fa-diagram-project"></i> Analisa IQC PG — Skema Tulang Ikan (Ishikawa) <span class="badge badge-info" style="font-size:.7rem">'+_tot+' baris · '+_act+' Action</span>';
-  G('iqcFishboneBody').innerHTML=h;
-  opM('modalIqcFishbone');
+  h+='<div style="margin-top:10px;padding:9px 12px;background:var(--bg-soft);border-radius:8px;font-size:.74rem;line-height:1.6"><strong><i class="fas fa-info-circle"></i> Cara membaca:</strong> setiap parameter ditulis sebagai satu blok — header parameter (nomor, level, lot, metode, alat, hasil saudara, TEa) lalu 3 baris kelompok: <em>Seluruh Peserta</em>, <em>Kelompok Metode</em>, <em>Kelompok Alat</em>. Kolom <em>Hasil Z-score &amp; Bias%</em> mengikuti tabel Rekap di atas (kategori ISO 13528 + status penerimaan Bias% PME); kolom <em>Analisa Penyebab</em> memuat kemungkinan penyebab per kategori tulang ikan 6M; kolom <em>Problem Solving</em> memuat urutan tindakan perbaikan yang disarankan. Baris berlatar merah = Action/Bias% ditolak (prioritas investigasi), kuning = Warning (pantau ketat), tanpa latar = memuaskan. Analisa ini <strong>ikut tercetak &amp; ter-ekspor PDF</strong> melalui tombol Cetak/PDF di atas.</div>';
+  return h;
+}
+/* Tabel analisa versi FORMAL (Cetak/PDF via pgDocHTML — A4 landscape):
+   struktur identik dgn versi layar, gaya cetak solid (border, header gelap,
+   print-color-adjust) agar hasil analisa terbaca jelas di kertas/PDF. */
+function pgFishboneFormalHTML(zrows){
+  var F=pgFishboneData(zrows);
+  var pca='-webkit-print-color-adjust:exact;print-color-adjust:exact';
+  var thD='border:1px solid #111827;background:#0f172a;color:#ffffff;padding:4px 6px;text-align:left;white-space:nowrap;font-size:.62rem;font-weight:800;'+pca;
+  var td='border:1px solid #6b7280;padding:4px 6px;vertical-align:top;font-size:.66rem';
+  var cw=[13,20,34,33];
+  var colg='<colgroup>'+cw.map(function(w){return '<col style="width:'+w+'%">';}).join('')+'</colgroup>';
+  var html='<table style="width:100%;border-collapse:collapse;font-size:.66rem;table-layout:fixed">'+colg+'<thead><tr>'
+    +'<th style="'+thD+'">Kelompok Analisa</th><th style="'+thD+'">Hasil Z-score &amp; Bias%</th>'
+    +'<th style="'+thD+'">Analisa Penyebab — Skema Tulang Ikan (Ishikawa 6M)</th>'
+    +'<th style="'+thD+'">Problem Solving (Tindakan Perbaikan &amp; CAPA)</th></tr></thead><tbody>';
+  var GSET=[['Seluruh Peserta','gPeserta','#0f766e'],['Kelompok Metode','gMetode','#6d28d9'],['Kelompok Alat','gAlat','#b45309']];
+  var curA=null,no=0;
+  zrows.forEach(function(z){
+    if(F.multiAcc&&z.account!==curA){curA=z.account;no=0;
+      html+='<tr><td colspan="4" style="border:1px solid #374151;background:#cbd5e1;font-weight:700;padding:4px 6px;font-size:.68rem;'+pca+'">'+escH(z.account)+(z.fullName&&!F.priv?' — '+escH(z.fullName):'')+'</td></tr>';
+    }
+    no++;
+    html+='<tr><td colspan="4" style="border:1px solid #374151;background:#e2e8f0;font-weight:700;padding:3px 6px;font-size:.66rem;'+pca+'">'+no+'. '+escH(z.parameter)+' (Lvl '+escH(z.level||'-')+') — Lot '+escH(z.noLot||'-')+' · Metode '+escH(z.metode||'-')+' · Alat '+escH(z.namaAlat||'-')+' · Hasil saudara '+round(z.x,4)+' (n='+z.nOwn+') · TEa '+(z.tea!=null&&!isNaN(z.tea)?round(z.tea,2)+'%':'-')+'</td></tr>';
+    GSET.forEach(function(GI){
+      var g=z[GI[1]];
+      var cls=iqcFbGroupClass(z,g);
+      var bg=cls==='action'||cls==='bias'?';background:#fef2f2':cls==='warning'?';background:#fffbeb':'';
+      html+='<tr><td style="'+td+bg+'"><span style="color:'+GI[2]+';font-weight:800;font-size:.64rem">'+GI[0]+'</span></td>'
+        +'<td style="'+td+bg+'">'+iqcFbHasilHTML(z,g,cls)+'</td>'
+        +'<td style="'+td+bg+'">'+iqcFbAnalisaHTML(z,g,cls)+'</td>'
+        +'<td style="'+td+bg+'">'+iqcFbSolvingHTML(cls)+'</td></tr>';
+    });
+  });
+  html+='</tbody></table>';
+  html+='<div style="font-size:.62rem;line-height:1.55;margin-top:6px;border:1px solid #6b7280;background:#f8fafc;padding:5px 8px;'+pca+'"><strong>Ringkasan:</strong> '+zrows.length+' kombinasi akun/parameter/lot · '+F.nAcc+' akun · '+F.nPar+' parameter · kelompok OK '+F.cnt.ok+' · Warning '+F.cnt.warning+' · Action '+F.cnt.action+' · Bias% ditolak '+F.cnt.bias+' · tidak dianalisa '+F.cnt.na+' · data ekstrem diisolasi '+F.out+'. <strong>Metode:</strong> masalah performa tiap parameter (kepala ikan) diuraikan ke 6 kategori penyebab (6M: Manusia, Mesin/Alat, Metode, Material/Reagen, Pengukuran, Lingkungan) lalu ditindaklanjuti dengan problem solving (tindakan korektif &amp; CAPA). Analisa mencakup Z-score &amp; Bias% SEMUA parameter pada tiga kelompok tabel Rekap Z-score &amp; Bias% IQC — Konsensus PME (data ekstrem diisolasi, Mean &amp; SD dari data valid).</div>';
+  return html;
 }
 
 /* ============================================================
