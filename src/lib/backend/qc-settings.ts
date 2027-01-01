@@ -169,6 +169,23 @@ export async function resolveKinerjaCols(
 }
 
 // ============================================================
+// v9.66 — Interpretasi σ (Sigma) pada tabel "Penjelasan & Interpretasi
+// Detail Statistik QC" (menu Grafik & Analisis) — fungsi tambahan pada
+// pengaturan "Kolom Kinerja & Kinerja Sigma (4 Tabel Statistik)".
+//   kunci global  : "sigma_interp"                → nilai "show" | "hide"
+//   kunci per-akun: "sigma_interp_user_<username>" (pola v9.45/v9.65)
+// Resolusi: override per-akun → setting global → "show" (default — baris
+// interpretasi σ tetap tampil, perilaku lama, aman kompatibilitas).
+// Nilai & aturan identik dengan kinerja_cols (show/hide).
+// ============================================================
+export const SIGMA_INTERP_KEY = "sigma_interp";
+export const SIGMA_INTERP_USER_PREFIX = "sigma_interp_user_";
+
+export function sigmaInterpUserSettingsKey(username: string): string {
+  return SIGMA_INTERP_USER_PREFIX + String(username || "").trim().toLowerCase();
+}
+
+// ============================================================
 // filterViolationsByEnabledRules — saring pelanggaran Westgard menurut
 // ceklis superadmin (pure).
 //

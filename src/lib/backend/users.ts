@@ -660,6 +660,9 @@ export async function getAkunQCStats(
         role: true,
         approvedDate: true,
         createdDate: true,
+        // v9.66 — timestamp terakhir login tiap akun (diupdate saat login,
+        // lihat auth.ts login). Null = akun belum pernah login.
+        lastLogin: true,
       },
     });
     const usernames = users.map((u) => u.username);
@@ -694,6 +697,8 @@ export async function getAkunQCStats(
       // Tanggal mulai terdaftar: tanggal disetujui (approvedDate);
       // jika belum ada, fallback tanggal dibuat (createdDate).
       startDate: (u.approvedDate || u.createdDate).toISOString(),
+      // v9.66 — tanggal & timestamp terakhir login (null = belum pernah)
+      lastLogin: u.lastLogin ? u.lastLogin.toISOString() : null,
       todayCount: todayMap[u.username] || 0,
       totalCount: totalMap[u.username] || 0,
     }));

@@ -2029,7 +2029,7 @@ onclick="goPage('settings')"><i class="fas fa-cog"></i> <span>Pengaturan</span><
 <div class="page active" id="pageDashboard">
 <div class="stat-grid" id="dashStatGrid"></div>
 <div class="card" id="cardOnlineUsers" style="display:none"><div class="card-header"><h3><i class="fas fa-user-friends"></i> Akun Online <span class="badge badge-success" id="onlineCountBadge" style="margin-left:8px;font-size:.75rem">0</span></h3><span style="font-size:.72rem;color:var(--text-secondary);font-weight:500"><i class="fas fa-lock" style="margin-right:4px"></i>Hanya terlihat oleh Superadmin — diperbarui otomatis tiap 45 detik</span></div><div class="card-body wg-panel" id="onlineUserList"><p style="color:var(--text-secondary)">Memuat...</p></div></div>
-<div class="card" id="cardAkunQCStats" style="display:none"><div class="card-header"><h3><i class="fas fa-list-alt"></i> Informasi Akun &amp; Input QC</h3><span style="font-size:.72rem;color:var(--text-secondary);font-weight:500"><i class="fas fa-lock" style="margin-right:4px"></i>Hanya terlihat oleh Superadmin — diperbarui otomatis tiap 45 detik</span></div><div class="card-body"><div class="table-wrap" style="max-height:420px;overflow-y:auto"><table><thead><tr><th style="text-align:center;width:48px">Nomor</th><th>Nama Akun</th><th>Tanggal Mulai Terdaftar</th><th>Lama Akun</th><th style="text-align:center">Input QC Hari Ini</th><th style="text-align:center">Total Input QC</th></tr></thead><tbody id="akunQCStatsBody"><tr><td colspan="6" style="color:var(--text-secondary)">Memuat...</td></tr></tbody></table></div></div></div>
+<div class="card" id="cardAkunQCStats" style="display:none"><div class="card-header"><h3><i class="fas fa-list-alt"></i> Informasi Akun &amp; Input QC</h3><span style="font-size:.72rem;color:var(--text-secondary);font-weight:500"><i class="fas fa-lock" style="margin-right:4px"></i>Hanya terlihat oleh Superadmin — diperbarui otomatis tiap 45 detik</span></div><div class="card-body"><div class="table-wrap" style="max-height:420px;overflow-y:auto"><table><thead><tr><th style="text-align:center;width:48px">Nomor</th><th>Nama Akun</th><th>Tanggal Mulai Terdaftar</th><th>Lama Akun</th><th>Terakhir Login</th><th style="text-align:center">Input QC Hari Ini</th><th style="text-align:center">Total Input QC</th></tr></thead><tbody id="akunQCStatsBody"><tr><td colspan="7" style="color:var(--text-secondary)">Memuat...</td></tr></tbody></table></div></div></div>
 <div class="card" id="cardRegisteredUsers" style="display:none"><div class="card-header"><h3><i class="fas fa-users-cog"></i> User Terdaftar &amp; Aktif</h3><span style="font-size:.72rem;color:var(--text-secondary);font-weight:500"><i class="fas fa-lock" style="margin-right:4px"></i>Hanya terlihat oleh Superadmin</span></div><div class="card-body"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px"><div style="text-align:center;padding:14px;background:var(--primary-50);border-radius:10px"><div style="font-size:1.6rem;font-weight:800;color:var(--primary)" id="statUserTotal">-</div><small>Terdaftar</small></div><div style="text-align:center;padding:14px;background:var(--success-light);border-radius:10px"><div style="font-size:1.6rem;font-weight:800;color:#047857" id="statUserActive">-</div><small>Aktif</small></div><div style="text-align:center;padding:14px;background:var(--warning-light);border-radius:10px"><div style="font-size:1.6rem;font-weight:800;color:#b45309" id="statUserPending">-</div><small>Pending</small></div><div style="text-align:center;padding:14px;background:#fee2e2;border-radius:10px"><div style="font-size:1.6rem;font-weight:800;color:#b91c1c" id="statUserRejected">-</div><small>Ditolak</small></div><div style="text-align:center;padding:14px;background:#dbeafe;border-radius:10px"><div style="font-size:1.6rem;font-weight:800;color:#1d4ed8" id="statUserOnline">-</div><small>Online Sekarang</small></div></div></div></div>
 <div class="chart-grid">
 <div class="chart-box"><h4 style="margin-bottom:12px"><i class="fas fa-chart-bar"></i> Sigma perLevel per Bidang</h4><canvas id="chartSigmaBidang"></canvas></div>
@@ -2672,6 +2672,11 @@ Kesimpulan</h3></div><div class="card-body" id="opsKesimpulan"></div></div>
 <button class="btn btn-outline btn-sm" onclick="pgDocPrint()"><i class="fas fa-print"></i> Cetak</button>
 <button class="btn btn-danger btn-sm" onclick="pgDocPdf()"><i class="fas fa-file-pdf"></i> PDF</button>
 <button class="btn btn-success btn-sm" onclick="pgDocExcel()"><i class="fas fa-file-excel"></i> Export Excel</button>
+<!-- v9.66 — Analisa IQC PG: analisa detail & problem solving skema tulang ikan
+     (Ishikawa) atas tabel "Rekap Z-score & Bias% IQC — Konsensus PME" pada
+     laporan PG Z-score IQC yang dikirim superadmin; tombol tampil hanya bila
+     laporan berisi rekap Z-score (zrows) -->
+<button class="btn btn-primary btn-sm" id="pgInboxFishboneBtn" style="display:none" onclick="pgOpenIqcFishbone()"><i class="fas fa-diagram-project"></i> Analisa IQC PG</button>
 </div>
 <div class="table-wrap" id="pgInboxTable"></div>
 <div id="pgInboxAnalisa" style="margin-top:14px"></div>
@@ -3133,6 +3138,26 @@ Simpan</button>
 <button class="btn btn-warning btn-sm" id="kinFollowGlobalBtn" style="display:none" onclick="kinFollowGlobalAction()"><i class="fas fa-undo"></i> Ikuti Semua Akun (hapus khusus akun ini)</button>
 </div>
 </div>
+<!-- v9.66 — fungsi tambahan pada pengaturan yang sama: interpretasi σ (Sigma)
+     pada tabel "Penjelasan & Interpretasi Detail Statistik QC" (Grafik &
+     Analisis), cakupan Semua Akun / akun tertentu yang dipilih -->
+<div class="form-group" style="max-width:900px;margin-top:18px;padding-top:14px;border-top:1px dashed var(--border)">
+<label style="font-weight:700"><i class="fas fa-wave-square" style="color:var(--primary)"></i> Interpretasi &sigma; (Sigma) — Tabel &quot;Penjelasan &amp; Interpretasi Detail Statistik QC&quot; (Grafik &amp; Analisis)</label>
+<p style="font-size:.8rem;color:var(--text-secondary);margin:6px 0 0;line-height:1.6">Aktifkan (interpretasi kolom &sigma; (Sigma) ditampilkan) atau nonaktifkan (interpretasi kolom &sigma; (Sigma) tidak ditampilkan) untuk <strong>semua akun user</strong> maupun <strong>akun user tertentu (yang dipilih)</strong> pada tabel &quot;Penjelasan &amp; Interpretasi Detail Statistik QC&quot; di menu Grafik &amp; Analisis.</p>
+<div style="max-width:420px;margin-top:10px">
+<label style="font-weight:600"><i class="fas fa-users-cog"></i> Cakupan Akun</label>
+<select id="sigScopeSelect" style="width:100%" onchange="sigScopeChange()"></select>
+<small style="color:var(--text-secondary);display:block;margin-top:4px">Pilih <strong>Semua Akun</strong> agar pengaturan berlaku global, atau pilih <strong>satu akun</strong> untuk pengaturan khusus akun tersebut. Akun tanpa pengaturan khusus otomatis mengikuti pengaturan Semua Akun.</small>
+</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+<button type="button" class="btn btn-outline btn-sm sigma-interp-btn" id="sigBtnShow" onclick="saveSigmaInterpAction('show')"><i class="fas fa-eye"></i> a. Ditampilkan (interpretasi kolom &sigma; (Sigma) tampil)</button>
+<button type="button" class="btn btn-outline btn-sm sigma-interp-btn" id="sigBtnHide" onclick="saveSigmaInterpAction('hide')"><i class="fas fa-eye-slash"></i> b. Tidak ditampilkan (interpretasi kolom &sigma; (Sigma) disembunyikan)</button>
+</div>
+<small style="color:var(--text-secondary);display:block;margin-top:8px"><i class="fas fa-info-circle"></i> Pengaturan aktif saat ini: <strong id="sigActiveLabel">—</strong>. Nonaktif = baris interpretasi &sigma; (Sigma) tidak ditampilkan pada tabel tersebut sesuai cakupan akun yang dipilih (statistik σ numerik pada tabel Statistik QC tetap tampil).</small>
+<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+<button class="btn btn-warning btn-sm" id="sigFollowGlobalBtn" style="display:none" onclick="sigFollowGlobalAction()"><i class="fas fa-undo"></i> Ikuti Semua Akun (hapus khusus akun ini)</button>
+</div>
+</div>
 </div>
 <h4 style="margin:16px 0 8px"><i class="fas fa-palette"></i> Pengaturan Form Login (Kiri)</h4>
 <div class="form-row form-row-3">
@@ -3346,6 +3371,12 @@ onclick="saveEditInsertKit()"><i class="fas fa-save"></i> Simpan</button></div><
 
 <div class="modal-overlay" id="modalWgSkema"><div class="modal modal-xl"><div class="modal-header"><h3 id="wgSkemaTitle">Skema</h3><button class="modal-close"
 onclick="clM('modalWgSkema')">&times;</button></div><div class="modal-body" id="wgSkemaBody"></div><div class="modal-footer"><button class="btn btn-secondary" onclick="clM('modalWgSkema')">Tutup</button></div></div></div>
+
+<!-- v9.66 — Analisa IQC PG: analisa detail & problem solving skema tulang ikan
+     (Ishikawa) atas hasil semua parameter pada tabel "Rekap Z-score & Bias% IQC
+     — Konsensus PME" laporan PG Z-score IQC (dibuka dari tombol "Buka Laporan") -->
+<div class="modal-overlay" id="modalIqcFishbone"><div class="modal modal-xl" style="width:1180px"><div class="modal-header" style="background:linear-gradient(135deg,#1d4ed8,#0e7490)"><h3 id="iqcFishboneTitle"><i class="fas fa-diagram-project"></i> Analisa IQC PG — Skema Tulang Ikan (Ishikawa)</h3><button class="modal-close" onclick="clM('modalIqcFishbone')">&times;</button></div><div class="modal-body" id="iqcFishboneBody"></div><div class="modal-footer"><button class="btn btn-secondary" onclick="clM('modalIqcFishbone')">Tutup</button></div></div></div>
+
 <div id="wgHoverPopup"></div>
 
 <div class="modal-overlay" id="modalTEa"><div class="modal"><div class="modal-header"><h3 id="modalTeaTitle">TEa</h3><button class="modal-close"
@@ -3819,6 +3850,8 @@ var PHRASES = {
   "Nama Akun":"Account Name",
   "Tanggal Mulai Terdaftar":"Registration Start Date",
   "Lama Akun":"Account Age",
+  "Terakhir Login":"Last Login",
+  "Belum pernah login":"Never logged in",
   "Input QC Hari Ini":"Today's QC Input",
   "Total Input QC":"Total QC Input",
   "Belum ada akun terdaftar/aktif":"No registered/active accounts yet",
@@ -4016,6 +4049,7 @@ var PHRASES = {
   "Catatan Validasi Masal:":"Bulk Validation Note:",
   "Hapus permanen data histori yang dicentang (ceklist)":"Permanently delete checked history data",
   "Export Excel":"Export Excel","Import Excel":"Import Excel",
+  "Analisa IQC PG":"PG IQC Analysis",
   "Trend Detail BulanBerjalan":"Current Month Trend Detail",
   "Trend Detail Bulan Berjalan":"Current Month Trend Detail",
   "Sigma perLevel perBidang":"Sigma per Level per Category",
@@ -4830,7 +4864,7 @@ function loadRegisteredUserCount(){if(!CU||CU.role!=='superadmin')return;google.
 // "Akun Online": no, nama akun, tanggal mulai terdaftar (disetujui),
 // lama akun (otomatis dihitung sistem s/d sekarang), input QC hari ini &
 // total input QC per akun. Sumber: RPC getAkunQCStats (superadmin asli).
-function loadAkunQCStats(){if(!CU||CU.role!=='superadmin')return;var _fmtD=function(v){if(!v)return '-';try{var dt=new Date(v);if(isNaN(dt.getTime()))return v;return ('0'+dt.getDate()).slice(-2)+'/'+('0'+(dt.getMonth()+1)).slice(-2)+'/'+dt.getFullYear();}catch(e){return v;}};var _lama=function(v){try{var s=new Date(v);if(isNaN(s.getTime()))return '-';var n=new Date();var y=n.getFullYear()-s.getFullYear(),m=n.getMonth()-s.getMonth(),d=n.getDate()-s.getDate();if(d<0){m--;d+=new Date(n.getFullYear(),n.getMonth(),0).getDate();}if(m<0){y--;m+=12;}var p=[];if(y>0)p.push(y+' thn');if(m>0)p.push(m+' bln');if(d>0||!p.length)p.push(d+' hr');return p.join(' ');}catch(e){return '-';}};google.script.run.withSuccessHandler(function(r){var body=G('akunQCStatsBody');if(!body)return;if(!r||!r.ok){body.innerHTML='<tr><td colspan="6" style="color:var(--text-secondary)"><i class="fas fa-info-circle"></i> '+escH(r&&r.msg?r.msg:'Tidak dapat memuat data')+'</td></tr>';return;}var list=r.data||[];if(!list.length){body.innerHTML='<tr><td colspan="6" style="color:var(--text-secondary)">Belum ada akun terdaftar/aktif</td></tr>';return;}var html='';list.forEach(function(u,i){var ini=(u.fullName||u.username||'?').charAt(0).toUpperCase();var roleBadge=u.role==='superadmin'?'<span class="badge badge-info">superadmin</span>':'<span class="badge badge-secondary">'+escH(u.role||'user')+'</span>';var me=CU&&(u.username===CU.username)?' <span class="badge badge-success">Anda</span>':'';var today=u.todayCount||0,total=u.totalCount||0;html+='<tr>'+'<td style="text-align:center;color:var(--text-secondary)">'+(i+1)+'</td>'+'<td><div style="display:flex;align-items:center;gap:10px"><div style="width:34px;height:34px;border-radius:50%;background:var(--primary-50);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;font-size:.9rem">'+escH(ini)+'</div><div style="min-width:0"><strong>'+escH(u.fullName||u.username)+'</strong> '+roleBadge+me+'<br><small style="color:var(--text-secondary)">@'+escH(u.username)+'</small></div></div></td>'+'<td>'+escH(_fmtD(u.startDate))+'</td>'+'<td><span style="font-weight:700;color:var(--primary)">'+escH(_lama(u.startDate))+'</span></td>'+'<td style="text-align:center">'+(today>0?'<span class="badge badge-success">'+today+'</span>':'<span class="badge badge-secondary">0</span>')+'</td>'+'<td style="text-align:center"><span class="badge badge-info">'+total+'</span></td>'+'</tr>';});body.innerHTML=html;}).withFailureHandler(function(){/* silent */}).getAkunQCStats();}
+function loadAkunQCStats(){if(!CU||CU.role!=='superadmin')return;var _fmtD=function(v){if(!v)return '-';try{var dt=new Date(v);if(isNaN(dt.getTime()))return v;return ('0'+dt.getDate()).slice(-2)+'/'+('0'+(dt.getMonth()+1)).slice(-2)+'/'+dt.getFullYear();}catch(e){return v;}};/* v9.66 — format tanggal + timestamp (dd/mm/yyyy HH:MM:SS) utk kolom Terakhir Login */var _fmtDT=function(v){if(!v)return '-';try{var dt=new Date(v);if(isNaN(dt.getTime()))return v;return _fmtD(v)+' '+('0'+dt.getHours()).slice(-2)+':'+('0'+dt.getMinutes()).slice(-2)+':'+('0'+dt.getSeconds()).slice(-2);}catch(e){return v;}};var _lama=function(v){try{var s=new Date(v);if(isNaN(s.getTime()))return '-';var n=new Date();var y=n.getFullYear()-s.getFullYear(),m=n.getMonth()-s.getMonth(),d=n.getDate()-s.getDate();if(d<0){m--;d+=new Date(n.getFullYear(),n.getMonth(),0).getDate();}if(m<0){y--;m+=12;}var p=[];if(y>0)p.push(y+' thn');if(m>0)p.push(m+' bln');if(d>0||!p.length)p.push(d+' hr');return p.join(' ');}catch(e){return '-';}};google.script.run.withSuccessHandler(function(r){var body=G('akunQCStatsBody');if(!body)return;if(!r||!r.ok){body.innerHTML='<tr><td colspan="7" style="color:var(--text-secondary)"><i class="fas fa-info-circle"></i> '+escH(r&&r.msg?r.msg:'Tidak dapat memuat data')+'</td></tr>';return;}var list=r.data||[];if(!list.length){body.innerHTML='<tr><td colspan="7" style="color:var(--text-secondary)">Belum ada akun terdaftar/aktif</td></tr>';return;}var html='';list.forEach(function(u,i){var ini=(u.fullName||u.username||'?').charAt(0).toUpperCase();var roleBadge=u.role==='superadmin'?'<span class="badge badge-info">superadmin</span>':'<span class="badge badge-secondary">'+escH(u.role||'user')+'</span>';var me=CU&&(u.username===CU.username)?' <span class="badge badge-success">Anda</span>':'';var today=u.todayCount||0,total=u.totalCount||0;/* v9.66 — kolom Terakhir Login: tanggal + timestamp terakhir login akun (badge abu-abu bila belum pernah login) */var lastLoginHtml=u.lastLogin?'<span style="white-space:nowrap;font-weight:600">'+escH(_fmtDT(u.lastLogin))+'</span>':'<span class="badge badge-secondary" style="white-space:nowrap">Belum pernah login</span>';html+='<tr>'+'<td style="text-align:center;color:var(--text-secondary)">'+(i+1)+'</td>'+'<td><div style="display:flex;align-items:center;gap:10px"><div style="width:34px;height:34px;border-radius:50%;background:var(--primary-50);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;font-size:.9rem">'+escH(ini)+'</div><div style="min-width:0"><strong>'+escH(u.fullName||u.username)+'</strong> '+roleBadge+me+'<br><small style="color:var(--text-secondary)">@'+escH(u.username)+'</small></div></div></td>'+'<td>'+escH(_fmtD(u.startDate))+'</td>'+'<td><span style="font-weight:700;color:var(--primary)">'+escH(_lama(u.startDate))+'</span></td>'+'<td>'+lastLoginHtml+'</td>'+'<td style="text-align:center">'+(today>0?'<span class="badge badge-success">'+today+'</span>':'<span class="badge badge-secondary">0</span>')+'</td>'+'<td style="text-align:center"><span class="badge badge-info">'+total+'</span></td>'+'</tr>';});body.innerHTML=html;}).withFailureHandler(function(){/* silent */}).getAkunQCStats();}
 function pollAkunQCStats(){try{if(CU&&CU.role==='superadmin'&&CP==='dashboard'&&G('cardAkunQCStats')&&G('cardAkunQCStats').style.display!=='none')loadAkunQCStats();}catch(e){}}
 setInterval(pollAkunQCStats,45000);
 function pollOnlineUsers(){try{if(CU&&CU.role==='superadmin'&&CP==='dashboard'&&G('cardOnlineUsers')&&G('cardOnlineUsers').style.display!=='none')loadOnlineUsers();}catch(e){}}
@@ -6827,7 +6861,11 @@ return ctx.dataset.label.split(' (')[0] + ' = ' + p.rawValue + ' (Z=' + p._origi
 },legend: { position: 'top' }
 },scales: {x: {type: 'linear',title: { display: true, text: 'Tanggal' },min: 0,max: Math.max(0, xDates.length - 1),ticks: {stepSize: 1,callback: function(v){var i = Math.round(v);
 return (i >= 0 && i < xLabels.length) ? xLabels[i] : '';
-},maxRotation: 60,minRotation: 45,autoSkip: false,font: { size: 9 }
+},maxRotation: 60,minRotation: 45,autoSkip: false,
+/* v9.66 — label tanggal sumbu-x Grafik LJ (3 Level) sedikit diperbesar
+   (9→11px) & dipertebal (bold) agar jelas terlihat saat dicetak;
+   grafik LJ Sigma-Based (canvasId ljChartSigma) tidak diubah */
+font: (canvasId==='ljChartUnified') ? { size: 11, weight: 'bold' } : { size: 9 }
 },grid: { color: 'rgba(226,232,240,0.5)', lineWidth: 1 }
 },y: {title: { display: true, text: 'Z-Score (SD)' },min: -4,max: 4,ticks: {stepSize: 1,callback: function(v){ return v + 'SD'; }
 }
@@ -7114,7 +7152,9 @@ function gsTEaInterp(s){if(!s)return '—';if(s.tea!==null&&s.tea!==undefined)re
 function gsUncInterp(s){if(!s||s.unc===null||s.unc===undefined)return '—';return 'Unc = '+round(s.unc,4)+' = CV/√N (N='+s.n+') → estimasi ketidakpastian pengukuran; Mean sebenarnya diperkirakan pada Mean ± '+round(s.unc,4)+'. Makin besar N, makin kecil Unc (estimasi makin pasti).';}
 function gsSigmaNote(sg){if(sg>=6)return 'World-class — aturan 1-2s cukup, error hampir tidak mungkin terlewat.';if(sg>=5)return 'Excellent — multi-rule ringan, kinerja metode sangat baik.';if(sg>=4)return 'Good — multi-rule standar, kinerja baik.';if(sg>=3)return 'Marginal — wajib multi-rule & NQC ditingkatkan.';if(sg>=2)return 'Poor — kinerja rendah; perbaiki presisi/akurasi, QC intensif.';return 'Unacceptable — metode tidak dapat diandalkan; evaluasi menyeluruh.';}
 function gsSigmaInterp(s){if(!s||s.sigma===null||s.sigma===undefined)return '—';return 'σ = '+round(s.sigma)+' → <strong>'+sigmaLabel(s.sigma)+'</strong>. '+gsSigmaNote(s.sigma)+' Semakin kecil σ, aturan Westgard yang diterapkan semakin ketat.';}
-function renderGrafStatsDetail(stats){var wrap=G('grafStatsDetailBody');if(!wrap)return;var hasAny=false;['L1','L2','L3'].forEach(function(lv){if(stats&&stats[lv])hasAny=true;});if(!hasAny){wrap.innerHTML='<p style="color:var(--text-secondary)">Tampilkan grafik untuk melihat penjelasan &amp; interpretasi statistik...</p>';return;}var rows=[{nm:'Mean',def:'Rata-rata hasil pengukuran QC: <b>Mean = Σx / N</b>. Menjadi garis tengah (acuan) grafik Levey-Jennings dan dasar perhitungan SD, CV%, Bias%, serta Unc. Mean hasil dibandingkan dengan Mean target lot (assigned value) — selisihnya mencerminkan besarnya bias (ketidakakuratan).',fn:gsMeanInterp},{nm:'SD (Simpangan Baku)',def:'Ukuran sebaran hasil di sekitar Mean: <b>SD = √( Σ(x − Mean)² / N )</b>. Menjadi dasar batas kontrol ±1SD, ±2SD, ±3SD pada grafik LJ dan pemicu aturan Westgard (1-3s, 2-2s, dll). <b>SD kecil = hasil konsisten (presisi baik)</b>; SD besar = sebaran lebar (presisi buruk).',fn:gsSDInterp},{nm:'CV%',def:'Koefisien variasi: <b>CV% = (SD / Mean) × 100</b> — ukuran <b>PRESISI</b> (random error) yang dinormalisasi terhadap Mean. Makin kecil CV%, makin kecil sebaran hasil antar-run, makin presisi metode. Idealnya CV ≤ ⅓ TEa; jika CV > ½ TEa presisi dinilai kurang dan σ akan turun (karena CV adalah penyebut rumus σ).',fn:gsPresisiInterp},{nm:'Bias%',def:'Ketidakakuratan: <b>Bias% = |(Mean terhitung − Mean target) / Mean target| × 100</b> — ukuran <b>AKURASI</b> (systematic error). Makin kecil bias, makin akurat hasil (mendekati nilai sebenarnya). Bias besar menandakan pergeseran sistematis → kalibrasi ulang, reagen, atau kurva kalibrasi perlu diperiksa.',fn:gsAkurasiInterp},{nm:'TE%',def:'Total Error: <b>TE% = |Bias%| + '+teKFactorLabel()+' × CV%</b> — mencerminkan <b>GABUNGAN systematic error + random error (akurasi + presisi)</b>. Dibandingkan langsung dengan TEa: <b>TE ≤ TEa</b> berarti total kesalahan metode masih dalam batas yang diizinkan (spesifikasi kinerja terpenuhi); <b>TE > TEa</b> berarti hasil tidak dapat diterima dan metode wajib dievaluasi.',fn:gsTEInterp},{nm:'TEa',def:'Allowable Total Error — batas total error maksimum yang masih dapat ditoleransi untuk suatu parameter (sumber: CLIA / biologi variabel EFLM / manufaktur), diatur per parameter pada menu Daftar TEa / Lot QC. TEa adalah <b>target kinerja</b> yang menjadi dasar perhitungan σ dan OPSpecs, serta pembanding utama TE%.',fn:gsTEaInterp},{nm:'Unc',def:'Ketidakpastian pengukuran (standard uncertainty of the mean): <b>Unc = CV / √N</b>. Mengestimasi rentang keraguan di sekitar Mean — makin banyak N, makin kecil Unc sehingga estimasi Mean makin pasti (sejalan prinsip ISO/GDT untuk pelaporan ketidakpastian).',fn:gsUncInterp},{nm:'σ (Sigma)',def:'Sigma Metric: <b>σ = (TEa − |Bias%|) / CV%</b> — mengukur kemampuan metode memenuhi TEa dengan memadukan akurasi (Bias) & presisi (CV) terhadap target TEa. Kriteria: ≥6 World Class; 5 Excellent; 4 Good; 3 Marginal (minimum); <2 Poor. Menentukan ketat/longsornya kombinasi aturan Westgard yang diterapkan.',fn:gsSigmaInterp}];var html='<div class="table-wrap" style="max-height:520px;overflow-y:auto"><table><thead><tr><th style="min-width:120px">Statistik</th><th style="min-width:230px;text-align:left">Interpretasi L1</th><th style="min-width:230px;text-align:left">Interpretasi L2</th><th style="min-width:230px;text-align:left">Interpretasi L3</th></tr></thead><tbody>';rows.forEach(function(r){html+='<tr><td style="white-space:normal"><strong>'+r.nm+'</strong></td>';['L1','L2','L3'].forEach(function(lv){var s=stats?stats[lv]:null;html+='<td style="font-size:.75rem;text-align:left;line-height:1.55;white-space:normal">'+(s?r.fn(s):'—')+'</td>';});html+='</tr>';});html+='</tbody></table></div>';html+='<div style="margin-top:10px;padding:10px 12px;background:var(--bg-soft);border-radius:8px;font-size:.8rem;line-height:1.7"><strong><i class="fas fa-info-circle"></i> Hubungan antar-parameter:</strong> CV% = <em>presisi</em> (random error) · Bias% = <em>akurasi</em> (systematic error) · TE% = |Bias| + '+teKFactorLabel()+'×CV = gabungan keduanya, dibandingkan langsung dengan TEa (TE ≤ TEa = dapat diterima) · σ = (TEa − |Bias|)/CV = kinerja keseluruhan terhadap target TEa · Unc = CV/√N = ketidakpastian estimasi Mean · SD = dasar batas kontrol Westgard pada grafik LJ.</div>';wrap.innerHTML=html;}
+function renderGrafStatsDetail(stats){var wrap=G('grafStatsDetailBody');if(!wrap)return;var hasAny=false;['L1','L2','L3'].forEach(function(lv){if(stats&&stats[lv])hasAny=true;});if(!hasAny){wrap.innerHTML='<p style="color:var(--text-secondary)">Tampilkan grafik untuk melihat penjelasan &amp; interpretasi statistik...</p>';return;}var rows=[{nm:'Mean',def:'Rata-rata hasil pengukuran QC: <b>Mean = Σx / N</b>. Menjadi garis tengah (acuan) grafik Levey-Jennings dan dasar perhitungan SD, CV%, Bias%, serta Unc. Mean hasil dibandingkan dengan Mean target lot (assigned value) — selisihnya mencerminkan besarnya bias (ketidakakuratan).',fn:gsMeanInterp},{nm:'SD (Simpangan Baku)',def:'Ukuran sebaran hasil di sekitar Mean: <b>SD = √( Σ(x − Mean)² / N )</b>. Menjadi dasar batas kontrol ±1SD, ±2SD, ±3SD pada grafik LJ dan pemicu aturan Westgard (1-3s, 2-2s, dll). <b>SD kecil = hasil konsisten (presisi baik)</b>; SD besar = sebaran lebar (presisi buruk).',fn:gsSDInterp},{nm:'CV%',def:'Koefisien variasi: <b>CV% = (SD / Mean) × 100</b> — ukuran <b>PRESISI</b> (random error) yang dinormalisasi terhadap Mean. Makin kecil CV%, makin kecil sebaran hasil antar-run, makin presisi metode. Idealnya CV ≤ ⅓ TEa; jika CV > ½ TEa presisi dinilai kurang dan σ akan turun (karena CV adalah penyebut rumus σ).',fn:gsPresisiInterp},{nm:'Bias%',def:'Ketidakakuratan: <b>Bias% = |(Mean terhitung − Mean target) / Mean target| × 100</b> — ukuran <b>AKURASI</b> (systematic error). Makin kecil bias, makin akurat hasil (mendekati nilai sebenarnya). Bias besar menandakan pergeseran sistematis → kalibrasi ulang, reagen, atau kurva kalibrasi perlu diperiksa.',fn:gsAkurasiInterp},{nm:'TE%',def:'Total Error: <b>TE% = |Bias%| + '+teKFactorLabel()+' × CV%</b> — mencerminkan <b>GABUNGAN systematic error + random error (akurasi + presisi)</b>. Dibandingkan langsung dengan TEa: <b>TE ≤ TEa</b> berarti total kesalahan metode masih dalam batas yang diizinkan (spesifikasi kinerja terpenuhi); <b>TE > TEa</b> berarti hasil tidak dapat diterima dan metode wajib dievaluasi.',fn:gsTEInterp},{nm:'TEa',def:'Allowable Total Error — batas total error maksimum yang masih dapat ditoleransi untuk suatu parameter (sumber: CLIA / biologi variabel EFLM / manufaktur), diatur per parameter pada menu Daftar TEa / Lot QC. TEa adalah <b>target kinerja</b> yang menjadi dasar perhitungan σ dan OPSpecs, serta pembanding utama TE%.',fn:gsTEaInterp},{nm:'Unc',def:'Ketidakpastian pengukuran (standard uncertainty of the mean): <b>Unc = CV / √N</b>. Mengestimasi rentang keraguan di sekitar Mean — makin banyak N, makin kecil Unc sehingga estimasi Mean makin pasti (sejalan prinsip ISO/GDT untuk pelaporan ketidakpastian).',fn:gsUncInterp},{nm:'σ (Sigma)',def:'Sigma Metric: <b>σ = (TEa − |Bias%|) / CV%</b> — mengukur kemampuan metode memenuhi TEa dengan memadukan akurasi (Bias) & presisi (CV) terhadap target TEa. Kriteria: ≥6 World Class; 5 Excellent; 4 Good; 3 Marginal (minimum); <2 Poor. Menentukan ketat/longsornya kombinasi aturan Westgard yang diterapkan.',fn:gsSigmaInterp}];/* v9.66 — baris interpretasi σ (Sigma) mengikuti pengaturan Pengaturan
+   (sigma_interp + override per-akun, default tampil; getActiveUsername()
+   sehingga mode Lihat Sebagai mengikuti akun yang dilihat) */if(!sigmaInterpShow())rows=rows.filter(function(r){return r.nm!=='σ (Sigma)';});var html='<div class="table-wrap" style="max-height:520px;overflow-y:auto"><table><thead><tr><th style="min-width:120px">Statistik</th><th style="min-width:230px;text-align:left">Interpretasi L1</th><th style="min-width:230px;text-align:left">Interpretasi L2</th><th style="min-width:230px;text-align:left">Interpretasi L3</th></tr></thead><tbody>';rows.forEach(function(r){html+='<tr><td style="white-space:normal"><strong>'+r.nm+'</strong></td>';['L1','L2','L3'].forEach(function(lv){var s=stats?stats[lv]:null;html+='<td style="font-size:.75rem;text-align:left;line-height:1.55;white-space:normal">'+(s?r.fn(s):'—')+'</td>';});html+='</tr>';});html+='</tbody></table></div>';html+='<div style="margin-top:10px;padding:10px 12px;background:var(--bg-soft);border-radius:8px;font-size:.8rem;line-height:1.7"><strong><i class="fas fa-info-circle"></i> Hubungan antar-parameter:</strong> CV% = <em>presisi</em> (random error) · Bias% = <em>akurasi</em> (systematic error) · TE% = |Bias| + '+teKFactorLabel()+'×CV = gabungan keduanya, dibandingkan langsung dengan TEa (TE ≤ TEa = dapat diterima) · σ = (TEa − |Bias|)/CV = kinerja keseluruhan terhadap target TEa · Unc = CV/√N = ketidakpastian estimasi Mean · SD = dasar batas kontrol Westgard pada grafik LJ.</div>';wrap.innerHTML=html;}
 function renderQGIBoxes(qgiData,stats){var wrap=G('grafQGIBody');if(!wrap)return;var html='',qgiVals=[],hasAny=false;
 html+='<div class="qgi-mini-grid">';
 ['L1','L2','L3'].forEach(function(lv){var qd=qgiData[lv];if(!qd||qd.qgi===null)return;var s=stats[lv];if(!s)return;if(s.sigma!==null&&s.sigma>=4)return;hasAny=true;var qgi=qd.qgi;qgiVals.push(qgi);var barPct=Math.min(100,Math.abs(qgi)*50);var barColor=qgi>1.2?'#2563eb':qgi<0.8?'#ef4444':'#f59e0b';html+='<div class="qgi-mini-box"><h5><i class="fas fa-crosshairs"></i> QGI '+lv+'</h5><div class="qgi-mini-value" style="color:'+barColor+'">'+round(qgi,3)+'</div><div class="qgi-mini-bar"><div class="qgi-mini-bar-fill" style="width:'+barPct+'%;background:'+barColor+'"></div></div><div class="qgi-mini-interp">'+escH(qd.interp)+'</div></div>';});
@@ -7664,6 +7704,8 @@ sc.innerHTML=opt;var has=[].some.call(sc.options,function(o){return o.value===pr
 syncWgRulesUI();
 /* v9.65 — isi dropdown cakupan + status tombol kolom Kinerja & Kinerja Sigma */
 renderKinerjaColsSettings();
+/* v9.66 — isi dropdown cakupan + status tombol interpretasi σ (Sigma) */
+renderSigmaInterpSettings();
 }
 // ============================================================
 // v9.45 — Cakupan ceklis Westgard: global (Semua Akun) atau per-akun.
@@ -7840,6 +7882,88 @@ function kinFollowGlobalAction(){
       if(r&&r.ok){if(CD.settings)delete CD.settings[kinScopeKey(sc)];syncKinerjaColsUI();toast('Pengaturan khusus akun '+uName+' dihapus — kembali mengikuti Semua Akun','success');}
       else toast((r&&r.msg)||'Gagal menghapus pengaturan akun','error');}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadi kesalahan'),'error');}).deleteKinerjaUserCols({username:sc});});
 }
+// ============================================================
+// v9.66 — Interpretasi σ (Sigma) pada tabel "Penjelasan & Interpretasi
+// Detail Statistik QC" (Grafik & Analisis) — fungsi tambahan pada
+// pengaturan "Kolom Kinerja & Kinerja Sigma (4 Tabel Statistik)".
+// Kunci global "sigma_interp" + override per-akun
+// "sigma_interp_user_<username lowercase>" (pola v9.45/v9.65).
+// Nilai: "show" (default — interpretasi σ tampil, perilaku lama) | "hide"
+// (interpretasi σ tidak ditampilkan). Resolusi per akun: override akun →
+// Semua Akun → "show". Dipakai saat tabel dirender (getActiveUsername()
+// sehingga mode Lihat Sebagai mengikuti akun yang dilihat).
+// ============================================================
+function sigScopeKey(u){return 'sigma_interp_user_'+String(u||'').trim().toLowerCase();}
+function sigCurrentScope(){var s=G('sigScopeSelect');return (s&&s.value&&s.value!=='__all__')?s.value:'__all__';}
+function sigHasOverride(u){return !!(CD.settings&&CD.settings[sigScopeKey(u)]!==undefined);}
+function sigmaInterpFor(u){
+  var s=CD.settings||{};
+  var own=s[sigScopeKey(u)];
+  if(own!==undefined&&own!=='')return String(own)==='hide'?'hide':'show';
+  return String(s.sigma_interp||'')==='hide'?'hide':'show';
+}
+function sigmaInterpShow(){return sigmaInterpFor(getActiveUsername())!=='hide';}
+function renderSigmaInterpSettings(){
+  var sc=G('sigScopeSelect');if(!sc)return;
+  var prev=sc.value||'__all__';var opt='<option value="__all__">Semua Akun (berlaku global)</option>';
+  (CD.allUsers||[]).forEach(function(u){if(!u||!u.username)return;opt+='<option value="'+escH(u.username)+'">'+escH(u.fullName||u.username)+' ('+escH(u.username)+')</option>';});
+  sc.innerHTML=opt;var has=[].some.call(sc.options,function(o){return o.value===prev;});sc.value=has?prev:'__all__';
+  syncSigmaInterpUI();
+}
+function syncSigmaInterpUI(){
+  var sc=sigCurrentScope();
+  var own=(CD.settings&&sc!=='__all__')?CD.settings[sigScopeKey(sc)]:undefined;
+  var val=sigmaInterpFor(sc==='__all__'?'':sc);
+  var bShow=G('sigBtnShow'),bHide=G('sigBtnHide');
+  if(bShow)bShow.className='btn btn-sm sigma-interp-btn '+(val==='show'?'btn-primary':'btn-outline');
+  if(bHide)bHide.className='btn btn-sm sigma-interp-btn '+(val==='hide'?'btn-primary':'btn-outline');
+  var lbl=G('sigActiveLabel');
+  if(lbl){
+    var txt=val==='hide'?'Tidak ditampilkan (interpretasi σ disembunyikan)':'Ditampilkan (default)';
+    if(sc==='__all__')lbl.textContent=txt+' — berlaku semua akun';
+    else{
+      var uRow=(CD.allUsers||[]).filter(function(u){return u&&u.username===sc;})[0];
+      var uName=uRow?(uRow.fullName||uRow.username):sc;
+      lbl.textContent=(own!==undefined&&own!=='')?('Akun '+uName+': '+txt):('Akun '+uName+': '+txt+' (mengikuti Semua Akun — belum ada pengaturan khusus)');
+    }
+  }
+  var fg=G('sigFollowGlobalBtn');
+  if(fg)fg.style.display=(sc!=='__all__'&&sigHasOverride(sc))?'':'none';
+}
+function sigScopeChange(){if(!isRealSuperadminUI())return;syncSigmaInterpUI();}
+function saveSigmaInterpAction(v){
+  if(!isRealSuperadminUI()){toast('Pengaturan ini hanya untuk superadmin','warning');return;}
+  v=(v==='hide')?'hide':'show';
+  var sc=sigCurrentScope();
+  var isUser=sc!=='__all__';
+  var uRow=isUser?(CD.allUsers||[]).filter(function(u){return u&&u.username===sc;})[0]:null;
+  var uName=uRow?(uRow.fullName||uRow.username):sc;
+  var scopeTxt=isUser?('khusus AKUN '+uName+' ('+sc+') — akun lain tetap mengikuti pengaturan Semua Akun'):'untuk SEMUA akun (global)';
+  var msg=(v==='hide'?'Nonaktifkan interpretasi kolom σ (Sigma) pada tabel "Penjelasan & Interpretasi Detail Statistik QC" ':'Aktifkan kembali interpretasi kolom σ (Sigma) pada tabel "Penjelasan & Interpretasi Detail Statistik QC" ')+scopeTxt+'?';
+  cfm('Interpretasi σ (Sigma)',msg,'📊','Simpan',function(y){
+    if(!y)return;sl('Menyimpan pengaturan interpretasi σ...');
+    var payload=isUser?{kind:'sigma_interp',value:v,target:'user',username:sc}:{kind:'sigma_interp',value:v,target:'all'};
+    google.script.run.withSuccessHandler(function(r){hl();
+      if(r&&r.ok){
+        if(CD.settings){if(isUser)CD.settings[sigScopeKey(sc)]=r.sigma_interp||v;else CD.settings.sigma_interp=r.sigma_interp||v;}
+        syncSigmaInterpUI();renderGrafStatsDetailIfNeeded();toast((v==='hide'?'Interpretasi σ (Sigma) dinonaktifkan (tidak ditampilkan)':'Interpretasi σ (Sigma) diaktifkan (ditampilkan)')+' ('+(isUser?'akun '+uName:'semua akun')+')','success');}
+      else toast((r&&r.msg)||'Gagal menyimpan pengaturan interpretasi σ','error');}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadi kesalahan'),'error');}).saveKinerjaCols(payload);});
+}
+function sigFollowGlobalAction(){
+  if(!isRealSuperadminUI()){toast('Pengaturan ini hanya untuk superadmin','warning');return;}
+  var sc=sigCurrentScope();
+  if(sc==='__all__'){toast('Pilih akun tertentu terlebih dahulu','warning');return;}
+  var uRow=(CD.allUsers||[]).filter(function(u){return u&&u.username===sc;})[0];
+  var uName=uRow?(uRow.fullName||uRow.username):sc;
+  cfm('Ikuti Semua Akun','Hapus pengaturan interpretasi σ khusus akun '+uName+' ('+sc+')? Akun ini akan kembali mengikuti pengaturan "Semua Akun".','↩️','Hapus',function(y){
+    if(!y)return;sl('Menghapus pengaturan akun...');
+    google.script.run.withSuccessHandler(function(r){hl();
+      if(r&&r.ok){if(CD.settings)delete CD.settings[sigScopeKey(sc)];syncSigmaInterpUI();renderGrafStatsDetailIfNeeded();toast('Pengaturan khusus akun '+uName+' dihapus — kembali mengikuti Semua Akun','success');}
+      else toast((r&&r.msg)||'Gagal menghapus pengaturan akun','error');}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadi kesalahan'),'error');}).deleteKinerjaUserCols({kind:'sigma_interp',username:sc});});
+}
+/* v9.66 — render ulang tabel "Penjelasan & Interpretasi Detail Statistik QC"
+   bila sedang tampil agar perubahan pengaturan interpretasi σ langsung terlihat */
+function renderGrafStatsDetailIfNeeded(){try{if(CP==='grafik'&&G('grafStatsDetailBody')&&lastGraphData&&lastGraphData.stats)renderGrafStatsDetail(lastGraphData.stats);}catch(e){}}
 function initSheetsManual(){sl('Init...');google.script.run.withSuccessHandler(function(r){hl();toast(r.msg||'OK','success');}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadikesalahan'),'error');}).initializeSheets();}
 function confirmResetDB(){cfm('RESET DATABASE','Semua data akandihapus!','💀','Reset!',function(y){if(!y)return;sl('Mereset...');google.script.run.withSuccessHandler(function(r){hl();toast(r.msg,'success');loadInitData();}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadi kesalahan'),'error');}).resetDatabase(CU.username,CU.role,'RESETCONFIRM');});}
 function triggerAutoArchive(){sl('Arsip...');google.script.run.withSuccessHandler(function(){hl();toast('Selesai','success');}).withFailureHandler(function(){hl();}).autoArchiveYearly();}
@@ -9729,6 +9853,9 @@ function pgOpenInboxReport(id){
     G('pgInboxTable').innerHTML=pgTableScreenHTML(PG.doc.rows)
       +((r.zrows&&r.zrows.length)?'<h4 style="margin:16px 0 6px"><i class="fas fa-square-root-variable"></i> Rekap Z-score &amp; Bias% IQC — Konsensus PME (data ekstrem diisolasi, Mean &amp; SD dari data valid)</h4>'+pg3TableHTML(r.zrows):'');
     G('pgInboxAnalisa').innerHTML=r.analisa?(r.analisa.analisaKind==='zscore'?pg3AnalisaHTML(r.analisa,false):pgAnalisaHTML(r.analisa,false)):'';
+    /* v9.66 — tombol "Analisa IQC PG" tampil hanya bila laporan berisi rekap
+       Z-score & Bias% IQC (tabel Konsensus PME) yang dianalisa tulang ikan */
+    var _fbBtn=G('pgInboxFishboneBtn');if(_fbBtn)_fbBtn.style.display=(r.zrows&&r.zrows.length)?'':'none';
     G('pgInboxDetail').style.display='';
     try{G('pgInboxDetail').scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}
     /* v9.47 — sinkron sticky kolom No/Parameter tabel rekap Z-score di inbox
@@ -9737,7 +9864,159 @@ function pgOpenInboxReport(id){
     pgRefreshMenu(true);
   }).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e),'error');}).pgInboxReport(id);
 }
-function pgInboxBack(){G('pgInboxDetail').style.display='none';}
+function pgInboxBack(){G('pgInboxDetail').style.display='none';var _fbBtn=G('pgInboxFishboneBtn');if(_fbBtn)_fbBtn.style.display='none';clM('modalIqcFishbone');}
+
+/* ============================================================
+   v9.66 — ANALISA IQC PG (SKEMA TULANG IKAN / ISHIKAWA)
+   Analisa detail & problem solving atas hasil SEMUA parameter pada
+   tabel "Rekap Z-score & Bias% IQC — Konsensus PME (data ekstrem
+   diisolasi, Mean & SD dari data valid)" yang ditampilkan pada
+   laporan PG Z-score IQC yang dikirim superadmin (dibuka lewat
+   tombol "Buka Laporan"). Masalah performa tiap baris parameter
+   (kepala ikan) dianalisa ke 6 kategori penyebab utama (6M:
+   Manusia, Mesin/Alat, Metode, Material/Reagen, Pengukuran,
+   Lingkungan) lengkap dengan tindakan problem solving per baris,
+   ditampilkan sebagai tabel yang rapi, sistematis & terstruktur.
+   Sumber data: PG.doc.zrows (identik dgn tabel yang tampil).
+   ============================================================ */
+var IQC_FB_6M=[
+  {k:'man',label:'Manusia',en:'(Man)',ico:'fa-user',c:'#2563eb'},
+  {k:'alat',label:'Mesin / Alat',en:'(Machine)',ico:'fa-gear',c:'#7c3aed'},
+  {k:'metode',label:'Metode',en:'(Method)',ico:'fa-clipboard-list',c:'#0d9488'},
+  {k:'material',label:'Material / Reagen',en:'(Material)',ico:'fa-vial',c:'#b45309'},
+  {k:'ukur',label:'Pengukuran',en:'(Measurement)',ico:'fa-ruler-combined',c:'#0891b2'},
+  {k:'ling',label:'Lingkungan',en:'(Environment)',ico:'fa-temperature-half',c:'#64748b'}
+];
+/* Basis pengetahuan penyebab per kategori 6M untuk tiap kelas masalah */
+function iqcFbCauses(cls){
+  if(cls==='action')return{
+    man:['Verifikasi kompetensi operator — pelatihan ulang teknik pengoperasian alat & penanganan kontrol QC','Pastikan kepatuhan SOP & tidak ada kesalahan penanganan sampel/kontrol (pre-analitik)'],
+    alat:['Kalibrasi ulang alat terhadap kalibrator (lot sama) & verifikasi dengan kontrol','Periksa riwayat maintenance & kondisi sistem alat (optik/sensor/pipetting unit)'],
+    metode:['Tinjau kurva kalibrasi & titik kalibrasi yang dipakai (faktor koreksi)','Evaluasi kesesuaian SOP: waktu inkubasi/reaksi, urutan & volume reagen'],
+    material:['Periksa lot reagen/kalibrator/kontrol: kedaluwarsa, penyimpanan & tanda kontaminasi','Verifikasi rekonstitusi kontrol & jangan campur lot kontrol berbeda'],
+    ukur:['Verifikasi volume pipet (kalibrasi pipet) & teknik pencampuran','Periksa kesalahan unit/konversi & pencatatan hasil QC'],
+    ling:['Periksa suhu ruang/inkubator & kelembapan ruangan','Pastikan stabilitas listrik (UPS/regulator) — tanpa fluktuasi saat pengukuran']
+  };
+  if(cls==='warning')return{
+    man:['Pantau konsistensi teknik operator (pre-warm, mixing, timing) antar run'],
+    alat:['Pantau performa alat — jadwalkan preventive maintenance terdekat'],
+    metode:['Tinjau faktor kalibrasi & kepatuhan SOP terhadap goal mutu'],
+    material:['Pantau kondisi reagen/kontrol (usia lot, penyimpanan) — siapkan lot cadangan'],
+    ukur:['Periksa ulang pipetting & pencatatan pada run yang menyimpang'],
+    ling:['Pantau suhu ruang/inkubator & stabilitas daya listrik']
+  };
+  if(cls==='na')return{
+    man:['—'],alat:['—'],metode:['—'],material:['—'],ukur:['—'],ling:['—']
+  };
+  return null; /* ok */
+}
+function iqcFbSolving(cls){
+  if(cls==='action')return ['<b>Hentikan &amp; investigasi segera:</b> ulangi pengukuran kontrol QC (minimal 2 kali) untuk konfirmasi pelanggaran.','<b>Kalibrasi ulang</b> alat &amp; verifikasi ulang dengan kontrol level yang sama.','<b>Evaluasi reagen/kalibrator/kontrol</b> — ganti lot bila dicurigai (kedaluwarsa/penyimpanan).','<b>Analisa akar masalah tim (5-Why)</b> &amp; dokumentasikan <b>CAPA</b> pada log laboratorium.','Analisis sampel pasien dilanjutkan hanya setelah QC kembali <b>in-control (|Z| &le; 2)</b>.'];
+  if(cls==='warning')return ['<b>Ulangi QC</b> &amp; pantau pada 2–3 run berikutnya (sisi keselamatan).','<b>Evaluasi awal</b> kondisi kalibrasi/reagen (usia lot, penyimpanan).','Catat temuan pada <b>log QC</b> untuk pemantauan tren.','<b>Eskalasi ke tindakan kalibrasi ulang</b> bila |Z| mencapai &ge; 3 pada run berikutnya.'];
+  if(cls==='na')return ['Lengkapi &amp; verifikasi kelengkapan data lot/peserta untuk siklus berikutnya.','Pastikan parameter terdaftar pada tabel Lot QC &amp; TEa terisi agar dapat dianalisa.'];
+  return ['<b>Pertahankan</b> SOP &amp; jadwal monitoring yang berjalan.','Lanjutkan pencatatan QC rutin — data ini menjadi <b>baseline performa</b> laboratorium.'];
+}
+/* Klasifikasi kelas masalah baris: action | warning | ok | na (+bias ditolak) */
+function iqcFbClassOf(z){
+  var gs=[z.gPeserta,z.gMetode,z.gAlat];
+  var bad=null;gs.forEach(function(g){if(g&&g.kategori==='Action')bad=bad||g;});
+  if(bad)return 'action';
+  var warn=null;gs.forEach(function(g){if(g&&g.kategori==='Warning')warn=warn||g;});
+  if(warn)return 'warning';
+  if(!z.gPeserta||z.gPeserta.kategori==='-'||z.gPeserta.kategori==='OK'&&!z.gPeserta.n)return 'na';
+  return 'ok';
+}
+/* Kelompok terburuk (sumber status): prioritas Action → Warning → Peserta */
+function iqcFbWorstGroup(z){
+  var gs=[['Seluruh Peserta',z.gPeserta],['Kelompok Metode',z.gMetode],['Kelompok Alat',z.gAlat]];
+  for(var i=0;i<gs.length;i++)if(gs[i][1]&&gs[i][1].kategori==='Action')return gs[i];
+  for(var j=0;j<gs.length;j++)if(gs[j][1]&&gs[j][1].kategori==='Warning')return gs[j];
+  return gs[0];
+}
+function iqcFbBiasTolak(z){
+  var gs=[z.gPeserta,z.gMetode,z.gAlat];
+  for(var i=0;i<gs.length;i++){var g=gs[i];
+    if(g&&g.biasPct!==null&&g.biasPct!==undefined&&z.tea!==null&&z.tea!==undefined&&!isNaN(z.tea)&&z.tea>0&&Math.abs(g.biasPct)>z.tea/2)return g;
+  }
+  return null;
+}
+function iqcFbKatBadge(kat){
+  if(kat==='OK')return '<span style="background:rgba(16,185,129,.14);color:#047857;font-weight:800;font-size:.66rem;border-radius:999px;padding:2px 8px;white-space:nowrap">OK (Memuaskan)</span>';
+  if(kat==='Warning')return '<span style="background:rgba(245,158,11,.16);color:#b45309;font-weight:800;font-size:.66rem;border-radius:999px;padding:2px 8px;white-space:nowrap">Warning (Perlu perhatian)</span>';
+  if(kat==='Action')return '<span style="background:rgba(239,68,68,.14);color:#b91c1c;font-weight:800;font-size:.66rem;border-radius:999px;padding:2px 8px;white-space:nowrap">Action (Tidak memuaskan)</span>';
+  return '<span style="background:var(--bg-soft);color:var(--text-secondary);font-weight:700;font-size:.66rem;border-radius:999px;padding:2px 8px;white-space:nowrap">Tidak dianalisa</span>';
+}
+function pgOpenIqcFishbone(){
+  var zrows=(PG.doc&&PG.doc.zrows)||[];
+  if(!zrows.length){toast('Tidak ada tabel "Rekap Z-score & Bias% IQC" pada laporan ini','warning');return;}
+  var multiAcc=false,cur=null;
+  zrows.forEach(function(z){if(z.account!==cur){if(cur!==null)multiAcc=true;cur=z.account;}});
+  var priv=PG.doc.sub&&String(PG.doc.sub).indexOf('Privat')>=0;
+  /* ---- ringkasan ---- */
+  var nOk=0,nWarn=0,nAct=0,nNa=0,nTolak=0,nOutlier=0;
+  zrows.forEach(function(z){
+    var cls=iqcFbClassOf(z);
+    if(cls==='action')nAct++;else if(cls==='warning')nWarn++;else if(cls==='ok')nOk++;else nNa++;
+    if(iqcFbBiasTolak(z))nTolak++;
+    [z.gPeserta,z.gMetode,z.gAlat].forEach(function(g){if(g&&g.nExcluded>0)nOutlier+=g.nExcluded;});
+  });
+  var accs={},params={};zrows.forEach(function(z){accs[z.account]=1;params[z.parameter]=1;});
+  var chip=function(v,lbl,col){return '<div style="flex:1;min-width:86px;padding:8px 4px;background:'+col+';border-radius:9px;text-align:center"><div style="font-size:1.15rem;font-weight:900;color:#0f172a">'+v+'</div><small style="font-size:.62rem;color:#334155;font-weight:600">'+lbl+'</small></div>';};
+  var h='<div style="padding:10px 12px;background:#eff6ff;border-left:4px solid #1d4ed8;border-radius:8px;font-size:.8rem;line-height:1.6;margin-bottom:12px"><strong><i class="fas fa-diagram-project"></i> Metode skema tulang ikan (Ishikawa / fishbone):</strong> masalah performa setiap parameter (kepala ikan) diuraikan ke <strong>6 kategori penyebab utama (6M)</strong> — Manusia, Mesin/Alat, Metode, Material/Reagen, Pengukuran, Lingkungan — lalu ditindaklanjuti dengan <strong>problem solving</strong> (tindakan korektif &amp; CAPA). Analisa di bawah mengacu langsung pada hasil semua parameter pada tabel <em>Rekap Z-score &amp; Bias% IQC — Konsensus PME</em> (data ekstrem diisolasi, Mean &amp; SD dari data valid) yang ditampilkan pada laporan ini.</div>';
+  h+='<div style="background:var(--card-bg,#fff);border:1px solid var(--border);border-top:4px solid #1d4ed8;border-radius:12px;padding:12px 14px;box-shadow:var(--shadow-sm);margin-bottom:12px"><div style="font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--text-secondary);margin-bottom:8px;text-align:center">Ringkasan Hasil Analisa</div><div style="display:flex;gap:8px;flex-wrap:wrap">'
+    +chip(zrows.length,'Kombinasi akun/parameter/lot','#e0e7ff')+chip(Object.keys(accs).length,'Akun','#e0e7ff')+chip(Object.keys(params).length,'Parameter','#e0e7ff')
+    +chip(nOk,'Memuaskan (OK)','rgba(16,185,129,.14)')+chip(nWarn,'Perlu perhatian (Warning)','rgba(245,158,11,.16)')+chip(nAct,'Tidak memuaskan (Action)','rgba(239,68,68,.14)')
+    +chip(nTolak,'Bias% ditolak (&gt; ½ TEa)','rgba(239,68,68,.14)')+chip(nOutlier,'Data ekstrem diisolasi','rgba(148,163,184,.2)')+chip(nNa,'Tidak dianalisa','rgba(148,163,184,.2)')
+    +'</div></div>';
+  /* ---- legenda 6M (tulang ikan) ---- */
+  h+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">'+IQC_FB_6M.map(function(m){return '<span style="display:inline-flex;align-items:center;gap:5px;background:'+m.c+'14;color:'+m.c+';font-weight:700;font-size:.7rem;border:1px solid '+m.c+'44;border-radius:999px;padding:3px 10px"><i class="fas '+m.ico+'"></i> '+m.label+' '+m.en+'</span>';}).join('')+'</div>';
+  /* ---- tabel utama ---- */
+  var th='padding:7px 8px;text-align:left;white-space:nowrap;font-size:.7rem;text-transform:uppercase;letter-spacing:.4px;color:#ffffff;font-weight:800;background:linear-gradient(135deg,#0f172a,#1e293b);border:none';
+  var th2='padding:6px 6px;text-align:left;white-space:nowrap;font-size:.62rem;font-weight:700;border:none;color:#ffffff';
+  var td='padding:7px 7px;border-bottom:1px solid var(--border-soft);font-size:.72rem;vertical-align:top';
+  var html='<div class="table-wrap" style="border:1px solid var(--border);border-radius:10px"><table style="min-width:1560px"><thead>';
+  html+='<tr><th rowspan="2" style="'+th+';width:34px;min-width:34px">Nomor</th><th rowspan="2" style="'+th+';min-width:130px">Parameter</th>'+(multiAcc?'<th rowspan="2" style="'+th+';min-width:120px">Akun</th>':'')+'<th rowspan="2" style="'+th+';min-width:150px">Lot / Metode / Alat</th><th rowspan="2" style="'+th+';min-width:170px">Hasil &amp; Status</th>'
+    +'<th colspan="6" style="'+th+';text-align:center;background:linear-gradient(135deg,#1d4ed8,#0e7490)">Analisa Penyebab — Skema Tulang Ikan (Ishikawa 6M)</th>'
+    +'<th rowspan="2" style="'+th+';min-width:250px;background:linear-gradient(135deg,#047857,#065f46)">Problem Solving (Tindakan Perbaikan &amp; CAPA)</th></tr>';
+  html+='<tr>'+IQC_FB_6M.map(function(m){return '<th style="'+th2+';background:'+m.c+'">'+m.label+' '+m.en+'</th>';}).join('')+'</tr><tbody>';
+  var curA=null,no=0;
+  zrows.forEach(function(z){
+    if(multiAcc&&z.account!==curA){curA=z.account;no=0;
+      html+='<tr class="pg-acc-row"><td colspan="'+(12+(multiAcc?1:0))+'"><span class="pg3-acc-label"><i class="fas '+(z.isOwn?'fa-user-shield':'fa-hospital-user')+'"></i> '+escH(z.account)+(z.fullName&&!priv?' — '+escH(z.fullName):'')+'</span></td></tr>';
+    }
+    no++;
+    var cls=iqcFbClassOf(z);
+    var wg=iqcFbWorstGroup(z);
+    var tolakG=iqcFbBiasTolak(z);
+    var causes=iqcFbCauses(cls);
+    var solving=iqcFbSolving(cls);
+    var clsLabel=cls==='action'?'Kelas masalah: kesalahan SISTEMATIK (|Z| ≥ 3) — prioritas investigasi':cls==='warning'?'Kelas masalah: zona WARNING (2 &lt; |Z| &lt; 3) — pantau ketat':cls==='na'?'Belum dianalisa (n &lt; 3 peserta / SDPA = 0)':'Performa memuaskan — tanpa masalah teridentifikasi';
+    html+='<tr'+(cls==='action'?' style="background:rgba(239,68,68,.05)"':cls==='warning'?' style="background:rgba(245,158,11,.05)"':'')+'>'
+      +'<td style="'+td+';text-align:center;color:var(--text-secondary)">'+no+'</td>'
+      +'<td style="'+td+'"><strong>'+escH(z.parameter)+'</strong><br><span class="badge badge-secondary" style="font-size:.62rem">'+escH(z.level||'-')+'</span></td>'
+      +(multiAcc?'<td style="'+td+'">'+escH(z.account)+'</td>':'')
+      +'<td style="'+td+';font-size:.68rem">Lot '+escH(z.noLot||'-')+'<br>'+escH(z.metode||'-')+'<br>'+escH(z.namaAlat||'-')+'</td>'
+      +'<td style="'+td+'"><strong>'+round(z.x,4)+'</strong> <small style="color:var(--text-secondary)">(n='+z.nOwn+')</small><br>'+iqcFbKatBadge(wg[1]?wg[1].kategori:'-')+'<br><small style="color:var(--text-secondary);font-size:.64rem">'+escH(wg[0])+': Z '+(wg[1]&&wg[1].z!=null?round(wg[1].z,2):'-')+' · Bias% '+(wg[1]&&wg[1].biasPct!=null?round(wg[1].biasPct,2)+'%':'-')+(tolakG?' <strong style="color:#b91c1c">· DITOLAK &gt; ½ TEa</strong>':'')+'</small></td>';
+    if(cls==='ok'){
+      html+=IQC_FB_6M.map(function(){return '<td style="'+td+';text-align:center;color:#047857"><i class="fas fa-check-circle" style="margin-right:4px"></i>Normal</td>';}).join('');
+    }else{
+      html+=IQC_FB_6M.map(function(m){
+        var items=(causes&&causes[m.k])||['—'];
+        return '<td style="'+td+'"><ul style="margin:0;padding-left:14px;font-size:.68rem;line-height:1.45">'+items.map(function(x){return '<li>'+escH(x)+'</li>';}).join('')+'</ul></td>';
+      }).join('');
+    }
+    html+='<td style="'+td+'"><ol style="margin:0;padding-left:16px;font-size:.68rem;line-height:1.5">'+solving.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol>'+(cls==='action'||cls==='warning'?'<div style="margin-top:5px;font-size:.62rem;color:#b45309;font-weight:700"><i class="fas fa-triangle-exclamation"></i> '+clsLabel+'</div>':'')+'</td></tr>';
+  });
+  if(!zrows.length)html+='<tr><td colspan="'+(12+(multiAcc?1:0))+'" style="text-align:center;padding:18px;color:var(--text-secondary)">Tidak ada data</td></tr>';
+  html+='</tbody></table></div>';
+  h+='<p class="pg3-scroll-hint" style="margin:8px 0 10px"><i class="fas fa-arrows-left-right"></i> Geser tabel ke samping untuk melihat semua kolom analisa tulang ikan (12 kolom)</p>';
+  h+=html;
+  h+='<div style="margin-top:10px;padding:10px 12px;background:var(--bg-soft);border-radius:8px;font-size:.74rem;line-height:1.6"><strong><i class="fas fa-info-circle"></i> Cara membaca:</strong> kolom <em>Hasil &amp; Status</em> mengikuti tabel Rekap Z-score &amp; Bias% IQC (badge kategori ISO 13528 kelompok terburuk: Seluruh Peserta / Metode / Alat). Kolom 6M memuat kemungkinan penyebab yang layak diperiksa pada kategori tersebut; kolom <em>Problem Solving</em> memuat urutan tindakan perbaikan yang disarankan. Baris berlatar merah = Action (prioritas investigasi), kuning = Warning (pantau ketat), tanpa latar = memuaskan.</div>';
+  var _tot=zrows.length,_act=nAct;
+  G('iqcFishboneTitle').innerHTML='<i class="fas fa-diagram-project"></i> Analisa IQC PG — Skema Tulang Ikan (Ishikawa) <span class="badge badge-info" style="font-size:.7rem">'+_tot+' baris · '+_act+' Action</span>';
+  G('iqcFishboneBody').innerHTML=h;
+  opM('modalIqcFishbone');
+}
 
 /* ============================================================
    v9.39 — PG QC PERFORMANCE ANALYTICS (superadmin)

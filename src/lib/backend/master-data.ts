@@ -34,6 +34,9 @@ import {
   KINERJA_COLS_KEY,
   kinerjaUserSettingsKey,
   parseKinerjaColsSetting,
+  SIGMA_INTERP_KEY,
+  SIGMA_INTERP_USER_PREFIX,
+  sigmaInterpUserSettingsKey,
 } from "@/lib/backend/qc-settings";
 
 // ============================================================
@@ -1175,6 +1178,11 @@ export async function deleteWestgardUserRules(args: any[], session: SessionData 
 //       global → "show" (default — kolom tampil, perilaku lama).
 //   deleteKinerjaUserCols({username}) — hapus override per-akun sehingga
 //     akun kembali mengikuti setting "Semua Akun".
+// v9.66 — payload opsional {kind:"sigma_interp"}: pengaturan interpretasi
+//   σ (Sigma) pada tabel "Penjelasan & Interpretasi Detail Statistik QC"
+//   (Grafik & Analisis) — kunci global "sigma_interp" + per-akun
+//   "sigma_interp_user_<username>" (pola & nilai identik show/hide).
+//   Tanpa kind → perilaku v9.65 (kinerja_cols) tidak berubah.
 // Pola & guard persis saveWestgardRules / deleteWestgardUserRules.
 // ============================================================
 export async function saveKinerjaCols(args: any[], session: SessionData | null) {
@@ -1185,9 +1193,19 @@ export async function saveKinerjaCols(args: any[], session: SessionData | null) 
   if (!valStr)
     return { ok: false, msg: "Nilai tidak valid (pilihan: show atau hide)" };
 
+  // v9.66 — jenis pengaturan: "kinerja_cols" (default, v9.65) | "sigma_interp"
+  const kind = String(payload.kind || "kinerja_cols").trim().toLowerCase() === "sigma_interp"
+    ? "sigma_interp"
+    : "kinerja_cols";
+  const GKEY = kind === "sigma_interp" ? SIGMA_INTERP_KEY : KINERJA_COLS_KEY;
+  const userKeyFn = kind === "sigma_interp" ? sigmaInterpUserSettingsKey : kinerjaUserSettingsKey;
+  const label = kind === "sigma_interp"
+    ? "Interpretasi σ (Sigma) tabel Penjelasan & Interpretasi Detail Statistik QC"
+    : "Kolom Kinerja & Kinerja Sigma (4 tabel Statistik)";
+
   // v9.65 — tentukan kunci cakupan: global (semua akun) atau per-akun
   const target = String(payload.target || "all").trim().toLowerCase();
-  let key = KINERJA_COLS_KEY;
+  let key = GKEY;
   let scopeLabel = "semua akun";
   if (target === "user") {
     const uname = String(payload.username || "").trim();
@@ -1203,7 +1221,7 @@ export async function saveKinerjaCols(args: any[], session: SessionData | null) 
     }
     if (!u)
       return { ok: false, msg: "Akun '" + uname + "' tidak ditemukan" };
-    key = kinerjaUserSettingsKey(u.username);
+    key = userKeyFn(u.username);
     scopeLabel = "akun " + u.username;
   }
 
@@ -1214,25 +1232,36 @@ export async function saveKinerjaCols(args: any[], session: SessionData | null) 
   });
   await logA(
     session.username,
-    "SAVE_KINERJA_COLS",
+    kind === "sigma_interp" ? "SAVE_SIGMA_INTERP" : "SAVE_KINERJA_COLS",
     (valStr === "hide"
-      ? "Kolom Kinerja & Kinerja Sigma disembunyikan (4 tabel Statistik, "
-      : "Kolom Kinerja & Kinerja Sigma ditampilkan (4 tabel Statistik, ") +
+      ? label + " dinonaktifkan (tidak ditampilkan, "
+      : label + " diaktifkan (ditampilkan, ") +
       scopeLabel + "): " + valStr,
     session.username
   );
-  return { ok: true, kinerja_cols: valStr, key, target, username: target === "user" ? key.replace("kinerja_cols_user_", "") : null };
+  const ret: any = { ok: true, kind, value: valStr, key, target, username: target === "user" ? key.replace(kind === "sigma_interp" ? SIGMA_INTERP_USER_PREFIX : "kinerja_cols_user_", "") : null };
+  if (kind === "sigma_interp") ret.sigma_interp = valStr;
+  else ret.kinerja_cols = valStr;
+  return ret;
 }
 
 // deleteKinerjaUserCols({username}) — v9.65: hapus override tampilan kolom
 // Kinerja & Kinerja Sigma per-akun sehingga akun kembali mengikuti
-// setting "Semua Akun".
+// setting "Semua Akun". v9.66 — payload opsional {kind:"sigma_interp"}
+// menghapus override interpretasi σ (Sigma) per-akun.
 export async function deleteKinerjaUserCols(args: any[], session: SessionData | null) {
   if (!isRealSuperadminSession(session))
     return { ok: false, msg: "Akses ditolak — pengaturan ini hanya untuk superadmin" };
   const payload = args[0] || {};
   const uname = String(payload.username || "").trim();
   if (!uname) return { ok: false, msg: "Username akun wajib diisi" };
+  const kind = String(payload.kind || "kinerja_cols").trim().toLowerCase() === "sigma_interp"
+    ? "sigma_interp"
+    : "kinerja_cols";
+  const userKeyFn = kind === "sigma_interp" ? sigmaInterpUserSettingsKey : kinerjaUserSettingsKey;
+  const label = kind === "sigma_interp"
+    ? "interpretasi σ (Sigma) tabel Penjelasan & Interpretasi Detail Statistik QC"
+    : "tampilan kolom Kinerja & Kinerja Sigma";
   // v9.65 — portabel SQLite/PostgreSQL: persis dulu, lalu fallback scan
   let u = await db.users.findFirst({ where: { username: uname }, select: { username: true } });
   if (!u) {
@@ -1241,15 +1270,15 @@ export async function deleteKinerjaUserCols(args: any[], session: SessionData | 
     u = hit ? { username: hit.username } : null;
   }
   if (!u) return { ok: false, msg: "Akun '" + uname + "' tidak ditemukan" };
-  const key = kinerjaUserSettingsKey(u.username);
+  const key = userKeyFn(u.username);
   await db.settings.deleteMany({ where: { key } });
   await logA(
     session.username,
-    "DELETE_KINERJA_USER_COLS",
-    "Override tampilan kolom Kinerja & Kinerja Sigma akun " + u.username + " dihapus — kembali mengikuti setting Semua Akun",
+    kind === "sigma_interp" ? "DELETE_SIGMA_INTERP_USER" : "DELETE_KINERJA_USER_COLS",
+    "Override pengaturan " + label + " akun " + u.username + " dihapus — kembali mengikuti setting Semua Akun",
     session.username
   );
-  return { ok: true, deleted: key };
+  return { ok: true, deleted: key, kind };
 }
 
 // ============================================================
