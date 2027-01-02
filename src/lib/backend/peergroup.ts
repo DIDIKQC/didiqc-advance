@@ -1270,7 +1270,11 @@ export async function pgAnalyticsAnalisa(args: any[], session: SessionData | nul
 //   c) accountsInfo — riwayat pendaftaran & persetujuan akun:
 //                  createdDate (terdaftar), approvedDate + approvedBy
 //                  (disetujui superadmin), status, login terakhir.
-//   d) meta + filter — data tabel laporan formal utk cetak/PDF.
+//   d) inputHistory — v9.68 Riwayat Input QC per akun (tabel D di bawah
+//                  tabel C): daftar akun yang menginput QC + jumlah data
+//                  QC (nQC) yang diinput + jumlah parameter/lot/alat +
+//                  metode, hanya akun dgn ≥1 data QC, ikut filter lengkap.
+//   e) meta + filter — data tabel laporan formal utk cetak/PDF.
 // ============================================================
 
 function clamp01(x: number): number {
@@ -1408,6 +1412,76 @@ export async function pgDashboard(args: any[], session: SessionData | null) {
       lastLogin: u.lastLogin ? u.lastLogin.toISOString() : null,
     }));
 
+    // ---- (d) v9.68 — Riwayat Input QC per akun ----
+    // Daftar akun yang menginput QC + jumlah data QC yang diinput,
+    // mengikuti filter lengkap submenu Dashboard PG Analisis (rentang
+    // tanggal, akun, parameter, lot, alat, metode) — sumbernya `rows`
+    // pgTabulasi yang SUDAH terfilter lengkap (nQC per akun×lot = jumlah
+    // baris inputQC). Metode per akun diambil dari tabel lotQC milik akun
+    // (noLot → methode), konsisten dgn filter metode pgTabulasi (lot yang
+    // benar-benar dipakai data QC). Hanya akun dgn ≥1 data QC yang tampil.
+    const scopedAccounts: string[] = Array.isArray(res.accounts)
+      ? (res.accounts as string[]).map(String)
+      : [];
+    const metMap = new Map<string, string>();
+    if (scopedAccounts.length) {
+      const metLotRows = await db.lotQC.findMany({
+        where: { ownerUsername: { in: scopedAccounts } },
+        select: { ownerUsername: true, noLot: true, methode: true },
+      });
+      metLotRows.forEach((l: any) => {
+        const k = String(l.ownerUsername || "") + "|" + String(l.noLot || "");
+        const m = String(l.methode || "").trim();
+        if (m && !metMap.has(k)) metMap.set(k, m);
+      });
+    }
+    type AccInAgg = {
+      account: string;
+      fullName: string;
+      nQC: number;
+      paramSet: Set<string>;
+      lotSet: Set<string>;
+      alatSet: Set<string>;
+      metSet: Set<string>;
+    };
+    const accInMap = new Map<string, AccInAgg>();
+    for (const r of rows) {
+      let a = accInMap.get(r.account);
+      if (!a) {
+        a = {
+          account: r.account,
+          fullName: r.fullName || r.account,
+          nQC: 0,
+          paramSet: new Set(),
+          lotSet: new Set(),
+          alatSet: new Set(),
+          metSet: new Set(),
+        };
+        accInMap.set(r.account, a);
+      }
+      a.nQC += r.nQC || 0;
+      if (r.parameter) a.paramSet.add(r.parameter);
+      if (r.noLot) {
+        a.lotSet.add(r.noLot);
+        const m = metMap.get(r.account + "|" + String(r.noLot));
+        if (m) a.metSet.add(m);
+      }
+      if (r.namaAlat) a.alatSet.add(r.namaAlat);
+    }
+    const inputHistory = Array.from(accInMap.values())
+      .map((a) => ({
+        account: a.account,
+        fullName: a.fullName,
+        nQC: a.nQC,
+        params: a.paramSet.size,
+        lots: a.lotSet.size,
+        alats: a.alatSet.size,
+        metode: Array.from(a.metSet)
+          .sort((x, y) => x.localeCompare(y))
+          .join(", "),
+      }))
+      .sort((x, y) => y.nQC - x.nQC || x.account.localeCompare(y.account));
+
     // ---- meta utk KPI & laporan formal ----
     const lotSetAll = new Set<string>();
     const paramSetAll = new Set<string>();
@@ -1436,6 +1510,7 @@ export async function pgDashboard(args: any[], session: SessionData | null) {
       ranking,
       mostUsed,
       accountsInfo,
+      inputHistory,
       meta,
       filter,
       criteria: {

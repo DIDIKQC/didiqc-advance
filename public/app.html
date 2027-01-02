@@ -2083,7 +2083,7 @@ style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">SemuaBidan
 <div class="btn-group"><select id="filterParamLot" onchange="renderLotTable()"
 style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">SemuaParameter</option></select><button class="btn btn-primary btn-sm" onclick="openLotModal()"><i class="fas fa-plus"></i> Tambah</button></div>
 </div>
-<div class="card-body"><div class="table-wrap"><table><thead><tr><th>Nomor</th><th>Parameter</th><th>No.Lot</th><th>Alat</th><th>Metode</th><th>Satuan</th><th>Sumber</th><th>Expired</th><th>TEa</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="lotTableBody"></tbody></table></div></div>
+<div class="card-body"><!-- v9.68 — filter lengkap pencarian ketik: filter parameter, filter No.Lot, filter alat, filter metode --><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center"><input type="text" id="lotSearchParam" placeholder="Filter parameter..." oninput="renderLotTable()" style="width:190px;max-width:100%;padding:6px 10px;font-size:.85rem"><input type="text" id="lotSearchLot" placeholder="Filter No.Lot..." oninput="renderLotTable()" style="width:150px;max-width:100%;padding:6px 10px;font-size:.85rem"><input type="text" id="lotSearchAlat" placeholder="Filter alat..." oninput="renderLotTable()" style="width:150px;max-width:100%;padding:6px 10px;font-size:.85rem"><input type="text" id="lotSearchMetode" placeholder="Filter metode..." oninput="renderLotTable()" style="width:150px;max-width:100%;padding:6px 10px;font-size:.85rem"><i class="fas fa-search" style="color:var(--text-secondary);font-size:.8rem"></i></div><div class="table-wrap"><table><thead><tr><th>Nomor</th><th>Parameter</th><th>No.Lot</th><th>Alat</th><th>Metode</th><th>Satuan</th><th>Sumber</th><th>Expired</th><th>TEa</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="lotTableBody"></tbody></table></div></div>
 </div>
 </div>
 <div class="tab-pane" id="tabLotInsertKit">
@@ -2748,6 +2748,9 @@ Kesimpulan</h3></div><div class="card-body" id="opsKesimpulan"></div></div>
 <div class="table-wrap" id="pgdRankWrap"></div></div></div>
 <div class="card"><div class="card-header"><h3><i class="fas fa-user-check"></i> C. Riwayat Pendaftaran &amp; Persetujuan Akun <span style="font-weight:400;font-size:.75rem;color:var(--text-secondary)">(tanggal &amp; timestamp lengkap)</span></h3></div>
 <div class="card-body"><div class="table-wrap" id="pgdAccWrap"></div></div></div>
+<!-- v9.68 — D. Riwayat Input QC: akun penginput QC & jumlah data QC (ikut filter lengkap) -->
+<div class="card"><div class="card-header"><h3><i class="fas fa-keyboard"></i> D. Riwayat Input QC <span style="font-weight:400;font-size:.75rem;color:var(--text-secondary)">(akun penginput QC &amp; jumlah data QC — mengikuti filter lengkap)</span></h3></div>
+<div class="card-body"><div class="table-wrap" id="pgdInputWrap"></div></div></div>
 </div>
 </div>
 
@@ -3008,7 +3011,7 @@ id="hapusParamTable"></div></div>
 <div class="btn-group"><select id="eqRgtFilterEq" onchange="renderEqReagents()" style="width:auto;padding:6px 10px;font-size:.85rem"></select><span class="eq-lapor-btns"><button class="btn btn-outline btn-sm" onclick="eqPrintLaporan('rgt')" title="Cetak daftar reagen (kop surat)"><i class="fas fa-print"></i> Cetak</button><button class="btn btn-outline btn-sm" onclick="eqPdfLaporan('rgt')" title="Simpan PDF (kop surat)"><i class="fas fa-file-pdf"></i> PDF</button><button class="btn btn-success btn-sm" onclick="eqExcelLaporan('rgt')" title="Export ke Excel"><i class="fas fa-file-excel"></i> Excel</button></span><button class="btn btn-primary btn-sm" onclick="openEqRgtModal()"><i class="fas fa-plus"></i> Tambah Reagen</button></div></div>
 <div class="card-body">
 <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center"><input type="text" id="eqRgtFilterName" placeholder="Cari nama reagen..." oninput="renderEqReagents()" style="padding:6px 10px;font-size:.85rem;width:180px"><input type="text" id="eqRgtFilterLot" placeholder="Cari lot no..." oninput="renderEqReagents()" style="padding:6px 10px;font-size:.85rem;width:130px"><select id="eqRgtFilterUnit" onchange="renderEqReagents()" style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">Semua Satuan</option></select><select id="eqRgtFilterOwn" onchange="renderEqReagents()" style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">Semua Kepemilikan</option></select><select id="eqRgtFilterVendor" onchange="renderEqReagents()" style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">Semua Vendor</option></select><select id="eqRgtFilterExp" onchange="renderEqReagents()" style="width:auto;padding:6px 10px;font-size:.85rem"><option value="">Semua Status Expired</option><option value="aktif">Aktif</option><option value="expired">Expired</option></select><button class="btn btn-outline btn-sm" onclick="resetEqRgtFilters()" title="Reset semua filter Reagents"><i class="fas fa-rotate-left"></i> Reset</button></div>
-<div class="table-wrap eq-rgt-wrap"><table class="eq-rgt-table"><thead><tr><th>Nomor</th><th>Alat</th><th>Nama Reagen</th><th>Lot No</th><th>Expired</th><th>Qty</th><th>Satuan</th><th>Status Kepemilikan</th><th>Harga Reagen</th><th>Jumlah Tes</th><th>Asal Vendor</th><th>Cost/Tes</th><th>Estimasi Prasarana</th><th>Rekomendasi Tarif</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="eqRgtBody"></tbody></table></div><p class="pg3-scroll-hint"><i class="fas fa-arrows-left-right"></i> Geser tabel ke samping untuk melihat semua kolom (tampilan penuh, tidak terpotong)</p>
+<div class="table-wrap eq-rgt-wrap"><table class="eq-rgt-table"><thead><tr><th>Nomor</th><th>Alat</th><th>Nama Reagen</th><th>Lot No</th><th>Expired</th><th>Qty</th><th>Satuan</th><th>Status Kepemilikan</th><th>Harga Reagen</th><th>Jumlah Tes</th><th>Asal Vendor</th><th>Cost/Tes</th><th>Estimasi Prasarana</th><th>BHP per tes</th><th>QC &amp; Kalibrasi per tes</th><th>SDM/Jasa Pelayanan per tes</th><th>Overhead per tes</th><th>Rekomendasi Tarif</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="eqRgtBody"></tbody></table></div><p class="pg3-scroll-hint"><i class="fas fa-arrows-left-right"></i> Geser tabel ke samping untuk melihat semua kolom (tampilan penuh, tidak terpotong)</p>
 </div></div>
 </div>
 
@@ -4265,7 +4268,15 @@ var PHRASES = {
   "Klik untuk upload file":"Click to upload file","Mengunggah":"Uploading",
   "Cetak":"Print","Excel":"Excel","PDF":"PDF","Reset":"Reset",
   "Semua Tipe":"All Types","Semua Status":"All Status","Semua Vendor":"All Vendors",
-  "Total":"Total","Status Masa":"Validity","Periode":"Period","S/d":"to"
+  "Total":"Total","Status Masa":"Validity","Periode":"Period","S/d":"to",
+  /* v9.68 — filter ketik tabel Lot QC + tabel D. Riwayat Input QC (Dashboard PG Analisis) */
+  "Filter No.Lot...":"Filter Lot No...","Filter alat...":"Filter instrument...","Filter metode...":"Filter method...",
+  "Tidak ada lot yang cocok dengan filter":"No lots match the filter",
+  "D. Riwayat Input QC":"D. QC Input History",
+  "(akun penginput QC & jumlah data QC — mengikuti filter lengkap)":"(accounts entering QC & number of QC data — follows the complete filters)",
+  "N Data QC":"N QC Data","Akun":"Account","Nama/RS":"Name/Hospital",
+  "Jumlah Lot":"Lot Count","Jumlah Alat":"Instrument Count",
+  "Tidak ada riwayat input QC pada kombinasi filter ini":"No QC input history for this filter combination"
 };
 // Build reverse map English → Indonesian (for EN→ID switching)
 // Skip self-maps (key===value) to avoid collisions where an EN word
@@ -5506,7 +5517,7 @@ if(!_allowed[payload.parameter.toLowerCase()]){toast('Parameter harus dipilih da
 function delParam(id){cfm('HapusParameter','Lanjutkan?','⚠️','Hapus',function(yes){if(!yes)return;sl('Menghapus...');google.script.run.withSuccessHandler(function(r){hl();if(r.ok){toast('Dihapus','success');refreshParams();}else toast(r.msg,'error');}).withFailureHandler(function(e){hl();toast('Error: '+(e.message||e||'Terjadikesalahan'),'error');}).deleteParameter(id,getActiveUsername(),getLogUser());});}
 function refreshParams(){google.script.run.withSuccessHandler(function(r){CD.params=r||[];populateFilters()
 ;renderParamTable();}).withFailureHandler(function(e){toast('Error: '+(e.message||e||'Terjadikesalahan'),'error');}).getParameters(getActiveUsername(),getActiveRole());}
-function renderLotTable(){var pfEl=G('filterParamLot');var pf=pfEl?getComboVal('filterParamLot'):'';var lots=(CD.lots||[]).filter(function(l){if(pf&&l.paramID!==pf)return false;return true;});var now=new Date(),d30=new Date(now.getTime()+30*86400000);var html='';lots.forEach(function(l,i){var exp=l.expiredDate?new Date(l.expiredDate):null;var sb=exp&&exp<now?'<span class="badge badge-danger">Expired</span>':exp&&exp<=d30?'<span class="badge badge-warning">NearExp</span>':'<span class="badge badge-success">Aktif</span>';var sumberBadge='';if(l.sumber==='Manufaktur')sumberBadge='<span class="badge badge-info">Manufaktur</span>';else if(l.sumber==='Terhitung berjalan')sumberBadge='<span class="badge badge-warning">Berjalan</span>';else if(l.sumber==='TerhitungFix')sumberBadge='<span class="badge badge-success">Fix</span>';else sumberBadge='<span class="badge badge-secondary">'+escH(l.sumber||'-')+'</span>';html+='<tr><td>'+(i+1)+'</td><td>'+escH(getParamName(l.paramID))+'</td><td>'+escH(l.noLot)+'</td><td>'+escH(l.namaAlat)+'</td><td>'+escH(l.methode)+'</td><td>'+escH(l.satuan)+'</td><td>'+sumberBadge+'</td><td>'+fmtDate(l.expiredDate)+'</td><td>'+(l.tea||'-')+'</td><td>'+sb+'</td><td class="table-actions"><button class="btn btn-warning btn-xs" onclick="editLot(\''+l.lotID+'\')"><i class="fas fa-edit"></i></button> <button class="btn btn-dangerbtn-xs" onclick="delLot(\''+l.lotID+'\')"><i class="fas fa-trash"></i></button></td></tr>';});if(!lots.length)html='<tr><td colspan="11" style="text-align:center;color:var(--text-secondary)">Belum adalot</td></tr>';G('lotTableBody').innerHTML=html;}
+function renderLotTable(){var pfEl=G('filterParamLot');var pf=pfEl?getComboVal('filterParamLot'):'';/* v9.68 — filter ketik lengkap: filter parameter, filter No.Lot, filter alat, filter metode */var qP=(G('lotSearchParam')?G('lotSearchParam').value.trim().toLowerCase():'');var qL=(G('lotSearchLot')?G('lotSearchLot').value.trim().toLowerCase():'');var qA=(G('lotSearchAlat')?G('lotSearchAlat').value.trim().toLowerCase():'');var qM=(G('lotSearchMetode')?G('lotSearchMetode').value.trim().toLowerCase():'');var lots=(CD.lots||[]).filter(function(l){if(pf&&l.paramID!==pf)return false;if(qP&&String(getParamName(l.paramID)||'').toLowerCase().indexOf(qP)<0)return false;if(qL&&String(l.noLot||'').toLowerCase().indexOf(qL)<0)return false;if(qA&&String(l.namaAlat||'').toLowerCase().indexOf(qA)<0)return false;if(qM&&String(l.methode||'').toLowerCase().indexOf(qM)<0)return false;return true;});var now=new Date(),d30=new Date(now.getTime()+30*86400000);var html='';lots.forEach(function(l,i){var exp=l.expiredDate?new Date(l.expiredDate):null;var sb=exp&&exp<now?'<span class="badge badge-danger">Expired</span>':exp&&exp<=d30?'<span class="badge badge-warning">NearExp</span>':'<span class="badge badge-success">Aktif</span>';var sumberBadge='';if(l.sumber==='Manufaktur')sumberBadge='<span class="badge badge-info">Manufaktur</span>';else if(l.sumber==='Terhitung berjalan')sumberBadge='<span class="badge badge-warning">Berjalan</span>';else if(l.sumber==='TerhitungFix')sumberBadge='<span class="badge badge-success">Fix</span>';else sumberBadge='<span class="badge badge-secondary">'+escH(l.sumber||'-')+'</span>';html+='<tr><td>'+(i+1)+'</td><td>'+escH(getParamName(l.paramID))+'</td><td>'+escH(l.noLot)+'</td><td>'+escH(l.namaAlat)+'</td><td>'+escH(l.methode)+'</td><td>'+escH(l.satuan)+'</td><td>'+sumberBadge+'</td><td>'+fmtDate(l.expiredDate)+'</td><td>'+(l.tea||'-')+'</td><td>'+sb+'</td><td class="table-actions"><button class="btn btn-warning btn-xs" onclick="editLot(\''+l.lotID+'\')"><i class="fas fa-edit"></i></button> <button class="btn btn-dangerbtn-xs" onclick="delLot(\''+l.lotID+'\')"><i class="fas fa-trash"></i></button></td></tr>';});if(!lots.length)html='<tr><td colspan="11" style="text-align:center;color:var(--text-secondary)">'+((pf||qP||qL||qA||qM)?'Tidak ada lot yang cocok dengan filter':'Belum adalot')+'</td></tr>';G('lotTableBody').innerHTML=html;}
 function openLotModal(data){G('mLotID').value='';['TEa','Bias','MeanL1','SDL1','TargetL1','MeanL2','SDL2','TargetL2','MeanL3','SDL3','TargetL3','MinIK1','MaxIK1','MinIK2','MaxIK2','MinIK3','MaxIK3'].forEach(function(f){var el=G('mLot'+f);if(el)el.value='';});setComboVal('mLotParam','');setComboVal('mLotMethode','');setComboVal('mLotSatuan','');G('mLotSumber').value='Manufaktur';if(data){G('mLotID').value=data.lotID;setComboVal('mLotParam',data.paramID||'');G('mLotNoLot').value=data.noLot;setComboVal('mLotAlat',data.namaAlat||'');setComboVal('mLotMethode',data.methode||'');setComboVal('mLotSatuan',data.satuan||'');G('mLotExpired').value=data.expiredDate;G('mLotTEa').value=data.tea;G('mLotBias').value=data.biasPct;G('mLotSumber').value=data.sumber||'Manufaktur';G('mLotMeanL1').value=data.meanL1;G('mLotSDL1').value=data.sdL1;G('mLotTargetL1').value=data.targetL1;G('mLotMeanL2').value=data.meanL2;G('mLotSDL2').value=data.sdL2;G('mLotTargetL2').value=data.targetL2;G('mLotMeanL3').value=data.meanL3;G('mLotSDL3').value=data.sdL3;G('mLotTargetL3').value=data.targetL3;G('mLotMinIK1').value=data.minInsertKitL1;G('mLotMaxIK1').value=data.maxInsertKitL1;G('mLotMinIK2').value=data.minInsertKitL2;G('mLotMaxIK2').value=data.maxInsertKitL2;G('mLotMinIK3').value=data.minInsertKitL3;G('mLotMaxIK3').value=data.maxInsertKitL3;G('modalLotTitle').textContent='Edit Lot';}else G('modalLotTitle').textContent='TambahLot';opM('modalLot');}
 // ============================================================
 // v9.58 — Rumus SD Insert Kit (form TambahLot, submenu Lot QC):
@@ -10687,7 +10698,7 @@ function pg2Cleanup(){['sigma','cv','te','bias'].forEach(function(k){destroyChar
  *   c) Riwayat pendaftaran & persetujuan akun (timestamp lengkap)
  *   d) Laporan formal ber-tabel — Cetak & PDF ber-kop
  * ============================================================ */
-var PDG={opts:null,filter:null,meta:null,mostUsed:[],ranking:[],accountsInfo:[]};
+var PDG={opts:null,filter:null,meta:null,mostUsed:[],ranking:[],accountsInfo:[],inputHistory:[]};
 
 function loadPgDashboard(){
   if(!pgIsSA()){toast('Menu ini hanya dapat diakses akun superadmin','warning');goPage('dashboard');return;}
@@ -10751,7 +10762,7 @@ function pgdLoad(){
   sl('Menyusun dashboard peer group...');
   google.script.run.withSuccessHandler(function(r){hl();
     if(!r||!r.ok){toast(r?(r.msg||'Gagal menyusun dashboard'):'Gagal menyusun dashboard','error');return;}
-    PDG.filter=r.filter||f;PDG.meta=r.meta||null;PDG.mostUsed=r.mostUsed||[];PDG.ranking=r.ranking||[];PDG.accountsInfo=r.accountsInfo||[];
+    PDG.filter=r.filter||f;PDG.meta=r.meta||null;PDG.mostUsed=r.mostUsed||[];PDG.ranking=r.ranking||[];PDG.accountsInfo=r.accountsInfo||[];PDG.inputHistory=r.inputHistory||[];
     pgdRenderKpi();pgdRenderCharts();pgdRenderTables();
     G('pgdDash').style.display='';
     ['pgdPrintBtn','pgdPdfBtn'].forEach(function(id){if(G(id))G(id).style.display='';});
@@ -10883,6 +10894,22 @@ function pgdRenderTables(){
   if(!PDG.accountsInfo||!PDG.accountsInfo.length)hC+='<tr><td colspan="8" style="text-align:center;padding:18px;color:var(--text-secondary)">Tidak ada akun pada filter ini</td></tr>';
   hC+='</tbody></table>';
   var wC=G('pgdAccWrap');if(wC)wC.innerHTML=hC;
+  /* v9.68 — Tabel D — Riwayat Input QC (akun penginput QC & jumlah data QC, ikut filter lengkap) */
+  var hD='<table style="min-width:920px"><thead><tr><th style="'+th+'">Nomor</th><th style="'+th+'">Akun</th><th style="'+th+'">Nama/RS</th><th style="'+th+'">N Data QC</th><th style="'+th+'">Jumlah Parameter</th><th style="'+th+'">Jumlah Lot</th><th style="'+th+'">Jumlah Alat</th><th style="'+th+'">Metode</th></tr></thead><tbody>';
+  (PDG.inputHistory||[]).forEach(function(x,i){
+    hD+='<tr'+(i%2?' style="background:var(--bg-soft)"':'')+'>'
+      +'<td style="'+td+'">'+(i+1)+'</td>'
+      +'<td style="'+td+'"><strong>'+escH(x.account)+'</strong></td>'
+      +'<td style="'+td+'">'+escH(x.fullName||'-')+'</td>'
+      +'<td style="'+td+'"><strong>'+x.nQC+'</strong></td>'
+      +'<td style="'+td+'">'+x.params+'</td>'
+      +'<td style="'+td+'">'+x.lots+'</td>'
+      +'<td style="'+td+'">'+x.alats+'</td>'
+      +'<td style="'+td+'">'+escH(x.metode||'-')+'</td></tr>';
+  });
+  if(!PDG.inputHistory||!PDG.inputHistory.length)hD+='<tr><td colspan="8" style="text-align:center;padding:18px;color:var(--text-secondary)">Tidak ada riwayat input QC pada kombinasi filter ini</td></tr>';
+  hD+='</tbody></table>';
+  var wD=G('pgdInputWrap');if(wD)wD.innerHTML=hD;
 }
 /* ---------- Laporan formal (Cetak / PDF ber-kop) ---------- */
 function pgdFileName(ext){
@@ -11763,8 +11790,8 @@ function renderEqReagents(){
    * eqLaporanFiltered('rgt') dipakai juga oleh Cetak/PDF/Excel) */
   eqRgtFillFilters();
   var filtered=eqLaporanFiltered('rgt');
-  if(!eqRgtCache.length){ G('eqRgtBody').innerHTML='<tr><td colspan="16" style="text-align:center;color:var(--text-secondary)">Belum ada reagen.</td></tr>'; return; }
-  if(!filtered.length){ G('eqRgtBody').innerHTML='<tr><td colspan="16" style="text-align:center;color:var(--text-secondary)">Tidak ada data sesuai filter.</td></tr>'; return; }
+  if(!eqRgtCache.length){ G('eqRgtBody').innerHTML='<tr><td colspan="20" style="text-align:center;color:var(--text-secondary)">Belum ada reagen.</td></tr>'; return; }
+  if(!filtered.length){ G('eqRgtBody').innerHTML='<tr><td colspan="20" style="text-align:center;color:var(--text-secondary)">Tidak ada data sesuai filter.</td></tr>'; return; }
   var today=new Date().toISOString().slice(0,10);
   var html='';
   filtered.forEach(function(r,i){
@@ -11785,6 +11812,11 @@ function renderEqReagents(){
       +'<td>'+escH(r.vendor||'-')+'</td>'
       +'<td style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">'+(r.costPerTest!==null&&r.costPerTest!==undefined?eqMoney(r.costPerTest):'-')+'</td>'
       +'<td style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">'+(r.supportInfra!==null&&r.supportInfra!==undefined?eqMoney(r.supportInfra):'-')+'</td>'
+      /* v9.68 — 4 kolom komponen biaya tambahan per tes (dari form Tambah Reagen) di kanan Estimasi Prasarana, sebelum Rekomendasi Tarif */
+      +'<td style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">'+(r.bhpPerTest!==null&&r.bhpPerTest!==undefined?eqMoney(r.bhpPerTest):'-')+'</td>'
+      +'<td style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">'+(r.qcCalPerTest!==null&&r.qcCalPerTest!==undefined?eqMoney(r.qcCalPerTest):'-')+'</td>'
+      +'<td style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">'+(r.sdmPerTest!==null&&r.sdmPerTest!==undefined?eqMoney(r.sdmPerTest):'-')+'</td>'
+      +'<td style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">'+(r.overheadPerTest!==null&&r.overheadPerTest!==undefined?eqMoney(r.overheadPerTest):'-')+'</td>'
       +'<td style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700;color:var(--primary)">'+(r.recommendedTariff!==null&&r.recommendedTariff!==undefined?eqMoney(r.recommendedTariff):'-')+'</td>'
       +'<td style="white-space:normal;min-width:120px;max-width:240px">'+escH(r.notes||'-')+'</td>'
       +'<td class="table-actions"><button class="btn btn-warning btn-xs" onclick="editEqRgt(\''+r.id+'\')"><i class="fas fa-edit"></i></button> <button class="btn btn-danger btn-xs" onclick="delEqRgt(\''+r.id+'\')"><i class="fas fa-trash"></i></button></td>'
